@@ -23,7 +23,9 @@ jobs:
   # again, twice.
   macos-again:
     needs: build
-    if: always() && contains(fromJSON('["failure", "cancelled"]'), needs.build.result)
+    if: >-
+      always() && needs.build.result != 'success'
+      && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]'))
     uses: ./.github/workflows/build.yml
     with:
       release: true
@@ -31,7 +33,9 @@ jobs:
 
   macos-once-more:
     needs: macos-again
-    if: always() && contains(fromJSON('["failure", "cancelled"]'), needs.macos-again.result)
+    if: >-
+      always() && needs.macos-again.result != 'success' && needs.build.result != 'success'
+      && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]'))
     uses: ./.github/workflows/build.yml
     with:
       release: true

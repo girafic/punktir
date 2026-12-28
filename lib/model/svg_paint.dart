@@ -110,7 +110,7 @@ class SvgGradient extends SvgPaint {
     );
   }
 
-  static List<(Color, double)> _stopsOf(_Chain chain, double opacity) {
+  static List<(Color, double)> _stopsOf(SvgChain chain, double opacity) {
     final result = <(Color, double)>[];
     var last = 0.0;
     for (final stop in chain.content.map(asJson).nonNulls) {
@@ -371,7 +371,7 @@ class SvgDefs {
   }
 
   /// Attributes and content with what comes from other nodes through `href`.
-  _Chain chainOf(Json node) {
+  SvgChain chainOf(Json node) {
     final attrs = <String, String>{};
     var content = const <Object?>[];
     final seen = <Json>{};
@@ -387,4 +387,4 @@ class SvgDefs {
   }
 }
 
-typedef _Chain = ({Map<String, String> attrs, List<Object?> content});
+typedef SvgChain = ({Map<String, String> attrs, List<Object?> content});

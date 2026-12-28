@@ -1,6 +1,6 @@
 # Continuous integration
 
-GitHub Actions checks every push and every pull request (`check.yml`): tidy up, analyze, run all tests. After a push, the findings and pictures of the interface go to the branch `ci-result`. Pull requests from outside may not write there, their findings are in the log.
+GitHub Actions checks every push and every pull request (`check.yml`): format, analysis and all tests. After a push, the findings, the formatted files and pictures of the interface go to the branch `ci-result`. Pull requests from outside may not write there, their findings are in the log.
 
 More runs start on request, by adding a tag to the commit message:
 

@@ -418,7 +418,9 @@ class _ServerCheck {
   Future<void> _drawings() async {
     say('CASE SVG, drawn by Penpot');
     final samples = Directory('$folder/test/svg');
-    if (folder == null || !samples.existsSync()) return say('  without references');
+    if (folder == null || !samples.existsSync()) {
+      return say('  without references');
+    }
     final file = await _upload('Check SVG');
     final desk = _Desk();
     final start = await PenpotPackage.read(await client.download(file.id));

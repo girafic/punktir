@@ -1,5 +1,3 @@
-import '../l10n/l10n.dart';
-
 part of 'svg_import.dart';
 
 /// Text.

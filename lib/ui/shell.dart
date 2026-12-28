@@ -640,7 +640,9 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   @override
   Future<TabPack?> packUnsaved() async {
     final document = _controller.document;
-    if (document == null || _viewed != null || !_controller.isDirty) return null;
+    if (document == null || _viewed != null || !_controller.isDirty) {
+      return null;
+    }
     // Without its server, a file from there goes on as a copy on the device.
     return TabPack(
       title: document.name,
@@ -2119,7 +2121,9 @@ class _EditorShellState extends State<EditorShell> implements TabView {
             zipOf(files),
             kind: FileKind.zip,
           );
-    if (path != null) _notify(tr('Saved: {0}.{1}', [FileGateway.shown(path), missing]));
+    if (path != null) {
+      _notify(tr('Saved: {0}.{1}', [FileGateway.shown(path), missing]));
+    }
   });
 
   Future<void> _importTokens() async {

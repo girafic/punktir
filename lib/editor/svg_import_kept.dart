@@ -1,5 +1,3 @@
-import '../l10n/l10n.dart';
-
 part of 'svg_import.dart';
 
 /// What Penpot does not know as a property of its own, but only as an SVG

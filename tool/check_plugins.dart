@@ -97,6 +97,7 @@ Future<void> main() async {
         own.put(plugin);
       }
     }
+    // ignore: invalid_use_of_visible_for_testing_member
     await own.saved;
   }
   say('DONE');

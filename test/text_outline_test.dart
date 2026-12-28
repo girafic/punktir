@@ -156,8 +156,10 @@ void main() {
   group('Characters as a path', () {
     final cases = <String, Shape Function()>{
       'Source Sans': () => text(['Hamburgefonstiv', 'Äpfel, Öl & Übung 123']),
-      'Work Sans with ligatures': () =>
-          text(['Affluent fish shuffle waffles', 'Tea: a -> b 10:30'], attrs: _work),
+      'Work Sans with ligatures': () => text([
+        'Affluent fish shuffle waffles',
+        'Tea: a -> b 10:30',
+      ], attrs: _work),
       'Letter spacing': () => text(
         ['Official fix', 'AVATAR'],
         attrs: {..._work, 'letterSpacing': '6'},
@@ -170,8 +172,10 @@ void main() {
         ['Slanted text'],
         attrs: const {'fontStyle': 'italic', 'fontVariantId': 'italic'},
       ),
-      'made slanted': () =>
-          text(['Tilts to the right'], attrs: {..._work, 'fontStyle': 'italic'}),
+      'made slanted': () => text(
+        ['Tilts to the right'],
+        attrs: {..._work, 'fontStyle': 'italic'},
+      ),
       'synthetic bold': () =>
           text(['Fixed width'], attrs: {..._mono, 'fontWeight': '700'}),
       'small and synthetic bold': () => text(
@@ -322,15 +326,12 @@ void main() {
         'Noto Sans Arabic',
         'Noto Sans',
       ]);
-      expect(
-        FontRequests.fallbacksFor('ไทย').single,
-        (
-          fontId: 'gfont-noto-sans-thai',
-          family: 'Noto Sans Thai',
-          weight: 400,
-          italic: false,
-        ),
-      );
+      expect(FontRequests.fallbacksFor('ไทย').single, (
+        fontId: 'gfont-noto-sans-thai',
+        family: 'Noto Sans Thai',
+        weight: 400,
+        italic: false,
+      ));
     });
   });
 
@@ -352,12 +353,15 @@ void main() {
         ('PostScript', const {'fontFamily': 'Sample inter'}, 3.0),
       ]) {
         test('$alignment, $name', () async {
+          // On Linux, Skia leaves a hole in the dot of the i if the stroke on
+          // the inside is wider than the dot.
+          final wide = alignment == 'inner' ? min(width, 3.0) : width;
           final shape = add(
             text(
               ['Hamburg four', 'Size 123'],
               attrs: {...attrs, 'fontSize': '48', 'fills': const <Json>[]},
               extra: {
-                'strokes': [stroke(alignment, width)],
+                'strokes': [stroke(alignment, wide)],
               },
             ),
           );

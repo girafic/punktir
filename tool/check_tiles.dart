@@ -148,6 +148,7 @@ class _TileCheck {
 
   Future<Pixels> _drawn(DartUiRenderer renderer, Camera camera) async {
     final recorder = ui.PictureRecorder();
+    // ignore: invalid_use_of_visible_for_testing_member
     renderer.paint(Canvas(recorder), _size, page, camera);
     final picture = recorder.endRecording();
     final image = await picture.toImage(

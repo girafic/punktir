@@ -140,7 +140,7 @@ class LiveServer {
     (version) =>
         version['id'] == body['id'] && version['fileId'] == body['fileId'],
   );
-  final Map<String, _Channel> channels = {};
+  final Map<String, LiveServerChannel> channels = {};
 
   /// The server does not accept this many changes.
   int refusals = 0;
@@ -188,7 +188,7 @@ class LiveServer {
       throw StateError('No session.');
     }
     final session = uri.queryParameters['session-id']!;
-    return channels[session] = _Channel(this, session);
+    return channels[session] = LiveServerChannel(this, session);
   }
 
   void broadcast(Json message, {required String from}) {
@@ -504,8 +504,8 @@ class LiveServer {
   Json? pointer;
 }
 
-class _Channel implements LiveChannel {
-  _Channel(this._server, this._session);
+class LiveServerChannel implements LiveChannel {
+  LiveServerChannel(this._server, this._session);
 
   final LiveServer _server;
   final String _session;

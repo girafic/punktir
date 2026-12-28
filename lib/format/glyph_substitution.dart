@@ -254,7 +254,9 @@ class GlyphSubstitution {
         return null;
       }
       final behind = list + (count - skipped) * 2;
-      if (!chained) return _follow(behind, _u16(next + 2), glyphs, i, count, depth);
+      if (!chained) {
+        return _follow(behind, _u16(next + 2), glyphs, i, count, depth);
+      }
       final ahead = _u16(behind);
       if (!_matches(glyphs, i + count, ahead, behind + 2, after)) return null;
       final steps = behind + 2 + ahead * 2;

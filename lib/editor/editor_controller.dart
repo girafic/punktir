@@ -2312,8 +2312,9 @@ class EditorController extends ChangeNotifier {
     final reason = current.ancestorsOf(old.id).any((a) => a.isCopy)
         ? tr('part of a component copy')
         : _deleteBlocker(current, old, _document!.referencedShapes);
-    if (reason != null)
+    if (reason != null) {
       return tr('“{0}” was left as it is: {1}', [old.name, reason]);
+    }
     final place = _pasteParent(
       current,
       home,
@@ -3145,10 +3146,11 @@ class EditorController extends ChangeNotifier {
     var skipped = notice;
     for (final shape in shapes) {
       final flat = flattenShape(next, shape.id);
-      if (flat == null)
+      if (flat == null) {
         skipped = tr('“{0}” was left as it is: it has no outline', [
           shape.name,
         ]);
+      }
       next = flat ?? next;
     }
     if (shapes.any((shape) => current.subtreeOf(shape.id).any(losesEmoji))) {

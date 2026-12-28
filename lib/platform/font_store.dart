@@ -325,8 +325,7 @@ class FontStore extends ChangeNotifier {
 
   Future<void> _loadTeam(String family, Iterable<FontCut> cuts) async {
     final files = {
-      for (final cut in _team[cuts.first.fontId]!.cuts)
-        if (cut.fileId case final id?) cut.style: id,
+      for (final cut in _team[cuts.first.fontId]!.cuts) cut.style: ?cut.fileId,
     };
     if (files.isEmpty) return;
     final wanted = {

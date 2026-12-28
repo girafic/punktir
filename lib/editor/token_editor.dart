@@ -209,8 +209,9 @@ class TokenEditor {
   }
 
   String? apply(DesignToken token, [TokenTarget? target]) {
-    if (_editor.page == null || shapes.isEmpty)
+    if (_editor.page == null || shapes.isEmpty) {
       return tr('First select something.');
+    }
     return _attach(token, {
       for (final shape in shapes) shape: _attrsFor(shape, token, target),
     });

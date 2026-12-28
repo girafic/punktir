@@ -31,7 +31,7 @@ class _ServerSet {
 /// Tokens of a file on the server, plus what is active. [apply] replays changes
 /// like `process-change` in Penpot 2.20.0.
 class _ServerTokens {
-  _ServerTokens(TokenLibrary library, {this.source}) {
+  _ServerTokens(TokenLibrary library) {
     var next = 0;
     for (final set in library.sets) {
       final stored = _ServerSet('set-${next++}');
@@ -519,6 +519,7 @@ void main() {
     ).changes;
     final attrs = {
       for (final change in changes)
+        // ignore: use_null_aware_elements
         if (asJson(change['attrs']) case final attrs?) attrs['name']: attrs,
     };
     expect(attrs['font']!['value'], ['Inter', 'Arial']);

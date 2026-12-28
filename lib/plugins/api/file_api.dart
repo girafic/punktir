@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import '../../format/document_edit.dart';
 import '../../format/json_utils.dart';

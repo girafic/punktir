@@ -41,8 +41,9 @@ String? componentBlocker(PenpotPage page, Shape shape) {
   for (final above in page.ancestorsOf(shape.id)) {
     if (above.isCopy) return tr('part of a component copy');
     if (above.isMainComponent) return tr('already inside a component');
-    if (above.isVariantContainer)
+    if (above.isVariantContainer) {
       return tr('belongs to a component with variants');
+    }
     if (above.type == ShapeType.boolean) return tr('part of a boolean shape');
   }
   return null;

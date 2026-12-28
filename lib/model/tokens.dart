@@ -403,7 +403,7 @@ class TokenLibrary {
       if (other.name != set && !everywhere) continue;
       final moved = {
         for (final MapEntry(:key, :value) in names.entries)
-          if (other.tokens[key] case final token?) value: token,
+          value: ?other.tokens[key],
       };
       for (final token in moved.values) {
         next = next.withoutToken(other.name, token.name);
@@ -417,7 +417,7 @@ class TokenLibrary {
   TokenLibrary withCopiedTokens(String set, Map<String, String> names) =>
       _withAll(set, {
         for (final MapEntry(:key, :value) in names.entries)
-          if (this[set]?.tokens[key] case final token?) value: token,
+          value: ?this[set]?.tokens[key],
       });
 
   /// Puts [tokens] into [set] under these names. A token can have its kind from

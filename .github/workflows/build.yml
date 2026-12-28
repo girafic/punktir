@@ -29,8 +29,7 @@ jobs:
             os: windows-latest
             command: flutter build windows --release
             output: build/windows/x64/runner/Release
-          # Counts tenfold for private repositories. iOS is only compiled, there
-          # is no signature to install it.
+          # iOS is only compiled, there is no signature to install it.
           - target: macos
             os: macos-latest
             command: >-

@@ -220,13 +220,8 @@ class SetTreeState extends State<SetTree> {
         for (final (index, row) in rows.indexed)
           switch (row.node) {
             null => _nameField(row, null),
-            final node? when _keyOf(node) == _renaming => _nameField(row, node),
-            final node? => _draggable(
-              rows,
-              index,
-              node,
-              _row(row, node, index),
-            ),
+            final node when _keyOf(node) == _renaming => _nameField(row, node),
+            final node => _draggable(rows, index, node, _row(row, node, index)),
           },
       ],
     );

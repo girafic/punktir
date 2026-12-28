@@ -407,6 +407,8 @@ class _Library {
       TokenType.fontFamily => _families(value),
       TokenType.typography when value is Map => {
         for (final MapEntry(:key, value: part) in value.entries)
+          // The value needs the name too.
+          // ignore: use_null_aware_elements
           if (_typographyKeys['$key'] case final name?)
             name: name == 'fontFamily' ? _families(part) : part,
       },

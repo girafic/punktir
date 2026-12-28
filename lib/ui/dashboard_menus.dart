@@ -706,7 +706,7 @@ class DashboardMenus {
       token: token,
       expires: switch (wish.days) {
         null => null,
-        final days? => DateTime.now().add(Duration(days: days)),
+        final days => DateTime.now().add(Duration(days: days)),
       },
     );
   }

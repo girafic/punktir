@@ -319,10 +319,10 @@ class _PpNumberFieldState extends State<PpNumberField> {
       onChanged: canPick && !tokens.onlyFirst
           ? (text) => _onTyped(drop, tokens, text)
           : null,
-      onEnter: isOpen ? () => _pickMarked(drop!, tokens!) : null,
+      onEnter: isOpen ? () => _pickMarked(drop!, tokens) : null,
       onEscape: drop?.close,
       onStep: isOpen
-          ? (delta) => _mark(tokens!, delta > 0 ? -1 : 1)
+          ? (delta) => _mark(tokens, delta > 0 ? -1 : 1)
           : canStep
           ? (delta) =>
                 _emit(start + delta * widget.step, continuous: !widget.discrete)

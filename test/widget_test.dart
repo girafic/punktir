@@ -717,6 +717,25 @@ void main() {
     controller.paths.stop();
     await tester.pumpAndSettle();
     expect(puzzle, findsOneWidget);
+
+    // Between two sidebars there is not enough room for everything.
+    tester.view.physicalSize =
+        const Size(240, 600) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpAndSettle();
+    final select = find.byWidgetPredicate(
+      (w) => w is PpIconButton && w.icon == 'move',
+    );
+    expect(tester.getTopLeft(select).dx, greaterThan(0));
+    expect(tester.getTopRight(_caps('MCP')).dx, lessThan(240));
+    await tester.tap(puzzle);
+    expect(opened, 2);
+    controller.paths.start(star.id);
+    await tester.pumpAndSettle();
+    final snap = find.byWidgetPredicate(
+      (w) => w is PpIconButton && w.icon == 'snap',
+    );
+    expect(tester.getTopRight(snap).dx, lessThan(240));
     await tester.pumpWidget(const SizedBox());
   }, skip: !McpServer.isSupported);
 
@@ -735,6 +754,16 @@ void main() {
       tester.widget<ConnectPanel>(find.byType(ConnectPanel)).server.isRunning,
       isFalse,
     );
+
+    // In a small window it stays on the canvas.
+    tester.view.physicalSize =
+        const Size(905, 609) * tester.view.devicePixelRatio;
+    await tester.pumpAndSettle();
+    final canvas = tester.getRect(find.byType(EditorViewport));
+    final panel = tester.getRect(find.byType(ConnectPanel));
+    expect(canvas.width, lessThan(340));
+    expect(panel.left, greaterThan(canvas.left));
+    expect(panel.right, lessThan(canvas.right));
   }, skip: !McpServer.isSupported);
 
   testWidgets('drag a layer above another one in the list', (tester) async {

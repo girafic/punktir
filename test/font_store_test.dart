@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui';
 
 import 'package:archive/archive.dart' show ZLibEncoder;
 import 'package:flutter/foundation.dart';

@@ -31,7 +31,7 @@ class GlyphSubstitution {
   };
 
   late final int? _start = font.table('GSUB')?.offset;
-  late final int _lookups = _start! + _u16(_start! + 8);
+  late final int _lookups = _start! + _u16(_start + 8);
 
   int _u16(int at) => _data.getUint16(at);
 

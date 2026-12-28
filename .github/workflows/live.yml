@@ -1,10 +1,10 @@
 name: Live run
 
 # Starts the app on real machines, operates it and puts pictures on the branch
-# ci-live-<system>. Only on request, macOS costs a multiple in private
-# repositories: [live linux], [live windows] or [live macos] in the commit
-# message. With [app only] the long test is skipped and only the finished app
-# starts. With [clipboard] only the clipboard test runs.
+# ci-live-<system>. Only on request: [live linux], [live windows] or
+# [live macos] in the commit message. With [app only] the long test is skipped
+# and only the finished app starts. With [clipboard] only the clipboard test
+# runs.
 on:
   push:
     branches-ignore: [ci-result]
@@ -81,7 +81,7 @@ jobs:
               xdotool key ctrl+s sleep 2
               shot 6-saved; saved
               drag 900 760
-              wmctrl -c Editor; sleep 2
+              wmctrl -c Punktir; sleep 2
               shot 7-closing
               kill -0 $app && say "still running"
               kill $app ;;

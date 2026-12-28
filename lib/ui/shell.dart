@@ -29,7 +29,6 @@ import '../l10n/l10n.dart';
 import '../mcp/editor_tools.dart';
 import '../mcp/mcp_server.dart';
 import '../mcp/protocol.dart';
-import '../mcp/protocol.dart';
 import '../model/document.dart';
 import '../model/guide.dart';
 import '../model/interaction.dart';
@@ -52,7 +51,6 @@ import '../online/teams.dart';
 import '../online/thumbnails.dart';
 import '../online/version_desk.dart';
 import '../online/versions.dart';
-import '../platform/desktop_window.dart';
 import '../platform/documents.dart';
 import '../platform/file_gateway.dart';
 import '../platform/font_store.dart';
@@ -4109,7 +4107,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     for (final (index, plugin) in _plugins!.installed.indexed)
       MenuEntry(
         plugin.name,
-        () => unawaited(_plugins!.open(plugin)),
+        () => unawaited(_plugins.open(plugin)),
         gap: index == 0,
       ),
   ];
@@ -4398,11 +4396,15 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       if (_server case final server? when _showConnect)
         Positioned(
           top: Rulers.extent + Sp.s,
+          left: Sp.s,
           right: Sp.s,
-          child: ConnectPanel(
-            server: server,
-            onNotice: _notify,
-            onClose: () => setState(() => _showConnect = false),
+          child: Align(
+            alignment: Alignment.topRight,
+            child: ConnectPanel(
+              server: server,
+              onNotice: _notify,
+              onClose: () => setState(() => _showConnect = false),
+            ),
           ),
         ),
     ],
@@ -4706,8 +4708,11 @@ class _EditorShellState extends State<EditorShell> implements TabView {
                     : _controller.mayEdit
                     ? Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: ViewOnlyBar(
-                          onDone: () => _showRightTab(_RightTab.design),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ViewOnlyBar(
+                            onDone: () => _showRightTab(_RightTab.design),
+                          ),
                         ),
                       )
                     : null,

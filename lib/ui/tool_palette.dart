@@ -61,67 +61,78 @@ class _ToolPaletteState extends State<ToolPalette> {
       mainAxisSize: MainAxisSize.min,
       spacing: Sp.s,
       children: [
-        Container(
-          // Collapsed, it hangs from the ruler.
-          transform: isOpen ? null : Matrix4.translationValues(0, -4, 0),
-          height: isOpen ? null : 16,
-          padding: isOpen
-              ? const EdgeInsets.fromLTRB(Sp.m, Sp.m, Sp.m, 0)
-              : const EdgeInsets.symmetric(horizontal: Sp.m),
-          decoration: BoxDecoration(
-            color: colors.backgroundPrimary,
-            borderRadius: isOpen
-                ? BorderRadius.circular(8)
-                : const BorderRadius.vertical(bottom: Radius.circular(8)),
-            border: isOpen ? Border.fromBorderSide(side) : null,
-          ),
-          foregroundDecoration: isOpen ? null : _HangingBorder(side),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (isOpen)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: Sp.xs,
-                  children: [
-                    _tool(EditorTool.select),
-                    _tool(EditorTool.board),
-                    ToolGroup(
-                      controller: controller,
-                      tools: const [
-                        EditorTool.rect,
-                        EditorTool.ellipse,
-                        EditorTool.line,
-                        EditorTool.arrow,
-                      ],
-                    ),
-                    _tool(EditorTool.text),
-                    PpIconButton(
-                      icon: 'img',
-                      label: tr('Image ({0})', [
-                        MenuEntry.display(MenuEntry.keyMap.shown('⇧K')),
-                      ]),
-                      onTap: widget.onImage,
-                    ),
-                    ToolGroup(
-                      controller: controller,
-                      tools: const [EditorTool.path, EditorTool.curve],
-                    ),
-                    ..._extras(colors),
-                  ],
-                ),
-              _handle(colors),
-            ],
+        // Between two sidebars in a small window it gets smaller, so that no
+        // tool is missing.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Container(
+            // Collapsed, it hangs from the ruler.
+            transform: isOpen ? null : Matrix4.translationValues(0, -4, 0),
+            height: isOpen ? null : 16,
+            padding: isOpen
+                ? const EdgeInsets.fromLTRB(Sp.m, Sp.m, Sp.m, 0)
+                : const EdgeInsets.symmetric(horizontal: Sp.m),
+            decoration: BoxDecoration(
+              color: colors.backgroundPrimary,
+              borderRadius: isOpen
+                  ? BorderRadius.circular(8)
+                  : const BorderRadius.vertical(bottom: Radius.circular(8)),
+              border: isOpen ? Border.fromBorderSide(side) : null,
+            ),
+            foregroundDecoration: isOpen ? null : _HangingBorder(side),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (isOpen)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: Sp.xs,
+                    children: [
+                      _tool(EditorTool.select),
+                      _tool(EditorTool.board),
+                      ToolGroup(
+                        controller: controller,
+                        tools: const [
+                          EditorTool.rect,
+                          EditorTool.ellipse,
+                          EditorTool.line,
+                          EditorTool.arrow,
+                        ],
+                      ),
+                      _tool(EditorTool.text),
+                      PpIconButton(
+                        icon: 'img',
+                        label: tr('Image ({0})', [
+                          MenuEntry.display(MenuEntry.keyMap.shown('⇧K')),
+                        ]),
+                        onTap: widget.onImage,
+                      ),
+                      ToolGroup(
+                        controller: controller,
+                        tools: const [EditorTool.path, EditorTool.curve],
+                      ),
+                      ..._extras(colors),
+                    ],
+                  ),
+                _handle(colors),
+              ],
+            ),
           ),
         ),
         if (editsPath)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: _nodeBar(colors, controller.paths),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _nodeBar(colors, controller.paths),
+            ),
           ),
         if (controller.grids.board case final board?)
-          _gridBar(context, board.name),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _gridBar(context, board.name),
+          ),
       ],
     );
   }

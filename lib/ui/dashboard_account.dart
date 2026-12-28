@@ -612,10 +612,10 @@ class _AccessKeys extends StatelessWidget {
     final note = Text(
       switch (key.expires) {
         null => tr('No expiration date'),
-        final day? when key.isExpired => tr('Expired on {0}', [
+        final day when key.isExpired => tr('Expired on {0}', [
           L10n.shortDay(day),
         ]),
-        final day? => tr('Expires on {0}', [L10n.shortDay(day)]),
+        final day => tr('Expires on {0}', [L10n.shortDay(day)]),
       },
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

@@ -18,7 +18,6 @@ import 'dialogs.dart';
 import 'loader.dart';
 import 'team_dialogs.dart';
 import 'theme.dart';
-import 'workspace_header.dart';
 
 /// What is visible as long as no file is open: projects and files from the
 /// server as in Penpot's dashboard, and the files on the device.

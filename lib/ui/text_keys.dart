@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
 import '../editor/editor_controller.dart';
 import '../platform/key_map.dart';

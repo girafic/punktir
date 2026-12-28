@@ -107,6 +107,7 @@ class _Row extends StatelessWidget {
 /// Round picture, with initials as a substitute.
 class DashPhoto extends StatelessWidget {
   const DashPhoto({
+    super.key,
     required this.desk,
     required this.name,
     required this.photoId,
@@ -146,7 +147,7 @@ class DashPhoto extends StatelessWidget {
       ),
       child: switch (photoId) {
         null => letters,
-        final id? => FutureBuilder<Uint8List?>(
+        final id => FutureBuilder<Uint8List?>(
           future: desk.photoOf(id),
           builder: (context, photo) => switch (photo.data) {
             final bytes? => Image.memory(

@@ -1,16 +1,13 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktir/editor/editor_controller.dart';
 import 'package:punktir/format/json_utils.dart';
 import 'package:punktir/format/penpot_package.dart';
 import 'package:punktir/main.dart';
-import 'package:punktir/model/shape.dart';
 import 'package:punktir/platform/desktop_window.dart';
 import 'package:punktir/platform/documents.dart';
 import 'package:punktir/platform/settings.dart';

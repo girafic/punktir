@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -352,10 +351,12 @@ void main() {
     expect(
       tester
           .getRect(
-            find.descendant(
-              of: find.byType(TouchBar),
-              matching: find.byType(FittedBox),
-            ),
+            find
+                .descendant(
+                  of: find.byType(TouchBar),
+                  matching: find.byType(FittedBox),
+                )
+                .first,
           )
           .bottom,
       lessThanOrEqualTo(visible),

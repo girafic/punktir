@@ -23,7 +23,7 @@ import '../test/render_cases.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const project = String.fromEnvironment('PROJECT');
-  const target = String.fromEnvironment('DESTINATION');
+  const target = String.fromEnvironment('TARGET');
   const frame = Key('Image');
 
   void write(String name, List<int> bytes) => File('$target/$name')
@@ -104,7 +104,7 @@ void main() {
     if (Platform.isMacOS || Platform.isLinux || Platform.isWindows) {
       await tester.tap(find.bySemanticsLabel('Main menu'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('AI connection (MCP)'));
+      await tester.tap(find.text('MCP server').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('TURN ON'));
       await tester.pump(const Duration(seconds: 1));

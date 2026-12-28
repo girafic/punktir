@@ -101,7 +101,7 @@ Object? fromWire(Object? value) {
     for (final MapEntry(:key, :value) in value.entries)
       // For Penpot there is no difference between what is missing and what is
       // empty.
-      if (fromWire(value) case final item?) '$key': item,
+      '$key': ?fromWire(value),
   };
 }
 

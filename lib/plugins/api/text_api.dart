@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import '../../editor/fonts.dart';
 import '../../editor/palette.dart';
 import '../../editor/text_edit.dart';

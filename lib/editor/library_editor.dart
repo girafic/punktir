@@ -166,7 +166,7 @@ class LibraryEditor {
       _write(tr('Edit {0}', [_nameOf(kind)]), {
         (kind, item.id): {
           for (final MapEntry(:key, :value) in {...item.json, ...attrs}.entries)
-            if (value != null) key: value,
+            key: ?value,
         },
       });
 

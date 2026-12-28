@@ -36,6 +36,14 @@ android {
         }
     }
 
+    // The app is downloaded as a file. Without this, the libraries in it would not
+    // be compressed, and it would be twice as large.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

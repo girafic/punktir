@@ -43,9 +43,13 @@ class PluginDesk extends ChangeNotifier {
   final WebSend send;
   final Future<String> Function() _prelude;
 
-  /// The part that runs JavaScript and the window for it only belong to the app
-  /// for the Mac so far.
-  static bool get isSupported => defaultTargetPlatform == TargetPlatform.macOS;
+  /// Tablets have no window for the page of a plugin yet.
+  static bool get isSupported => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => !kIsWeb,
+    _ => false,
+  };
 
   /// Here Penpot presents plugins.
   static const String catalog = 'https://penpot.app/penpothub/plugins';

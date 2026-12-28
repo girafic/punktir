@@ -90,6 +90,7 @@ import '../test/structure_test.dart' as structure_test;
 import '../test/svg_import_test.dart' as svg_import_test;
 import '../test/svg_path_test.dart' as svg_path_test;
 import '../test/swap_test.dart' as swap_test;
+import '../test/system_page_test.dart' as system_page_test;
 import '../test/tabs_test.dart' as tabs_test;
 import '../test/text_edit_test.dart' as text_edit_test;
 import '../test/text_format_test.dart' as text_format_test;
@@ -174,6 +175,7 @@ final Map<String, void Function()> _tests = {
   'svg_import': svg_import_test.main,
   'svg_path': svg_path_test.main,
   'swap': swap_test.main,
+  'system_page': system_page_test.main,
   'tabs': tabs_test.main,
   'text_edit': text_edit_test.main,
   'text_format': text_format_test.main,

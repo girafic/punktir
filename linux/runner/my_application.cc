@@ -3,6 +3,7 @@
 #include <flutter_linux/flutter_linux.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "plugin_page.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -164,7 +165,11 @@ static void my_application_activate(GApplication* application) {
   gdk_rgba_parse(&background_color, "#000000");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
-  gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
+  // The pages of plugins lie above the view.
+  GtkWidget* overlay = gtk_overlay_new();
+  gtk_widget_show(overlay);
+  gtk_container_add(GTK_CONTAINER(window), overlay);
+  gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(view));
 
   // Show the window when Flutter renders.
   // Requires the view to be realized so we can start rendering.
@@ -185,6 +190,7 @@ static void my_application_activate(GApplication* application) {
       "punktir/clipboard", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(self->clipboard, clipboard_call_cb,
                                             nullptr, nullptr);
+  plugin_pages_start(view, GTK_OVERLAY(overlay));
   gtk_drag_dest_set(GTK_WIDGET(view), GTK_DEST_DEFAULT_ALL, nullptr, 0,
                     GDK_ACTION_COPY);
   gtk_drag_dest_add_uri_targets(GTK_WIDGET(view));

@@ -8,10 +8,13 @@ import 'package:flutter/widgets.dart';
 import '../l10n/l10n.dart';
 import '../platform/links.dart';
 import '../plugins/plugin_session.dart';
+import 'controls.dart';
+import 'system_page.dart';
 import 'theme.dart';
 
-/// Web page in the window of a plugin, counterpart of
-/// `macos/Runner/PluginWebView.swift`.
+/// Web page in the window of a plugin. On macOS, Flutter fits it in, the
+/// counterpart is `macos/Runner/PluginWebView.swift`. Elsewhere it is a
+/// [SystemPage].
 ///
 /// As in Penpot, the page is in a frame, the shell around it is in
 /// `assets/plugins/window.html`.
@@ -143,21 +146,68 @@ class _PluginWebViewState extends State<PluginWebView> {
   @override
   Widget build(BuildContext context) {
     final html = _html;
-    if (html == null || defaultTargetPlatform != TargetPlatform.macOS) {
-      return const SizedBox.expand();
+    if (html == null) return const SizedBox.expand();
+    final manifest = widget.session.manifest;
+    final options = {
+      'html': html,
+      // With its own address, the page keeps what it remembers.
+      'base': '${widget.url.origin}/',
+      'background': _background,
+      'downloads': manifest.may('allow:downloads'),
+      'clipboard': manifest.may('clipboard:read'),
+      // For the questions that the page asks.
+      'cancel': tr('Cancel'),
+    };
+    if (defaultTargetPlatform != TargetPlatform.macOS) {
+      return SystemPage(
+        options: options,
+        onCreated: _onCreated,
+        problem: _missing,
+      );
     }
     return AppKitView(
       viewType: _kind,
-      creationParams: {
-        'html': html,
-        // With its own address, the page keeps what it remembers.
-        'base': '${widget.url.origin}/',
-        'downloads': widget.session.manifest.may('allow:downloads'),
-        // For the questions that the page asks.
-        'cancel': tr('Cancel'),
-      },
+      creationParams: options,
       creationParamsCodec: const StandardMessageCodec(),
       onPlatformViewCreated: _onCreated,
+    );
+  }
+
+  static final Uri _webView2 = Uri.https(
+    'developer.microsoft.com',
+    '/microsoft-edge/webview2/',
+  );
+
+  /// The system has nothing to show web pages with.
+  Widget _missing(BuildContext context) {
+    final isWindows = defaultTargetPlatform == TargetPlatform.windows;
+    return Padding(
+      padding: const EdgeInsets.all(Sp.l),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: Sp.l,
+        children: [
+          Text(
+            isWindows
+                ? tr(
+                    'The window of a plugin needs WebView2 from Microsoft, '
+                    'which is missing on this computer.',
+                  )
+                : tr(
+                    'The window of a plugin needs WebKitGTK, which is missing '
+                    'on this computer. The package is usually called {0}.',
+                    ['libwebkit2gtk-4.1-0'],
+                  ),
+            textAlign: TextAlign.center,
+            style: PpTheme.of(context).type.bodySmall,
+          ),
+          if (isWindows)
+            PpButton(
+              label: tr('Get WebView2'),
+              onTap: () => unawaited(openLink('$_webView2')),
+            ),
+        ],
+      ),
     );
   }
 }

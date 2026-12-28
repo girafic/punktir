@@ -34,6 +34,7 @@ A package can contain several files. The document comes first in the page list, 
 
 “Plugins > Plugins manager” in the main menu (Ctrl + Alt + P, on macOS ⌥⌘P) installs the same plugins as Penpot. Enter the address of their manifest, check what the plugin may do, and agree. The [PenpotHub](https://penpot.app/penpothub/plugins) has a selection.
 
+- Plugins run on macOS, Windows and Linux. Their pages are shown by what the system has for that: WebKit, WebView2 or WebKitGTK. If it is missing, the window of the plugin says so.
 - Installed plugins are listed in the “Plugins” menu. One runs at a time. Starting another one or opening another file ends it.
 - Before opening a plugin, the editor checks whether its manifest has changed, and asks again if so. Without a connection to its server, a plugin therefore cannot be opened.
 - Plugins work in files on your device too. As usual, comments, versions and shared libraries only exist on the server.

@@ -1,7 +1,7 @@
 name: punktir
 description: Native editor for .penpot files.
 publish_to: none
-version: 0.49.1+56
+version: 0.50.0+57
 
 environment:
   sdk: ^3.8.0
@@ -27,6 +27,16 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # The app carries them with the licenses of Flutter and all packages.
+  licenses:
+    - assets/fonts/OFL-RobotoMono.txt
+    - assets/fonts/OFL-SourceSans.txt
+    - assets/fonts/OFL-WorkSans.txt
+    - assets/licenses/brotli.txt
+    - assets/licenses/cldr.txt
+    - assets/licenses/webview2.txt
+    - native/harfbuzz/COPYING
+    - native/quickjs/LICENSE
   assets:
     - assets/demo.penpot
     - assets/gfonts.txt

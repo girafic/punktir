@@ -14,7 +14,9 @@
   frame.setAttribute('allow', options.allow);
   frame.src = options.url;
 
-  const send = (message) => window.webkit.messageHandlers.plugin.postMessage(JSON.stringify(message));
+  // WebView2 on Windows, WebKit everywhere else.
+  const app = window.chrome?.webview ?? window.webkit.messageHandlers.plugin;
+  const send = (message) => app.postMessage(JSON.stringify(message));
 
   window.addEventListener('message', (event) => {
     if (event.source !== frame.contentWindow) return;

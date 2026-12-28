@@ -10,6 +10,7 @@ add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "image_clipboard.cpp"
   "main.cpp"
+  "plugin_page.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -36,6 +37,25 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
+
+# WebView2 shows the pages of plugins. It is a part of Windows, this is only the
+# kit to talk to it. It comes from Microsoft at the first build.
+include(FetchContent)
+FetchContent_Declare(webview2
+  URL "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.2903.40"
+  URL_HASH SHA256=ef128016dd1e51c59178c827ed5b8aa3322c57afa8675d930f8109505542ad74
+  DOWNLOAD_NAME "webview2.zip"
+)
+FetchContent_MakeAvailable(webview2)
+if(FLUTTER_TARGET_PLATFORM STREQUAL "windows-arm64")
+  set(WEBVIEW2_LIBRARIES "${webview2_SOURCE_DIR}/build/native/arm64")
+else()
+  set(WEBVIEW2_LIBRARIES "${webview2_SOURCE_DIR}/build/native/x64")
+endif()
+target_include_directories(${BINARY_NAME} SYSTEM PRIVATE
+  "${webview2_SOURCE_DIR}/build/native/include")
+target_link_libraries(${BINARY_NAME} PRIVATE
+  "${WEBVIEW2_LIBRARIES}/WebView2LoaderStatic.lib" "shlwapi.lib" "version.lib")
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)

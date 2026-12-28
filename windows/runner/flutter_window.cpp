@@ -64,6 +64,9 @@ bool FlutterWindow::OnCreate() {
       });
   image_clipboard_ = CreateImageClipboard(
       flutter_controller_->engine()->messenger(), GetHandle());
+  plugin_pages_ = std::make_unique<PluginPages>(
+      flutter_controller_->engine()->messenger(),
+      flutter_controller_->view()->GetNativeWindow());
   ::DragAcceptFiles(GetHandle(), TRUE);
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -129,6 +132,7 @@ void FlutterWindow::SetFull(bool full) {
 void FlutterWindow::OnDestroy() {
   channel_ = nullptr;
   image_clipboard_ = nullptr;
+  plugin_pages_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -156,6 +160,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       return 0;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
+      break;
+    case WM_MOVE:
+      if (plugin_pages_) plugin_pages_->OnMoved();
       break;
   }
 

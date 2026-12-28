@@ -370,7 +370,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       : null;
 
   /// File that the plugin runs in, and whether it was saved last time.
-  String? _pluginFile;
+  late String? _pluginFile = _controller.document?.mainFileId;
   bool _wasDirty = false;
 
   /// A plugin belongs to the file in which someone opened it.

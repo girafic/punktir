@@ -19,8 +19,27 @@ jobs:
     with:
       release: true
 
-  draft:
+  # GitHub gives up when no Mac gets free within 15 minutes. So it is asked
+  # again, twice.
+  macos-again:
     needs: build
+    if: always() && contains(fromJSON('["failure", "cancelled"]'), needs.build.result)
+    uses: ./.github/workflows/build.yml
+    with:
+      release: true
+      macos: macos-15
+
+  macos-once-more:
+    needs: macos-again
+    if: always() && contains(fromJSON('["failure", "cancelled"]'), needs.macos-again.result)
+    uses: ./.github/workflows/build.yml
+    with:
+      release: true
+      macos: macos-latest
+
+  draft:
+    needs: [build, macos-again, macos-once-more]
+    if: always() && contains(needs.*.result, 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -46,6 +65,9 @@ jobs:
           sed "s/VERSION/$version/g" .github/install.md >> notes.md
           tar xzOf out/*-linux-x64.tar.gz punktir/LICENSES.txt > out/LICENSES.txt
           ls -l out
+          for system in android.apk linux-x64.tar.gz macos.zip windows-x64.zip; do
+            [ -f "out/punktir-$version-$system" ] || { echo "::error::$system is missing"; exit 1; }
+          done
           if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
             echo "::error::$tag is public already, raise the version"; exit 1
           fi

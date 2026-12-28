@@ -9,6 +9,9 @@ on:
       release:
         type: boolean
         default: true
+      # Only the app for macOS, on this system.
+      macos:
+        type: string
   push:
     branches-ignore: [ci-result, 'ci-live-*']
 
@@ -22,17 +25,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - target: android
-            os: ubuntu-latest
-          # The oldest one there is, a program does not run on systems that are
-          # older than the one it was built on.
-          - target: linux
-            os: ubuntu-22.04
-          - target: windows
-            os: windows-latest
-          - target: macos
-            os: macos-latest
+        # Linux on the oldest system there is, a program does not run on those
+        # that are older than the one it was built on.
+        include: >-
+          ${{ fromJSON(inputs.macos
+          && format('[{{"target":"macos","os":"{0}"}}]', inputs.macos)
+          || '[{"target":"android","os":"ubuntu-latest"},{"target":"linux","os":"ubuntu-22.04"},{"target":"windows","os":"windows-latest"},{"target":"macos","os":"macos-latest"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: { run: { shell: bash } }

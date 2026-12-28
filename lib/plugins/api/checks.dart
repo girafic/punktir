@@ -13,10 +13,7 @@ import 'wire.dart';
 const double _safeNumber = 2147483647;
 
 bool isSafeNumber(Object? value, {double min = -_safeNumber}) =>
-    value is num &&
-    value.isFinite &&
-    value >= min &&
-    value <= _safeNumber;
+    value is num && value.isFinite && value >= min && value <= _safeNumber;
 
 bool isSafeInt(Object? value, {double min = -_safeNumber}) =>
     isSafeNumber(value, min: min) && (value! as num) % 1 == 0;
@@ -88,7 +85,8 @@ Object? _lower(Object? value) => value is String ? value.toLowerCase() : value;
 /// Only [keys] from [value], without gaps.
 Json _pick(Json value, List<String> keys) => {
   for (final key in keys)
-    if (value[key] case final item?) key: item is num ? plainNumber(item) : item,
+    if (value[key] case final item?)
+      key: item is num ? plainNumber(item) : item,
 };
 
 Json parseGradient(String code, Object? value) {
@@ -202,12 +200,7 @@ const List<String> strokeSides = [
   'strokeWidthLeft',
 ];
 
-const Set<String> _strokeStyles = {
-  'solid',
-  'dotted',
-  'dashed',
-  'mixed',
-};
+const Set<String> _strokeStyles = {'solid', 'dotted', 'dashed', 'mixed'};
 const Set<String> _strokeAlignments = {'center', 'inner', 'outer'};
 const Set<String> _strokeCaps = {
   'round',
@@ -318,7 +311,9 @@ Json showPaint(Json paint) => {
 /// Image [value] the way it is on fills.
 PluginRef? imageRef(Object? value) {
   final image = asJson(value);
-  return image == null ? null : PluginRef('image', {'i': image['id'], ...image});
+  return image == null
+      ? null
+      : PluginRef('image', {'i': image['id'], ...image});
 }
 
 /// Color for a plugin. The references exist there under two names.
@@ -369,9 +364,11 @@ Json _parseShadow(String code, Object? value) {
   };
   final valid =
       const {'drop-shadow', 'inner-shadow'}.contains(shadow['style']) &&
-      const ['offsetX', 'offsetY', 'spread'].every(
-        (key) => isSafeNumber(shadow[key]),
-      ) &&
+      const [
+        'offsetX',
+        'offsetY',
+        'spread',
+      ].every((key) => isSafeNumber(shadow[key])) &&
       isSafeNumber(shadow['blur'], min: 0) &&
       shadow['hidden'] is bool;
   return valid ? shadow : throw NotValid(code, value);

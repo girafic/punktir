@@ -46,6 +46,5 @@ class EmbeddedFonts {
   }();
 
   /// Font and glyph for characters that are only there to be copied.
-  (String font, int glyph) get blank =>
-      (nameOf(_plain), _plain.glyphOf(0x20)!);
+  (String font, int glyph) get blank => (nameOf(_plain), _plain.glyphOf(0x20)!);
 }

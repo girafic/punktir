@@ -61,9 +61,7 @@ Future<void> main() async {
     onNotice: (text) => say('  Hint: $text'),
     mayUpdate: (_) async => true,
     mayEdit: () => true,
-    shelf: PluginShelf(
-      file: () async => File('${scratch.path}/plugins.json'),
-    ),
+    shelf: PluginShelf(file: () async => File('${scratch.path}/plugins.json')),
   );
   final found = <PluginManifest>[];
   for (final address in _addresses.split(',')) {

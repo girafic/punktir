@@ -208,10 +208,9 @@ List<Shape> _strokedIn(PenpotPage page, Shape root) {
     for (final source in sources) {
       final made = _pathsOf(source, parent, newId);
       if (made == null) {
-        notice = tr(
-          '“{0}” was left as it is: it has too many dashes',
-          [source.name],
-        );
+        notice = tr('“{0}” was left as it is: it has too many dashes', [
+          source.name,
+        ]);
         continue;
       }
       paths.addAll(made);

@@ -179,9 +179,7 @@ class _StrokeOptionsState extends State<StrokeOptions> {
           Row(
             spacing: Sp.xs,
             children: [
-              Expanded(
-                child: _length(tr('Dash'), 'DASH', 'strokeDash', width),
-              ),
+              Expanded(child: _length(tr('Dash'), 'DASH', 'strokeDash', width)),
               Expanded(
                 child: _length(
                   trIn('stroke', 'Gap'),

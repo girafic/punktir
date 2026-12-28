@@ -243,43 +243,43 @@ void main() {
   });
 
   group('Clipboard', () {
-    test('without a selection the copy lands in the board under the pointer', () {
-      editor
-        ..select([named('Corner radii').id])
-        ..copySelection()
-        ..select(const [])
-        ..paste(at: const Offset(800, 300), visible: _screen);
-      expect(selected().selrect.topLeft, const Offset(800, 300));
-      expect(selected().parentId, named('Strokes').id);
-      expect(editor.clipboardText, contains('"~:name":"Corner radii"'));
-      expectConsistent();
-    });
-
     test(
-      'into a selected board at the same place, beside equal boards',
+      'without a selection the copy lands in the board under the pointer',
       () {
-        final shape = named('Corner radii');
         editor
-          ..select([shape.id])
+          ..select([named('Corner radii').id])
           ..copySelection()
-          ..select([named('Strokes').id])
-          ..paste(at: null, visible: _screen);
+          ..select(const [])
+          ..paste(at: const Offset(800, 300), visible: _screen);
+        expect(selected().selrect.topLeft, const Offset(800, 300));
         expect(selected().parentId, named('Strokes').id);
-        expect(
-          selected().selrect.topLeft,
-          shape.selrect.topLeft + const Offset(700, 0),
-        );
-
-        final board = named('Fills');
-        editor
-          ..select([board.id])
-          ..copySelection()
-          ..paste(at: null, visible: _screen);
-        expect(selected().selrect.topLeft, const Offset(690, 0));
-        expect(page().root.children.indexOf(selected().id), 1);
+        expect(editor.clipboardText, contains('"~:name":"Corner radii"'));
         expectConsistent();
       },
     );
+
+    test('into a selected board at the same place, beside equal boards', () {
+      final shape = named('Corner radii');
+      editor
+        ..select([shape.id])
+        ..copySelection()
+        ..select([named('Strokes').id])
+        ..paste(at: null, visible: _screen);
+      expect(selected().parentId, named('Strokes').id);
+      expect(
+        selected().selrect.topLeft,
+        shape.selrect.topLeft + const Offset(700, 0),
+      );
+
+      final board = named('Fills');
+      editor
+        ..select([board.id])
+        ..copySelection()
+        ..paste(at: null, visible: _screen);
+      expect(selected().selrect.topLeft, const Offset(690, 0));
+      expect(page().root.children.indexOf(selected().id), 1);
+      expectConsistent();
+    });
 
     test('component copies accept nothing', () {
       editor
@@ -411,10 +411,7 @@ void main() {
       expect(named('A').bounds.left, closeTo(520, 0.01));
       expect(named('B').bounds.left, closeTo(472, 0.01));
       expect(named('A').rotation, 180);
-      expect(
-        named('Group 50 %').bounds.left,
-        closeTo(group.bounds.left, 0.01),
-      );
+      expect(named('Group 50 %').bounds.left, closeTo(group.bounds.left, 0.01));
       expect(
         named('Group 50 %').bounds.right,
         closeTo(group.bounds.right, 0.01),

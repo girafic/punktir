@@ -114,7 +114,8 @@ class GlyphOutlines {
     return [
       for (final end in ends)
         [
-          for (; from <= end; from++) _Point(x[from], y[from], flags[from] & 1 == 1),
+          for (; from <= end; from++)
+            _Point(x[from], y[from], flags[from] & 1 == 1),
         ],
     ];
   }
@@ -433,7 +434,9 @@ class _CffPen {
   void _curve(double a, double b, double c, double d, double e, double f) {
     final (c1x, c1y) = (_x + a, _y + b);
     final (c2x, c2y) = (c1x + c, c1y + d);
-    segments.add(PathSegment.curve(c1x, c1y, c2x, c2y, _x = c2x + e, _y = c2y + f));
+    segments.add(
+      PathSegment.curve(c1x, c1y, c2x, c2y, _x = c2x + e, _y = c2y + f),
+    );
   }
 
   /// Lines alternating between horizontal and vertical.

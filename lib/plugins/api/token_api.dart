@@ -744,8 +744,7 @@ class TokenApi extends ApiPart {
           final whole = appliedTokens(entry.key);
           return entry.value.isNotEmpty &&
               entry.value.every(
-                (attr) =>
-                    now[attr] == token.name || whole[attr] == token.name,
+                (attr) => now[attr] == token.name || whole[attr] == token.name,
               );
         });
     api.change(() {

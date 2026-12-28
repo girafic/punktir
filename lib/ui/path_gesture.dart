@@ -64,7 +64,12 @@ class PathGesture {
     if (alt) _paths.duplicate(Offset.zero, mergeKey: mergeKey);
   }
 
-  void drag(Offset to, {required bool alt, required bool mod, bool fixed = false}) {
+  void drag(
+    Offset to, {
+    required bool alt,
+    required bool mod,
+    bool fixed = false,
+  }) {
     if (hit case HandleHit(:final ref)) {
       // What is currently held counts here.
       final type = switch ((mod, alt)) {

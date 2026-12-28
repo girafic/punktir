@@ -49,12 +49,7 @@ void main() {
 
   setUp(() async {
     shelf = EditorController()..open(blankDocument('Blocks', newId));
-    box = add(
-      shelf,
-      'Box',
-      const Rect.fromLTWH(0, 0, 100, 60),
-      '#112233',
-    ).id;
+    box = add(shelf, 'Box', const Rect.fromLTWH(0, 0, 100, 60), '#112233').id;
     label = add(
       shelf,
       'Dot',
@@ -452,90 +447,92 @@ void main() {
     );
   }
 
-  test('bring up to the state of a library without knowing the old one',
-      () async {
-    final id = shelf.document!.mainFileId;
-    final copy = insertCard();
-    final other = insertCard();
-    final rect = add(
-      editor,
-      'Own',
-      const Rect.fromLTWH(0, 300, 50, 50),
-      '#000000',
-    );
-    editor
-      ..select([rect.id])
-      ..applyPaletteColor(item: linked().colors.single, fileId: id)
-      ..select([partOf(other.id, box).id])
-      ..updateSelected(
-        'Color',
-        (s) => s.patched({
-          'fills': [fill('#00FF00')],
-        }, touch: 'fill-group'),
+  test(
+    'bring up to the state of a library without knowing the old one',
+    () async {
+      final id = shelf.document!.mainFileId;
+      final copy = insertCard();
+      final other = insertCard();
+      final rect = add(
+        editor,
+        'Own',
+        const Rect.fromLTWH(0, 300, 50, 50),
+        '#000000',
       );
-    final fileId = editor.document!.mainFileId;
-    final since = DateTime.now().toUtc();
-    final same = await stale();
-    expect(
-      looksDifferent(same, updatedFrom(same, fileId, id), fileId),
-      isFalse,
-    );
-
-    shelf
-      ..select([box])
-      ..updateSelected(
-        'Look',
-        (s) => s.patched({
-          'fills': [fill('#ABCDEF')],
-        }),
-      )
-      ..select([label])
-      ..deleteSelection();
-    final extra = createShape(
-      id: newId(),
-      tool: EditorTool.ellipse,
-      rect: const Rect.fromLTWH(60, 20, 30, 30),
-      parent: shelf.page![card]!,
-    );
-    shelf
-      ..insert('New', extra, card)
-      ..assets.updateColor(shelf.assets.of(AssetKind.colors).single, {
-        'color': '#0000FF',
-        'opacity': 1,
-      });
-    final old = await stale();
-    // Only the server sets the time of the component.
-    expect(
-      libraryUpdate(old, fileId, id, since)?.colors.single.name,
-      'Accent',
-    );
-    expect(
-      libraryUpdate(
-        old,
-        fileId,
-        id,
-        DateTime.now().add(const Duration(minutes: 1)),
-      ),
-      isNull,
-    );
-
-    final now = updatedFrom(old, fileId, id);
-    editor.replaceDocument('Update', (_) => now);
-    expect(editor.page![rect.id]!.rawFills.last['fillColor'], '#0000FF');
-    for (final (id, hex) in [(copy.id, '#ABCDEF'), (other.id, '#00FF00')]) {
-      expect(partOf(id, box).rawFills.single['fillColor'], hex);
-      final children = editor.page![id]!.children;
+      editor
+        ..select([rect.id])
+        ..applyPaletteColor(item: linked().colors.single, fileId: id)
+        ..select([partOf(other.id, box).id])
+        ..updateSelected(
+          'Color',
+          (s) => s.patched({
+            'fills': [fill('#00FF00')],
+          }, touch: 'fill-group'),
+        );
+      final fileId = editor.document!.mainFileId;
+      final since = DateTime.now().toUtc();
+      final same = await stale();
       expect(
-        [for (final child in children) editor.page![child]!.json['shapeRef']],
-        [box, extra.id],
+        looksDifferent(same, updatedFrom(same, fileId, id), fileId),
+        isFalse,
       );
-    }
-    expectValidCopies(editor);
-    // Nothing changes in the library itself.
-    for (final page in now.pages.where((page) => page.fileId == id)) {
-      expect(old.pages.any((other) => identical(other, page)), isTrue);
-    }
-  });
+
+      shelf
+        ..select([box])
+        ..updateSelected(
+          'Look',
+          (s) => s.patched({
+            'fills': [fill('#ABCDEF')],
+          }),
+        )
+        ..select([label])
+        ..deleteSelection();
+      final extra = createShape(
+        id: newId(),
+        tool: EditorTool.ellipse,
+        rect: const Rect.fromLTWH(60, 20, 30, 30),
+        parent: shelf.page![card]!,
+      );
+      shelf
+        ..insert('New', extra, card)
+        ..assets.updateColor(shelf.assets.of(AssetKind.colors).single, {
+          'color': '#0000FF',
+          'opacity': 1,
+        });
+      final old = await stale();
+      // Only the server sets the time of the component.
+      expect(
+        libraryUpdate(old, fileId, id, since)?.colors.single.name,
+        'Accent',
+      );
+      expect(
+        libraryUpdate(
+          old,
+          fileId,
+          id,
+          DateTime.now().add(const Duration(minutes: 1)),
+        ),
+        isNull,
+      );
+
+      final now = updatedFrom(old, fileId, id);
+      editor.replaceDocument('Update', (_) => now);
+      expect(editor.page![rect.id]!.rawFills.last['fillColor'], '#0000FF');
+      for (final (id, hex) in [(copy.id, '#ABCDEF'), (other.id, '#00FF00')]) {
+        expect(partOf(id, box).rawFills.single['fillColor'], hex);
+        final children = editor.page![id]!.children;
+        expect(
+          [for (final child in children) editor.page![child]!.json['shapeRef']],
+          [box, extra.id],
+        );
+      }
+      expectValidCopies(editor);
+      // Nothing changes in the library itself.
+      for (final page in now.pages.where((page) => page.fileId == id)) {
+        expect(old.pages.any((other) => identical(other, page)), isTrue);
+      }
+    },
+  );
 
   test('unlink from a library', () {
     final id = shelf.document!.mainFileId;

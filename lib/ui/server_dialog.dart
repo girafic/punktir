@@ -171,12 +171,7 @@ class _ServerDialogState extends State<ServerDialog> {
       if (_usesToken) {
         await connection.connect(_server, _token, remember: _remember);
       } else {
-        await connection.login(
-          _server,
-          _email,
-          _password,
-          remember: _remember,
-        );
+        await connection.login(_server, _email, _password, remember: _remember);
       }
       _token = _password = '';
       await _loadProjects();
@@ -217,10 +212,10 @@ class _ServerDialogState extends State<ServerDialog> {
           ? tr('Add account')
           : tr('Sign in to Penpot'),
       text: signedIn
-          ? tr(
-              'Signed in as {0} on {1}',
-              [widget.connection.account, _client!.server.host],
-            )
+          ? tr('Signed in as {0} on {1}', [
+              widget.connection.account,
+              _client!.server.host,
+            ])
           : _usesToken
           ? tr(
               'You create an access token in Penpot in your account under '
@@ -287,8 +282,7 @@ class _ServerDialogState extends State<ServerDialog> {
     final libraries = switch (widget.libraries) {
       0 => '',
       1 => tr(' The included library is created as well.'),
-      final n =>
-        tr(' The {0} included libraries are created as well.', [n]),
+      final n => tr(' The {0} included libraries are created as well.', [n]),
     };
     return tr(
       '“{0}” is created as a new file. It does not overwrite an existing '

@@ -107,99 +107,96 @@ void main() {
       expect(editor.isDirty, isFalse);
     });
 
-    test(
-      'a change arrives everywhere, on all pages, in one step',
-      () {
-        final blue = assets().addColor({'color': '#0000ff', 'opacity': 0.5});
-        final fileId = editor.page!.fileId;
-        final board = draw(
-          EditorTool.board,
-          const Rect.fromLTWH(0, 0, 100, 100),
-        );
-        final ref = {'refId': blue.id, 'refFile': fileId};
-        editor
-          ..applyPaletteColor(item: blue)
-          ..applyPaletteColor(item: blue, asStroke: true)
-          ..updateSelected(
-            'Rest',
-            (s) => s.patched({
-              'shadow': [
-                {
-                  'id': newId(),
-                  'style': 'drop-shadow',
-                  'color': {'color': '#0000ff', 'opacity': 0.5, ...ref},
-                  'offsetX': 1,
-                  'offsetY': 1,
-                  'blur': 1,
-                  'spread': 0,
-                  'hidden': false,
-                },
-              ],
-              'grids': [
-                {
-                  'type': 'square',
-                  'display': true,
-                  'params': {
-                    'size': 10,
-                    'color': {
-                      'color': '#0000ff',
-                      'opacity': 0.5,
-                      'id': blue.id,
-                      'fileId': fileId,
-                    },
+    test('a change arrives everywhere, on all pages, in one step', () {
+      final blue = assets().addColor({'color': '#0000ff', 'opacity': 0.5});
+      final fileId = editor.page!.fileId;
+      final board = draw(EditorTool.board, const Rect.fromLTWH(0, 0, 100, 100));
+      final ref = {'refId': blue.id, 'refFile': fileId};
+      editor
+        ..applyPaletteColor(item: blue)
+        ..applyPaletteColor(item: blue, asStroke: true)
+        ..updateSelected(
+          'Rest',
+          (s) => s.patched({
+            'shadow': [
+              {
+                'id': newId(),
+                'style': 'drop-shadow',
+                'color': {'color': '#0000ff', 'opacity': 0.5, ...ref},
+                'offsetX': 1,
+                'offsetY': 1,
+                'blur': 1,
+                'spread': 0,
+                'hidden': false,
+              },
+            ],
+            'grids': [
+              {
+                'type': 'square',
+                'display': true,
+                'params': {
+                  'size': 10,
+                  'color': {
+                    'color': '#0000ff',
+                    'opacity': 0.5,
+                    'id': blue.id,
+                    'fileId': fileId,
                   },
                 },
-              ],
-            }),
-          );
-        final text = write('Hello', const Offset(200, 0));
-        editor.applyPaletteColor(item: blue);
-        final other = draw(EditorTool.rect, const Rect.fromLTWH(300, 0, 9, 9));
-        final before = other;
-
-        final steps = editor.document!;
-        assets().updateColor(blue, {'color': '#00ff00', 'opacity': 1});
-        final changed = shape(board.id);
-        expect(changed.rawFills.last['fillColor'], '#00ff00');
-        expect(changed.rawFills.last['fillOpacity'], 1);
-        expect(changed.rawFills.last['fillColorRefId'], blue.id);
-        expect(
-          asJsonList(changed.json['strokes']).single['strokeColor'],
-          '#00ff00',
+              },
+            ],
+          }),
         );
-        final shadow = asJson(
-          asJsonList(changed.json['shadow']).single['color'],
-        )!;
-        expect(shadow, {'color': '#00ff00', 'opacity': 1, ...ref});
-        final grid = asJson(
-          asJson(asJsonList(changed.json['grids']).single['params'])!['color'],
-        )!;
-        expect(grid['color'], '#00ff00');
-        expect(grid['id'], blue.id);
-        final content = jsonEncode(shape(text.id).json['content']);
-        expect(content, contains('"fillColor":"#00ff00"'));
-        expect(content, isNot(contains('#0000ff')));
-        expect(identical(shape(other.id), before), isTrue);
+      final text = write('Hello', const Offset(200, 0));
+      editor.applyPaletteColor(item: blue);
+      final other = draw(EditorTool.rect, const Rect.fromLTWH(300, 0, 9, 9));
+      final before = other;
+
+      final steps = editor.document!;
+      assets().updateColor(blue, {'color': '#00ff00', 'opacity': 1});
+      final changed = shape(board.id);
+      expect(changed.rawFills.last['fillColor'], '#00ff00');
+      expect(changed.rawFills.last['fillOpacity'], 1);
+      expect(changed.rawFills.last['fillColorRefId'], blue.id);
+      expect(
+        asJsonList(changed.json['strokes']).single['strokeColor'],
+        '#00ff00',
+      );
+      final shadow = asJson(
+        asJsonList(changed.json['shadow']).single['color'],
+      )!;
+      expect(shadow, {'color': '#00ff00', 'opacity': 1, ...ref});
+      final grid = asJson(
+        asJson(asJsonList(changed.json['grids']).single['params'])!['color'],
+      )!;
+      expect(grid['color'], '#00ff00');
+      expect(grid['id'], blue.id);
+      final content = jsonEncode(shape(text.id).json['content']);
+      expect(content, contains('"fillColor":"#00ff00"'));
+      expect(content, isNot(contains('#0000ff')));
+      expect(identical(shape(other.id), before), isTrue);
+      editor.undo();
+      expect(identical(editor.document!.pages, steps.pages), isTrue);
+    });
+
+    test(
+      'when deleted, the color value stays and the reference goes',
+      () async {
+        final red = assets().addColor({'color': '#ff0000'});
+        final rect = draw(EditorTool.rect, const Rect.fromLTWH(0, 0, 9, 9));
+        editor.applyPaletteColor(item: red);
+        assets().delete(AssetKind.colors, [red]);
+        expect(assets().of(AssetKind.colors), isEmpty);
+        expect((await reopened()).colors, isEmpty);
+        final fill = shape(rect.id).rawFills.last;
+        expect(fill['fillColor'], '#ff0000');
+        expect(fill.containsKey('fillColorRefId'), isFalse);
+        expect(fill.containsKey('fillColorRefFile'), isFalse);
         editor.undo();
-        expect(identical(editor.document!.pages, steps.pages), isTrue);
+        expect(shape(rect.id).rawFills.last['fillColorRefId'], red.id);
+        expect(assets().of(AssetKind.colors), hasLength(1));
       },
     );
-
-    test('when deleted, the color value stays and the reference goes', () async {
-      final red = assets().addColor({'color': '#ff0000'});
-      final rect = draw(EditorTool.rect, const Rect.fromLTWH(0, 0, 9, 9));
-      editor.applyPaletteColor(item: red);
-      assets().delete(AssetKind.colors, [red]);
-      expect(assets().of(AssetKind.colors), isEmpty);
-      expect((await reopened()).colors, isEmpty);
-      final fill = shape(rect.id).rawFills.last;
-      expect(fill['fillColor'], '#ff0000');
-      expect(fill.containsKey('fillColorRefId'), isFalse);
-      expect(fill.containsKey('fillColorRefFile'), isFalse);
-      editor.undo();
-      expect(shape(rect.id).rawFills.last['fillColorRefId'], red.id);
-      expect(assets().of(AssetKind.colors), hasLength(1));
-    });
 
     test('copies follow without counting as changed', () {
       final red = assets().addColor({'color': '#ff0000'});
@@ -256,27 +253,32 @@ void main() {
   });
 
   group('Typographies', () {
-    test('are made from the selected text and are attached to it afterwards', () {
-      final text = write('Title', const Offset(10, 10));
-      editor.formatText('Size', {'fontSize': '32', 'lineHeight': '1.5'});
-      final item = assets().addTypography();
-      expect(item.json['fontSize'], '32');
-      expect(item.json['lineHeight'], '1.5');
-      expect(item.json['fontId'], isNotNull);
-      expect(item.name, isNotEmpty);
-      final attrs = commonTextAttrs([asJson(shape(text.id).json['content'])!]);
-      expect(attrs['typographyRefId'], item.id);
-      expect(attrs['typographyRefFile'], editor.page!.fileId);
-      // Everything together is one step.
-      editor.undo();
-      expect(assets().of(AssetKind.typographies), isEmpty);
-      expect(
-        commonTextAttrs([
+    test(
+      'are made from the selected text and are attached to it afterwards',
+      () {
+        final text = write('Title', const Offset(10, 10));
+        editor.formatText('Size', {'fontSize': '32', 'lineHeight': '1.5'});
+        final item = assets().addTypography();
+        expect(item.json['fontSize'], '32');
+        expect(item.json['lineHeight'], '1.5');
+        expect(item.json['fontId'], isNotNull);
+        expect(item.name, isNotEmpty);
+        final attrs = commonTextAttrs([
           asJson(shape(text.id).json['content'])!,
-        ])['typographyRefId'],
-        isNull,
-      );
-    });
+        ]);
+        expect(attrs['typographyRefId'], item.id);
+        expect(attrs['typographyRefFile'], editor.page!.fileId);
+        // Everything together is one step.
+        editor.undo();
+        expect(assets().of(AssetKind.typographies), isEmpty);
+        expect(
+          commonTextAttrs([
+            asJson(shape(text.id).json['content'])!,
+          ])['typographyRefId'],
+          isNull,
+        );
+      },
+    );
 
     test('without a text the default values apply', () async {
       final item = assets().addTypography(path: 'Web');
@@ -380,9 +382,7 @@ void main() {
     expect(editor.mainOf(moved)!.shape.name, moved.fullName);
   });
 
-  testWidgets('assets: create, name, apply and delete a color', (
-    tester,
-  ) async {
+  testWidgets('assets: create, name, apply and delete a color', (tester) async {
     tester.view
       ..physicalSize = const Size(1400, 1200)
       ..devicePixelRatio = 1;

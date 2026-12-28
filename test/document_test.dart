@@ -297,19 +297,22 @@ void main() {
       expect(editor.canUndo, isFalse);
     });
 
-    test('an image replaces color and gradient, a color replaces the image again', () {
-      final filled = withImagePaint(
-        const {'fillColor': '#ff0000', 'fillOpacity': 0.5},
-        'fill',
-        {'id': 'x'},
-      );
-      expect(filled.containsKey('fillColor'), isFalse);
-      expect(filled['fillOpacity'], 0.5);
-      expect(
-        withColor(filled, 'fill', color: '#00ff00').containsKey('fillImage'),
-        isFalse,
-      );
-    });
+    test(
+      'an image replaces color and gradient, a color replaces the image again',
+      () {
+        final filled = withImagePaint(
+          const {'fillColor': '#ff0000', 'fillOpacity': 0.5},
+          'fill',
+          {'id': 'x'},
+        );
+        expect(filled.containsKey('fillColor'), isFalse);
+        expect(filled['fillOpacity'], 0.5);
+        expect(
+          withColor(filled, 'fill', color: '#00ff00').containsKey('fillImage'),
+          isFalse,
+        );
+      },
+    );
 
     test('colors of the page by frequency, library with a reference', () {
       for (final (id, color) in [

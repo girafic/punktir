@@ -135,10 +135,7 @@ class SetTreeState extends State<SetTree> {
       showPpMenu(context, at, [
         if (node.isGroup)
           MenuEntry(tr('Add set to this group'), () => add(node.path)),
-        MenuEntry(
-          tr('Rename'),
-          () => setState(() => _renaming = _keyOf(node)),
-        ),
+        MenuEntry(tr('Rename'), () => setState(() => _renaming = _keyOf(node))),
         if (!node.isGroup)
           MenuEntry(tr('Duplicate'), () {
             final name = tokens.library.freeName(node.path);
@@ -175,9 +172,7 @@ class SetTreeState extends State<SetTree> {
     // Below an open group is inside it, in front of its first set.
     final isInside =
         side == _Side.inside ||
-        side == _Side.below &&
-            over.isGroup &&
-            !_folded.contains(over.path);
+        side == _Side.below && over.isGroup && !_folded.contains(over.path);
     final into = isInside ? over.path : group;
     final before = switch (side) {
       _Side.above => over,
@@ -226,7 +221,12 @@ class SetTreeState extends State<SetTree> {
           switch (row.node) {
             null => _nameField(row, null),
             final node? when _keyOf(node) == _renaming => _nameField(row, node),
-            final node? => _draggable(rows, index, node, _row(row, node, index)),
+            final node? => _draggable(
+              rows,
+              index,
+              node,
+              _row(row, node, index),
+            ),
           },
       ],
     );
@@ -255,9 +255,8 @@ class SetTreeState extends State<SetTree> {
               value: node?.name ?? '',
               hint: tr("Enter name (use '/' for groups)"),
               autofocus: true,
-              onSubmitted: (name) => node == null
-                  ? _create(row.group, name)
-                  : _rename(node, name),
+              onSubmitted: (name) =>
+                  node == null ? _create(row.group, name) : _rename(node, name),
               onDone: () {
                 setState(() => _renaming = _newIn = null);
                 widget.onChanged?.call();
@@ -393,8 +392,7 @@ class SetTreeState extends State<SetTree> {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     // Some are on: all off, as with all of them.
-                    onTap: () =>
-                        widget.onToggle(node, active: active == false),
+                    onTap: () => widget.onToggle(node, active: active == false),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,

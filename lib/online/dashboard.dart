@@ -205,22 +205,19 @@ class DashFile {
     revision: revision,
   );
 
-  DashFile copyWith({
-    String? name,
-    bool? isShared,
-    DateTime? deletedFrom,
-  }) => DashFile(
-    id: id,
-    name: name ?? this.name,
-    projectId: projectId,
-    teamId: teamId,
-    modified: modified,
-    revision: revision,
-    isShared: isShared ?? this.isShared,
-    thumbnailId: thumbnailId,
-    deletedFrom: deletedFrom ?? this.deletedFrom,
-    summary: summary,
-  );
+  DashFile copyWith({String? name, bool? isShared, DateTime? deletedFrom}) =>
+      DashFile(
+        id: id,
+        name: name ?? this.name,
+        projectId: projectId,
+        teamId: teamId,
+        modified: modified,
+        revision: revision,
+        isShared: isShared ?? this.isShared,
+        thumbnailId: thumbnailId,
+        deletedFrom: deletedFrom ?? this.deletedFrom,
+        summary: summary,
+      );
 
   static LibrarySummary? _summary(Json? json) {
     if (json == null) return null;
@@ -314,11 +311,8 @@ extension DashboardCommands on PenpotClient {
   Future<List<DashFile>> deletedFiles(String teamId) =>
       _dash('get-team-deleted-files', {'teamId': teamId}, teamId);
 
-  Future<List<DashFile>> searchFiles(String teamId, String term) => _dash(
-    'search-files',
-    {'teamId': teamId, 'searchTerm': term},
-    teamId,
-  );
+  Future<List<DashFile>> searchFiles(String teamId, String term) =>
+      _dash('search-files', {'teamId': teamId, 'searchTerm': term}, teamId);
 
   // --- Projects -------------------------------------------------------------
 
@@ -342,12 +336,10 @@ extension DashboardCommands on PenpotClient {
   Future<void> moveProject(String id, String teamId) =>
       ask('move-project', {'projectId': id, 'teamId': teamId});
 
-  Future<void> pinProject(DashProject project, {required bool isPinned}) =>
-      ask('update-project-pin', {
-        'id': project.id,
-        'teamId': project.teamId,
-        'isPinned': isPinned,
-      });
+  Future<void> pinProject(DashProject project, {required bool isPinned}) => ask(
+    'update-project-pin',
+    {'id': project.id, 'teamId': project.teamId, 'isPinned': isPinned},
+  );
 
   Future<void> deleteProject(String id) => ask('delete-project', {'id': id});
 
@@ -357,10 +349,7 @@ extension DashboardCommands on PenpotClient {
   Future<DashFile> createFile(DashProject project, String name) async =>
       DashFile.fromJson(
         asJson(
-              await ask('create-file', {
-                'projectId': project.id,
-                'name': name,
-              }),
+              await ask('create-file', {'projectId': project.id, 'name': name}),
             ) ??
             const {},
         teamId: project.teamId,
@@ -377,19 +366,15 @@ extension DashboardCommands on PenpotClient {
 
   Future<void> deleteFile(String id) => ask('delete-file', {'id': id});
 
-  Future<void> restoreFiles(String teamId, Set<String> ids) => streamed(
-    'restore-deleted-team-files',
-    {
-      'teamId': teamId,
-      'ids': [...ids],
-    },
-  );
+  Future<void> restoreFiles(String teamId, Set<String> ids) =>
+      streamed('restore-deleted-team-files', {
+        'teamId': teamId,
+        'ids': [...ids],
+      });
 
-  Future<void> purgeFiles(String teamId, Set<String> ids) => streamed(
-    'permanently-delete-team-files',
-    {
-      'teamId': teamId,
-      'ids': [...ids],
-    },
-  );
+  Future<void> purgeFiles(String teamId, Set<String> ids) =>
+      streamed('permanently-delete-team-files', {
+        'teamId': teamId,
+        'ids': [...ids],
+      });
 }

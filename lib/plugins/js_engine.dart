@@ -145,13 +145,7 @@ class JsEngine {
     final code = _native.toNative(prelude);
     final error = _native.alloc(sizeOf<Pointer<Uint8>>()).cast<Pointer<Uint8>>()
       ..value = nullptr;
-    _js = _native.open(
-      _id,
-      _callback.nativeFunction,
-      code,
-      memoryLimit,
-      error,
-    );
+    _js = _native.open(_id, _callback.nativeFunction, code, memoryLimit, error);
     final problem = _native.take(error.value);
     _native
       ..free(code.cast())
@@ -204,10 +198,7 @@ class JsEngine {
   }
 
   /// Sends [message] to the function from the prelude.
-  String? send(
-    Object message, {
-    Duration limit = const Duration(seconds: 20),
-  }) {
+  String? send(Object message, {Duration limit = const Duration(seconds: 20)}) {
     final text = _native.toNative(jsonEncode(message));
     final error = _native.send(_js, text, limit.inMilliseconds);
     _native.free(text.cast());

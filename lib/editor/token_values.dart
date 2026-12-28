@@ -179,10 +179,9 @@ class _Resolver {
     _ => _number(raw),
   };
 
-  static Never _invalid(Object raw) =>
-      throw _TokenError(
-        tr('“{0}” does not fit.', [raw is String ? raw : _label(raw)]),
-      );
+  static Never _invalid(Object raw) => throw _TokenError(
+    tr('“{0}” does not fit.', [raw is String ? raw : _label(raw)]),
+  );
 
   static double _number(Object raw) => switch (raw) {
     final Quantity it
@@ -253,9 +252,7 @@ class _Resolver {
       } else if (size is double && size > 0) {
         result['lineHeights'] = _number(height) / size;
       } else {
-        throw _TokenError(
-          tr('A line height in pixels needs a font size.'),
-        );
+        throw _TokenError(tr('A line height in pixels needs a font size.'));
       }
     }
     return result;

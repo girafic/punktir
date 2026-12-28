@@ -104,9 +104,8 @@ void main() {
   setUp(() => editor = EditorController()..open(PenpotPackage.decode(bytes)));
   tearDown(() => editor.dispose());
 
-  Shape star() => editor.page!.objects.values.firstWhere(
-    (shape) => shape.name == 'Star',
-  );
+  Shape star() =>
+      editor.page!.objects.values.firstWhere((shape) => shape.name == 'Star');
 
   void move() {
     editor
@@ -169,9 +168,7 @@ void main() {
     expect(document.mainFileId, server.fileId);
     expect(editor.page!.id, open);
     expect(document.pages, hasLength(3));
-    expect(document.pages.map((page) => page.fileId).toSet(), {
-      server.fileId,
-    });
+    expect(document.pages.map((page) => page.fileId).toSet(), {server.fileId});
     expect(remote.file.id, server.fileId);
     expect(remote.changesIn(document).blockers, isEmpty);
     expect(remote.changesIn(document).changes.first['type'], 'add-page');
@@ -215,8 +212,11 @@ void main() {
     }
   });
 
-  test('if the server names no identifiers, everything stays as it was', () async {
-    final server = _ImportServer()..isSilent = true;
-    expect(await upload(server), isNull);
-  });
+  test(
+    'if the server names no identifiers, everything stays as it was',
+    () async {
+      final server = _ImportServer()..isSilent = true;
+      expect(await upload(server), isNull);
+    },
+  );
 }

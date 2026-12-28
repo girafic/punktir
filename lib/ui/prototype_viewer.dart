@@ -375,8 +375,7 @@ class _PrototypeViewerState extends State<PrototypeViewer>
     cursor: SystemMouseCursors.precise,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapUp: (details) =>
-          _placeComment(board, details.localPosition, zoom),
+      onTapUp: (details) => _placeComment(board, details.localPosition, zoom),
       child: _still(board, zoom),
     ),
   );
@@ -541,7 +540,8 @@ class _PrototypeViewerState extends State<PrototypeViewer>
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     // While writing a comment, the keys belong to the text. What it does with
     // Escape itself does not arrive here.
-    if (!node.hasPrimaryFocus && event.logicalKey != LogicalKeyboardKey.escape) {
+    if (!node.hasPrimaryFocus &&
+        event.logicalKey != LogicalKeyboardKey.escape) {
       return KeyEventResult.ignored;
     }
     final keyboard = HardwareKeyboard.instance;
@@ -913,11 +913,8 @@ class _PrototypeViewerState extends State<PrototypeViewer>
     _vertical.hasClients ? _vertical.offset : 0,
   );
 
-  Widget _still(Shape board, double zoom) => widget.renderer.buildBoard(
-    page: _page,
-    boardId: board.id,
-    zoom: zoom,
-  );
+  Widget _still(Shape board, double zoom) =>
+      widget.renderer.buildBoard(page: _page, boardId: board.id, zoom: zoom);
 
   /// Board that listens to the pointer.
   Widget _live(Shape board, double zoom) {
@@ -1202,11 +1199,7 @@ class _PrototypeViewerState extends State<PrototypeViewer>
             () => _fit(fills: true),
             keys: 'F',
           ),
-          MenuEntry(
-            tr('Full screen'),
-            () => _fill(on: !_isFull),
-            keys: '⇧F',
-          ),
+          MenuEntry(tr('Full screen'), () => _fill(on: !_isFull), keys: '⇧F'),
         ],
       ),
       PpIconButton(icon: 'curve', label: tr('Edit'), onTap: widget.onClose),

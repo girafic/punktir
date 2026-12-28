@@ -190,7 +190,10 @@ void main() {
     expect(controller.isDirty, isFalse);
     // The visible part stays in place.
     expect(controller.camera.value, same(view));
-    expect(find.textContaining('Somebody has changed this file on the server'), findsNothing);
+    expect(
+      find.textContaining('Somebody has changed this file on the server'),
+      findsNothing,
+    );
     await leave(tester);
   });
 
@@ -461,10 +464,7 @@ void main() {
     // As long as a message is there, the hint waits.
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    expect(
-      find.text('There are updates in shared libraries'),
-      findsOneWidget,
-    );
+    expect(find.text('There are updates in shared libraries'), findsOneWidget);
     await shoot(tester, 'libraries-hint');
     await tester.tap(_caps('More info'));
     await tester.pumpAndSettle();
@@ -480,9 +480,8 @@ void main() {
       controller.page!
           .subtreeOf(copy.id)
           .any(
-            (shape) => shape.rawFills.any(
-              (fill) => fill['fillColor'] == '#7B2FF7',
-            ),
+            (shape) =>
+                shape.rawFills.any((fill) => fill['fillColor'] == '#7B2FF7'),
           ),
       isTrue,
     );
@@ -517,10 +516,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Update main component'));
       await tester.pumpAndSettle();
-      expect(
-        _caps('Update a component in a shared library'),
-        findsOneWidget,
-      );
+      expect(_caps('Update a component in a shared library'), findsOneWidget);
     }
 
     await give();

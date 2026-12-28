@@ -320,40 +320,39 @@ class _ShortcutListState extends State<_ShortcutList> {
     );
   }
 
-  Widget _list(
-    List<MapEntry<String, List<(String, String)>>> groups,
-  ) => LayoutBuilder(
-    builder: (context, constraints) {
-      final columns = constraints.maxWidth < 520 ? 1 : 2;
-      // In order into the column that has the most room left.
-      final lists = List.generate(columns, (_) => <Widget>[]);
-      final heights = List.filled(columns, 0);
-      for (final MapEntry(key: title, value: entries) in groups) {
-        var at = 0;
-        for (var i = 1; i < columns; i++) {
-          if (heights[i] < heights[at]) at = i;
-        }
-        heights[at] += entries.length + 2;
-        lists[at].add(_group(context, title, entries));
-      }
-      return SingleChildScrollView(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Sp.xxl,
-          children: [
-            for (final list in lists)
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: widget.onClose == null ? Sp.xl : Sp.xs,
-                  children: list,
-                ),
-              ),
-          ],
-        ),
+  Widget _list(List<MapEntry<String, List<(String, String)>>> groups) =>
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth < 520 ? 1 : 2;
+          // In order into the column that has the most room left.
+          final lists = List.generate(columns, (_) => <Widget>[]);
+          final heights = List.filled(columns, 0);
+          for (final MapEntry(key: title, value: entries) in groups) {
+            var at = 0;
+            for (var i = 1; i < columns; i++) {
+              if (heights[i] < heights[at]) at = i;
+            }
+            heights[at] += entries.length + 2;
+            lists[at].add(_group(context, title, entries));
+          }
+          return SingleChildScrollView(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Sp.xxl,
+              children: [
+                for (final list in lists)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: widget.onClose == null ? Sp.xl : Sp.xs,
+                      children: list,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       );
-    },
-  );
 
   Widget _group(
     BuildContext context,

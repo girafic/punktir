@@ -55,9 +55,7 @@ class PageApi extends ApiPart {
       'name' => page.name,
       'background' => page.background ?? '#E8E9EA',
       'root' => api.refTo(page, page.root),
-      'flows' => [
-        for (final flow in flowsOf(page)) _on(page, 'flow', flow.id),
-      ],
+      'flows' => [for (final flow in flowsOf(page)) _on(page, 'flow', flow.id)],
       'rulerGuides' => guidesOn(page),
       _ => ApiPart.unknown(ref, name),
     };
@@ -145,12 +143,7 @@ class PageApi extends ApiPart {
     return page.withChanges(meta: {...page.meta, key: all});
   });
 
-  void _writeGuide(
-    PluginRef ref,
-    PenpotPage page,
-    String name,
-    Object? value,
-  ) {
+  void _writeGuide(PluginRef ref, PenpotPage page, String name, Object? value) {
     final guide = _guideOf(page, ref.id);
     if (guide == null) throw NotValid(name, 'Guide not found');
     final Json patch;
@@ -242,8 +235,7 @@ class PageApi extends ApiPart {
         check: api.needWrite,
         store: (data) => api.updatePage(
           page,
-          (page) =>
-              page.withChanges(meta: {...page.meta, 'pluginData': data}),
+          (page) => page.withChanges(meta: {...page.meta, 'pluginData': data}),
         ),
       );
     }
@@ -431,11 +423,8 @@ class PageApi extends ApiPart {
         );
         _threads[ref.id] = thread.copyWith(position: to);
         _send(
-          () => client.moveThread(
-            ref.id,
-            position: to,
-            boardId: thread.boardId,
-          ),
+          () =>
+              client.moveThread(ref.id, position: to, boardId: thread.boardId),
         );
       case 'resolved':
         if (value is! bool) throw NotValid(name, 'Not a boolean type');

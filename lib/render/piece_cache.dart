@@ -136,9 +136,8 @@ class PieceCache {
   }
 
   /// In [areas], something looks different, so what shows them does too.
-  void touch(List<Rect> areas) => _dropBackdrops(
-    (backdrop) => areas.any(backdrop.$1.overlaps),
-  );
+  void touch(List<Rect> areas) =>
+      _dropBackdrops((backdrop) => areas.any(backdrop.$1.overlaps));
 
   /// The page has another color.
   void forgetBackdrops() => _dropBackdrops((_) => true);

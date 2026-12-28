@@ -124,11 +124,7 @@ class _GradientPanelState extends State<GradientPanel> {
                 selected: stops.length - 1 - widget.selected,
               ),
             ),
-            PpIconButton(
-              icon: 'add',
-              label: tr('Add color stop'),
-              onTap: _add,
-            ),
+            PpIconButton(icon: 'add', label: tr('Add color stop'), onTap: _add),
           ],
         ),
         const SizedBox(height: Sp.xs),

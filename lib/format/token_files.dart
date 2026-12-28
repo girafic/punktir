@@ -101,10 +101,9 @@ TokenImport readTokenFiles(
   if (result.count == 0 && result.library.themes.isEmpty) {
     final reasons = reader.skipped.keys.join(', ');
     throw PenpotFormatException(
-      tr(
-        'No tokens, sets or themes were found in this file.{0}',
-        [reasons.isEmpty ? '' : ' ($reasons)'],
-      ),
+      tr('No tokens, sets or themes were found in this file.{0}', [
+        reasons.isEmpty ? '' : ' ($reasons)',
+      ]),
     );
   }
   return result;

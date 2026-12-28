@@ -214,8 +214,7 @@ class _SharedLibrariesState extends State<_SharedLibraries> {
       colors: shelf.colors.length,
       typographies: shelf.typographies.length,
       tokens:
-          tokens?.sets.fold<int>(0, (sum, set) => sum + set.tokens.length) ??
-          0,
+          tokens?.sets.fold<int>(0, (sum, set) => sum + set.tokens.length) ?? 0,
       tokenSets: tokens?.sets.length ?? 0,
       tokenThemes: tokens?.themes.length ?? 0,
     );
@@ -237,7 +236,8 @@ class _SharedLibrariesState extends State<_SharedLibraries> {
     final links = [..._desk.links]
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     final users = {for (final link in links) link.id: _usersOf(link.id)};
-    bool isRoot(LibraryLink link) => !link.isIndirect || users[link.id]!.isEmpty;
+    bool isRoot(LibraryLink link) =>
+        !link.isIndirect || users[link.id]!.isEmpty;
     final result = <({LibraryLink link, LibraryLink? parent})>[];
     final seen = <String>{};
     void visit(LibraryLink link, LibraryLink? parent) {
@@ -291,9 +291,7 @@ class _SharedLibrariesState extends State<_SharedLibraries> {
             if (_tokensSource != _fileId || own.tokenSets > 0)
               _source(theme, _fileId),
             PpButton(
-              label: _desk.isShared
-                  ? tr('Unpublish')
-                  : tr('Publish'),
+              label: _desk.isShared ? tr('Unpublish') : tr('Publish'),
               primary: !_desk.isShared,
               onTap: _busy ? null : () => _toggleShare(own),
             ),
@@ -356,9 +354,7 @@ class _SharedLibrariesState extends State<_SharedLibraries> {
       final agreed = await askToAgree(
         context,
         title: tr('Publish empty library'),
-        text: tr(
-          'Your library is empty. Are you sure you want to publish it?',
-        ),
+        text: tr('Your library is empty. Are you sure you want to publish it?'),
         label: tr('Publish'),
       );
       if (!agreed) return;

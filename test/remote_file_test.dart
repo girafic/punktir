@@ -557,10 +557,7 @@ void main() {
         ..setAllHidden([editor.page![part]!], true)
         ..select([main])
         ..renameComponent(editor.library.components.single, 'Stroke')
-        ..updateSelected(
-          'Opacity',
-          (shape) => shape.patched({'opacity': 0.5}),
-        );
+        ..updateSelected('Opacity', (shape) => shape.patched({'opacity': 0.5}));
       sent(placed);
 
       final plain = editor.document!;
@@ -638,39 +635,42 @@ void main() {
       ..rename(editor.selectedShapes.single, 'Star')
       ..moveSelectionBy(const Offset(5, 0));
 
-    test('creates a version before the first time and keeps counting', () async {
-      expect(remote.differs(start), isFalse);
-      await remote.save(start);
-      expect(asks, isEmpty);
+    test(
+      'creates a version before the first time and keeps counting',
+      () async {
+        expect(remote.differs(start), isFalse);
+        await remote.save(start);
+        expect(asks, isEmpty);
 
-      change('a');
-      expect(remote.differs(editor.document!), isTrue);
-      await remote.save(editor.document!);
-      expect(commands(), [
-        'get-project-files',
-        'create-file-snapshot',
-        'update-file',
-      ]);
-      final body = asJson(asks.last.$2)!;
-      expect(body['id'], start.mainFileId);
-      expect((body['revn'], body['vern']), (1, 0));
-      expect(asJsonList(body['changes']).single['type'], 'mod-obj');
-      expect(remote.differs(editor.document!), isFalse);
+        change('a');
+        expect(remote.differs(editor.document!), isTrue);
+        await remote.save(editor.document!);
+        expect(commands(), [
+          'get-project-files',
+          'create-file-snapshot',
+          'update-file',
+        ]);
+        final body = asJson(asks.last.$2)!;
+        expect(body['id'], start.mainFileId);
+        expect((body['revn'], body['vern']), (1, 0));
+        expect(asJsonList(body['changes']).single['type'], 'mod-obj');
+        expect(remote.differs(editor.document!), isFalse);
 
-      asks.clear();
-      change('b');
-      stored(revn: 2);
-      answers['update-file'] = json({
-        'revn': 2,
-        'lagged': [
-          {'sessionId': body['sessionId'], 'revn': 3},
-        ],
-      });
-      await remote.save(editor.document!);
-      expect(commands(), ['get-project-files', 'update-file']);
-      expect(asJson(asks.last.$2)!['revn'], 2);
-      expect(remote.isStale, isFalse);
-    });
+        asks.clear();
+        change('b');
+        stored(revn: 2);
+        answers['update-file'] = json({
+          'revn': 2,
+          'lagged': [
+            {'sessionId': body['sessionId'], 'revn': 3},
+          ],
+        });
+        await remote.save(editor.document!);
+        expect(commands(), ['get-project-files', 'update-file']);
+        expect(asJson(asks.last.$2)!['revn'], 2);
+        expect(remote.isStale, isFalse);
+      },
+    );
 
     test('a different state on the server stays untouched', () async {
       change('a');

@@ -101,12 +101,7 @@ class PluginDesk extends ChangeNotifier {
       debugPrint('Plugin $url: $error');
       throw onError;
     }
-    return PluginManifest.parse(
-      url,
-      source,
-      newId: newId,
-      known: installed,
-    );
+    return PluginManifest.parse(url, source, newId: newId, known: installed);
   }
 
   void install(PluginManifest plugin) {
@@ -150,9 +145,7 @@ class PluginDesk extends ChangeNotifier {
       final now = await _fetch(plugin.url, onError: PluginProblem.unreachable);
       if (isStale()) return;
       if (now.edits && !mayEdit()) {
-        return onNotice(
-          tr('You need to be an editor to use this plugin'),
-        );
+        return onNotice(tr('You need to be an editor to use this plugin'));
       }
       final current = PluginManifest.fromJson({
         ...now.toJson(),
@@ -209,10 +202,7 @@ class PluginDesk extends ChangeNotifier {
     final error = session.start(code);
     if (error != null) {
       onNotice(
-        tr('“{0}” has crashed: {1}', [
-          plugin.name,
-          error.split('\n').first,
-        ]),
+        tr('“{0}” has crashed: {1}', [plugin.name, error.split('\n').first]),
       );
     }
     notifyListeners();

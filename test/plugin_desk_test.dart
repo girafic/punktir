@@ -56,9 +56,7 @@ void main() {
     },
     mayEdit: () => canEdit,
     send: send,
-    shelf: PluginShelf(
-      file: () async => File('${folder.path}/plugins.json'),
-    ),
+    shelf: PluginShelf(file: () async => File('${folder.path}/plugins.json')),
     prelude: () async => File('assets/plugins/penpot.js').readAsStringSync(),
   );
 
@@ -226,8 +224,7 @@ void main() {
 
       await tester.tap(
         find.byWidgetPredicate(
-          (widget) =>
-              widget is PpIconButton && widget.label == 'Remove plugin',
+          (widget) => widget is PpIconButton && widget.label == 'Remove plugin',
         ),
       );
       await tester.pumpAndSettle();

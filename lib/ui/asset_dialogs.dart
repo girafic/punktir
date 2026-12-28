@@ -22,8 +22,7 @@ Future<String?> askGroupName(
 }) => showPpPopover<String>(
   context,
   barrier: const Color(0x99000000),
-  builder: (context) =>
-      _GroupNameDialog(title: title, name: name, hint: hint),
+  builder: (context) => _GroupNameDialog(title: title, name: name, hint: hint),
 );
 
 class _GroupNameDialog extends StatefulWidget {

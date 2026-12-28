@@ -119,41 +119,38 @@ void main() {
     expect(next, {'fillColor': '#abcdef', 'fillOpacity': 0.5});
   });
 
-  test(
-    'text has its fills on the spans, groups have none',
-    () {
-      final title = named('Title');
-      final colored = patchPaint(
-        addPaint(title, PaintKind.fill),
-        PaintKind.fill,
-        0,
-        (e) => withColor(e, 'fill', color: '#123456'),
-      );
-      expect(colored.rawFills, title.rawFills);
-      expect(PaintKind.fill.of(colored).first['fillColor'], '#123456');
-      expect(
-        PaintKind.fill.of(colored),
-        hasLength(PaintKind.fill.of(title).length + 1),
-      );
-      final mixed = withContent(
-        colored,
-        formatContent(
-          asJson(colored.json['content'])!,
-          {
-            'fills': [
-              {'fillColor': '#ff0000', 'fillOpacity': 1},
-            ],
-          },
-          range: (start: 0, end: 1),
-        ),
-      );
-      expect(isMixed(mixed, PaintKind.fill), isTrue);
-      expect(sharedPaints([mixed], PaintKind.fill), isNull);
-      expect(PaintKind.fill.of(clearPaints(mixed, PaintKind.fill)), isEmpty);
-      expect(PaintKind.fill.appliesTo(named('Mask')), isFalse);
-      expect(PaintKind.fill.appliesTo(named('Fills')), isTrue);
-    },
-  );
+  test('text has its fills on the spans, groups have none', () {
+    final title = named('Title');
+    final colored = patchPaint(
+      addPaint(title, PaintKind.fill),
+      PaintKind.fill,
+      0,
+      (e) => withColor(e, 'fill', color: '#123456'),
+    );
+    expect(colored.rawFills, title.rawFills);
+    expect(PaintKind.fill.of(colored).first['fillColor'], '#123456');
+    expect(
+      PaintKind.fill.of(colored),
+      hasLength(PaintKind.fill.of(title).length + 1),
+    );
+    final mixed = withContent(
+      colored,
+      formatContent(
+        asJson(colored.json['content'])!,
+        {
+          'fills': [
+            {'fillColor': '#ff0000', 'fillOpacity': 1},
+          ],
+        },
+        range: (start: 0, end: 1),
+      ),
+    );
+    expect(isMixed(mixed, PaintKind.fill), isTrue);
+    expect(sharedPaints([mixed], PaintKind.fill), isNull);
+    expect(PaintKind.fill.of(clearPaints(mixed, PaintKind.fill)), isEmpty);
+    expect(PaintKind.fill.appliesTo(named('Mask')), isFalse);
+    expect(PaintKind.fill.appliesTo(named('Fills')), isTrue);
+  });
 
   test('a token stays as long as the topmost fill stays', () {
     final shape = patchPaint(

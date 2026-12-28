@@ -269,7 +269,9 @@ void main() {
       );
       expect(
         svg.xml,
-        contains('<linearGradient gradientUnits="userSpaceOnUse" id="gradient"'),
+        contains(
+          '<linearGradient gradientUnits="userSpaceOnUse" id="gradient"',
+        ),
       );
       expect(svg.xml, isNot(contains('script')));
       expect(svgMarkup(page, raw({'tag': 'defs'})), isNull);

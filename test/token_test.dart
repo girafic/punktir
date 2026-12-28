@@ -30,7 +30,10 @@ Json _file() => {
     },
     'blue': _leaf('color', 'rgb(0 102 255)'),
   },
-  'Light': {'bg': _leaf('color', '#ffffff'), 'accent': _leaf('color', '{blue}')},
+  'Light': {
+    'bg': _leaf('color', '#ffffff'),
+    'accent': _leaf('color', '{blue}'),
+  },
   'Dark': {
     'bg': _leaf('color', '#101010'),
     'accent': _leaf('color', 'rgba({blue-dark}, 0.5)'),
@@ -463,10 +466,13 @@ void main() {
       final mode = node(base, 'mode', group: true);
       expect(mode.sets, ['mode/light', 'mode/dark']);
       // To the front, into another group, out of it again.
-      expect(
-        order(base.withMovedSets(mode, '', node(base, 'core'))),
-        ['mode/light', 'mode/dark', 'core', 'brand', 'mode'],
-      );
+      expect(order(base.withMovedSets(mode, '', node(base, 'core'))), [
+        'mode/light',
+        'mode/dark',
+        'core',
+        'brand',
+        'mode',
+      ]);
       final inside = base.withMovedSets(
         node(base, 'brand'),
         'mode',
@@ -476,10 +482,13 @@ void main() {
         'core', 'mode/light', 'mode/brand', 'mode/dark', 'mode', //
       ]);
       expect(inside.activeSets, contains('mode/brand'));
-      expect(
-        order(inside.withMovedSets(node(inside, 'mode/brand'), '')),
-        ['core', 'mode/light', 'mode/dark', 'mode', 'brand'],
-      );
+      expect(order(inside.withMovedSets(node(inside, 'mode/brand'), '')), [
+        'core',
+        'mode/light',
+        'mode/dark',
+        'mode',
+        'brand',
+      ]);
 
       expect(base.moveBlocker(mode, ''), isNull);
       expect(base.moveBlocker(mode, 'mode'), isNotNull);
@@ -550,8 +559,7 @@ void main() {
       final library = TokenLibrary({
         'S': {
           'space': {
-            for (final name in ['10', '2', 'big'])
-              name: _leaf('spacing', '1'),
+            for (final name in ['10', '2', 'big']) name: _leaf('spacing', '1'),
             'a': {'b': _leaf('spacing', '1')},
             r'$root': _leaf('spacing', '1'),
           },
@@ -817,8 +825,9 @@ void main() {
         visible: const Rect.fromLTWH(-200, 900, 800, 600),
       );
       final copy = editor.selection.single;
-      Shape part() =>
-          editor.page!.subtreeOf(copy).firstWhere((s) => s.name == 'Corner radii');
+      Shape part() => editor.page!
+          .subtreeOf(copy)
+          .firstWhere((s) => s.name == 'Corner radii');
       expect(editor.page![main]!.isMainComponent, isTrue);
       expect(appliedTokens(part()), {'fill': 'accent'});
       editor.tokens.edit(

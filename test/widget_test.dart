@@ -71,9 +71,7 @@ void main() {
     expect(_caps('Open file'), findsOneWidget);
   });
 
-  testWidgets('show a file, click a shape, move it and undo', (
-    tester,
-  ) async {
+  testWidgets('show a file, click a shape, move it and undo', (tester) async {
     final controller = await _pumpDemo(tester);
     expect(find.text('Shapes'), findsOneWidget);
     expect(find.byType(DesignPanel), findsOneWidget);
@@ -239,9 +237,7 @@ void main() {
     expect(identical(controller.page![title.id], title), isTrue);
   });
 
-  testWidgets('draw with the pen, finish, move a point', (
-    tester,
-  ) async {
+  testWidgets('draw with the pen, finish, move a point', (tester) async {
     final controller = await _pumpDemo(tester);
     final origin = tester.getTopLeft(find.byType(EditorViewport));
     Offset at(double x, double y) =>
@@ -287,9 +283,7 @@ void main() {
     expect(_caps('Done'), findsNothing);
   });
 
-  testWidgets('edit a path with mouse and keys as in Penpot', (
-    tester,
-  ) async {
+  testWidgets('edit a path with mouse and keys as in Penpot', (tester) async {
     final controller = await _pumpDemo(tester);
     final root = controller.page!.root;
     controller.insert(
@@ -533,106 +527,109 @@ void main() {
     expect(controller.page![copy.id]!.isCopy, isFalse);
   });
 
-  testWidgets('open a file from the Penpot server, change it there and upload it as a new file', (tester) async {
-    const file = '04377985-4e79-56ad-b635-2cde926070bc';
-    const object = '0f9e1c2a-1111-4222-8333-444455556666';
-    final demo = File('assets/demo.penpot').readAsBytesSync();
-    final asks = <HttpAsk>[];
-    Future<HttpAnswer> send(HttpAsk ask) async {
-      asks.add(ask);
-      final body = switch (ask.uri.pathSegments.last) {
-        'get-profile' => '{"id": "$object", "fullname": "Ada"}',
-        'get-all-projects' =>
-          '[{"id": "p1", "name": "App", "teamName": "Studio"}]',
-        'get-project-files' =>
-          '[{"id": "$file", "name": "Home page", "revn": 1, "vern": 0}]',
-        'create-file-snapshot' => '{}',
-        'update-file' => '{"revn": 1, "lagged": []}',
-        'export-binfile' =>
-          'event: end\ndata: "https://a.example/assets/by-id/$object"\n\n',
-        'import-binfile' => 'event: end\ndata: {}\n\n',
-        final command => switch (singleFile(
-          command,
-          team: 't1',
-          project: 'p1',
-          file: {'id': file, 'name': 'Home page', 'revn': 1, 'vern': 0},
-        )) {
-          final answer? => jsonEncode(answer),
-          null => null,
-        },
-      };
-      return HttpAnswer(200, body == null ? demo : utf8.encode(body));
-    }
+  testWidgets(
+    'open a file from the Penpot server, change it there and upload it as a new file',
+    (tester) async {
+      const file = '04377985-4e79-56ad-b635-2cde926070bc';
+      const object = '0f9e1c2a-1111-4222-8333-444455556666';
+      final demo = File('assets/demo.penpot').readAsBytesSync();
+      final asks = <HttpAsk>[];
+      Future<HttpAnswer> send(HttpAsk ask) async {
+        asks.add(ask);
+        final body = switch (ask.uri.pathSegments.last) {
+          'get-profile' => '{"id": "$object", "fullname": "Ada"}',
+          'get-all-projects' =>
+            '[{"id": "p1", "name": "App", "teamName": "Studio"}]',
+          'get-project-files' =>
+            '[{"id": "$file", "name": "Home page", "revn": 1, "vern": 0}]',
+          'create-file-snapshot' => '{}',
+          'update-file' => '{"revn": 1, "lagged": []}',
+          'export-binfile' =>
+            'event: end\ndata: "https://a.example/assets/by-id/$object"\n\n',
+          'import-binfile' => 'event: end\ndata: {}\n\n',
+          final command => switch (singleFile(
+            command,
+            team: 't1',
+            project: 'p1',
+            file: {'id': file, 'name': 'Home page', 'revn': 1, 'vern': 0},
+          )) {
+            final answer? => jsonEncode(answer),
+            null => null,
+          },
+        };
+        return HttpAnswer(200, body == null ? demo : utf8.encode(body));
+      }
 
-    tester.view
-      ..physicalSize = const Size(1600, 1200)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final controller = EditorController();
-    addTearDown(controller.dispose);
-    final accounts = PenpotAccounts(send: send, store: _NoStore());
-    addTearDown(accounts.dispose);
-    await tester.pumpWidget(
-      EditorApp(controller: controller, accounts: accounts),
-    );
-    // First the app checks whether it has remembered a login.
-    await tester.pumpAndSettle();
-    await tester.tap(_caps('Sign in to Penpot'));
-    await tester.pumpAndSettle();
-    await tester.tap(_caps('Access token'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(EditableText).last, 'secret');
-    await tester.tap(_caps('Connect'));
-    await tester.pumpAndSettle();
-    expect(asks.first.headers['authorization'], 'Token secret');
-    expect(find.textContaining('Ada'), findsOneWidget);
-    expect(find.text('App'), findsOneWidget);
+      tester.view
+        ..physicalSize = const Size(1600, 1200)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final controller = EditorController();
+      addTearDown(controller.dispose);
+      final accounts = PenpotAccounts(send: send, store: _NoStore());
+      addTearDown(accounts.dispose);
+      await tester.pumpWidget(
+        EditorApp(controller: controller, accounts: accounts),
+      );
+      // First the app checks whether it has remembered a login.
+      await tester.pumpAndSettle();
+      await tester.tap(_caps('Sign in to Penpot'));
+      await tester.pumpAndSettle();
+      await tester.tap(_caps('Access token'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText).last, 'secret');
+      await tester.tap(_caps('Connect'));
+      await tester.pumpAndSettle();
+      expect(asks.first.headers['authorization'], 'Token secret');
+      expect(find.textContaining('Ada'), findsOneWidget);
+      expect(find.text('App'), findsOneWidget);
 
-    // The package is read in an isolate, that only runs in real time.
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Home page'));
-      await tester.pump();
-      await Future<void>.delayed(const Duration(seconds: 2));
-    });
-    await tester.pumpAndSettle();
-    expect(controller.document?.name, 'Demo');
+      // The package is read in an isolate, that only runs in real time.
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Home page'));
+        await tester.pump();
+        await Future<void>.delayed(const Duration(seconds: 2));
+      });
+      await tester.pumpAndSettle();
+      expect(controller.document?.name, 'Demo');
 
-    controller.addPage();
-    await tester.pumpAndSettle();
-    // Where the file comes from is above the name.
-    expect(_caps('App'), findsOneWidget);
+      controller.addPage();
+      await tester.pumpAndSettle();
+      // Where the file comes from is above the name.
+      expect(_caps('App'), findsOneWidget);
 
-    // Saving changes the file where it comes from, but only after a
-    // confirmation.
-    await _choose(tester, 'File', 'Save');
-    expect(
-      asks.map((ask) => ask.uri.pathSegments.last),
-      isNot(contains('update-file')),
-    );
-    await tester.tap(_caps('Change file'));
-    await tester.pumpAndSettle();
-    expect(asks.last.uri.pathSegments.last, 'update-file');
-    expect(controller.isDirty, isFalse);
-    expect(find.textContaining('saved on the server'), findsOneWidget);
+      // Saving changes the file where it comes from, but only after a
+      // confirmation.
+      await _choose(tester, 'File', 'Save');
+      expect(
+        asks.map((ask) => ask.uri.pathSegments.last),
+        isNot(contains('update-file')),
+      );
+      await tester.tap(_caps('Change file'));
+      await tester.pumpAndSettle();
+      expect(asks.last.uri.pathSegments.last, 'update-file');
+      expect(controller.isDirty, isFalse);
+      expect(find.textContaining('saved on the server'), findsOneWidget);
 
-    controller.addPage();
-    await tester.pumpAndSettle();
-    expect(controller.isDirty, isTrue);
-    await _choose(tester, 'File', 'Save as a new file on the server');
-    expect(find.textContaining('new file'), findsOneWidget);
-    await tester.tap(find.text('App'));
-    await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(_caps('Save here'));
-      await tester.pump();
-      await Future<void>.delayed(const Duration(seconds: 2));
-    });
-    await tester.pumpAndSettle();
-    expect(asks.last.uri.pathSegments.last, 'import-binfile');
-    expect(controller.isDirty, isFalse);
-    // The hint disappears by itself.
-    await tester.pump(const Duration(seconds: 6));
-  });
+      controller.addPage();
+      await tester.pumpAndSettle();
+      expect(controller.isDirty, isTrue);
+      await _choose(tester, 'File', 'Save as a new file on the server');
+      expect(find.textContaining('new file'), findsOneWidget);
+      await tester.tap(find.text('App'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(_caps('Save here'));
+        await tester.pump();
+        await Future<void>.delayed(const Duration(seconds: 2));
+      });
+      await tester.pumpAndSettle();
+      expect(asks.last.uri.pathSegments.last, 'import-binfile');
+      expect(controller.isDirty, isFalse);
+      // The hint disappears by itself.
+      await tester.pump(const Duration(seconds: 6));
+    },
+  );
 
   testWidgets('the toolbar has plugins and the connection for AI tools', (
     tester,
@@ -828,10 +825,8 @@ void main() {
     expect(controller.selection, {top});
     await tester.tap(find.text('Select layer'));
     await tester.pumpAndSettle();
-    Finder entry(String name) => find.descendant(
-      of: find.byType(CanvasMenu),
-      matching: find.text(name),
-    );
+    Finder entry(String name) =>
+        find.descendant(of: find.byType(CanvasMenu), matching: find.text(name));
     // Topmost first.
     final ys = [
       for (final name in ['Multiply top', 'Multiply bottom', 'Fills'])
@@ -923,10 +918,8 @@ void main() {
     }
     await tester.tap(_caps('tokens'));
     await tester.pumpAndSettle();
-    Finder inPanel(String text) => find.descendant(
-      of: find.byType(TokenPanel),
-      matching: find.text(text),
-    );
+    Finder inPanel(String text) =>
+        find.descendant(of: find.byType(TokenPanel), matching: find.text(text));
     // The kinds are closed at first.
     expect(inPanel('plain'), findsNothing);
     await tester.tap(inPanel('Color'));
@@ -1013,9 +1006,7 @@ void main() {
     expect(identical(controller.page![shape.id], shape), isTrue);
   });
 
-  testWidgets('add and remove fills and strokes', (
-    tester,
-  ) async {
+  testWidgets('add and remove fills and strokes', (tester) async {
     final controller = await _pumpDemo(tester);
     final shape = controller.page!.objects.values.firstWhere(
       (s) => s.name == 'Corner radii',
@@ -1039,7 +1030,9 @@ void main() {
 
     await tap(button('Add stroke color'));
     await tap(
-      find.byWidgetPredicate((w) => w is PpSelect && w.label == 'Stroke position'),
+      find.byWidgetPredicate(
+        (w) => w is PpSelect && w.label == 'Stroke position',
+      ),
     );
     await tap(find.text('Outside'));
     expect(now().rawStrokes.first['strokeAlignment'], 'outer');
@@ -1047,9 +1040,7 @@ void main() {
     expect(now().rawStrokes.first['hidden'], isTrue);
   });
 
-  testWidgets('font, size and alignment in the design tab', (
-    tester,
-  ) async {
+  testWidgets('font, size and alignment in the design tab', (tester) async {
     final controller = await _pumpDemo(tester);
     controller.fonts = FontCatalog.parse(
       File('assets/gfonts.txt').readAsStringSync(),
@@ -1115,9 +1106,7 @@ void main() {
     expect(value('fontSize'), isNull);
   });
 
-  testWidgets('create a layout, adjust it and remove it again', (
-    tester,
-  ) async {
+  testWidgets('create a layout, adjust it and remove it again', (tester) async {
     final controller = await _pumpDemo(tester);
     final board = controller.page!.objects.values.firstWhere(
       (s) => s.name == 'Strokes',
@@ -1356,9 +1345,7 @@ void main() {
     expect(controller.selection, {board.id});
   });
 
-  testWidgets('alignment, shadow, blur and gradient', (
-    tester,
-  ) async {
+  testWidgets('alignment, shadow, blur and gradient', (tester) async {
     final controller = await _pumpDemo(tester);
     final id = controller.page!.objects.values
         .firstWhere((s) => s.name == 'Corner radii')
@@ -1397,9 +1384,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Select color').first);
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is PpSelect && w.label == 'Color type',
-      ),
+      find.byWidgetPredicate((w) => w is PpSelect && w.label == 'Color type'),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gradient').last);
@@ -1596,9 +1581,7 @@ void main() {
   testWidgets('write, read, change and delete an annotation', (tester) async {
     final controller = await _pumpDemo(tester);
     controller.select([
-      controller.page!.objects.values
-          .firstWhere((s) => s.name == 'Strokes')
-          .id,
+      controller.page!.objects.values.firstWhere((s) => s.name == 'Strokes').id,
     ]);
     expect(controller.createComponentFromSelection(), isNull);
     final main = controller.selectedShapes.single;
@@ -1773,10 +1756,7 @@ void main() {
     await tester.tap(_button('History'));
     await tester.pumpAndSettle();
     expect(find.byType(DesignPanel), findsNothing);
-    expect(
-      find.text('There are no history changes so far'),
-      findsOneWidget,
-    );
+    expect(find.text('There are no history changes so far'), findsOneWidget);
 
     String id(String name) =>
         controller.page!.objects.values.firstWhere((s) => s.name == name).id;
@@ -2051,16 +2031,12 @@ void main() {
   testWidgets('size presets and portrait for boards', (tester) async {
     final controller = await _pumpDemo(tester);
     controller.select([
-      controller.page!.objects.values
-          .firstWhere((s) => s.name == 'Strokes')
-          .id,
+      controller.page!.objects.values.firstWhere((s) => s.name == 'Strokes').id,
     ]);
     await tester.pumpAndSettle();
     Size size() => controller.selectedShapes.single.selrect.size;
     await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is PpSelect && w.label == 'Size presets',
-      ),
+      find.byWidgetPredicate((w) => w is PpSelect && w.label == 'Size presets'),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('iPhone 16 Pro  '));
@@ -2272,9 +2248,7 @@ void main() {
     expect(controller.prototype.isActive, isFalse);
   });
 
-  testWidgets('viewer: boards, pages, inspect and full screen', (
-    tester,
-  ) async {
+  testWidgets('viewer: boards, pages, inspect and full screen', (tester) async {
     var controller = await _pumpDemo(tester);
     String shown() => tester
         .widgetList<Text>(find.byType(Text))
@@ -2725,9 +2699,7 @@ void main() {
     expect(now().hue, closeTo(270, 2));
 
     await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is PpSelect && w.label == 'Color source',
-      ),
+      find.byWidgetPredicate((w) => w is PpSelect && w.label == 'Color source'),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('File library').last);
@@ -2792,9 +2764,7 @@ void main() {
     expect(row, findsNothing);
   });
 
-  testWidgets('Alt shows distances as long as the key is held', (
-    tester,
-  ) async {
+  testWidgets('Alt shows distances as long as the key is held', (tester) async {
     final controller = await _pumpDemo(tester);
     final target = controller.page![_idOf(controller, 'Strokes')]!;
     controller.select([_idOf(controller, 'Corner radii')]);
@@ -2879,7 +2849,10 @@ void main() {
       of: find.byType(LayersList),
       matching: find.byType(EditableText),
     );
-    expect(tester.widget<EditableText>(name.last).controller.text, 'Corner radii');
+    expect(
+      tester.widget<EditableText>(name.last).controller.text,
+      'Corner radii',
+    );
     await tester.enterText(name.last, 'Round corners');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
@@ -3016,9 +2989,7 @@ void main() {
     await tester.tap(find.text('3 of 3 elements selected'));
     await tester.pumpAndSettle();
     expect(find.text('0 of 3 elements selected'), findsOneWidget);
-    await tester.tap(
-      find.descendant(of: dialog, matching: _caps('Export')),
-    );
+    await tester.tap(find.descendant(of: dialog, matching: _caps('Export')));
     await tester.pumpAndSettle();
     expect(dialog, findsOneWidget);
     await tester.tap(_caps('Cancel'));
@@ -3158,8 +3129,7 @@ class _FakeServer extends ChangeNotifier implements McpServer {
   }
 
   @override
-  Object? noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Finder _button(String label) =>

@@ -8,10 +8,8 @@ import 'node_path.dart';
 /// Tools for selected points and lines, after Penpot's `path/selection.cljc`
 /// and `path/segment.cljc`. Lines are named after their first point.
 extension NodeTools on NodePath {
-  NodeRef next(NodeRef ref) => (
-    part: ref.part,
-    node: (ref.node + 1) % parts[ref.part].nodes.length,
-  );
+  NodeRef next(NodeRef ref) =>
+      (part: ref.part, node: (ref.node + 1) % parts[ref.part].nodes.length);
 
   Iterable<NodeRef> get segments =>
       refs.where((ref) => ref.node < parts[ref.part].segmentCount);
@@ -68,7 +66,9 @@ extension NodeTools on NodePath {
 
     final nodes = parts[ref.part].nodes;
     final before = toward(
-      isEnd(ref) && ref.node == 0 ? null : nodes[(ref.node - 1) % nodes.length].at,
+      isEnd(ref) && ref.node == 0
+          ? null
+          : nodes[(ref.node - 1) % nodes.length].at,
     );
     final after = toward(
       isEnd(ref) && ref.node > 0 ? null : nodes[next(ref).node].at,
@@ -126,11 +126,10 @@ extension NodeTools on NodePath {
     return _curved(from, edge.a + way / 3 + bow, edge.b - way / 3 + bow);
   }
 
-  NodePath _curved(NodeRef from, Offset? c1, Offset? c2) => mapNodes({
-    from,
-  }, (_, node) => node.withAfter(c1)).mapNodes({
-    next(from),
-  }, (_, node) => node.withBefore(c2));
+  NodePath _curved(NodeRef from, Offset? c1, Offset? c2) => mapNodes(
+    {from},
+    (_, node) => node.withAfter(c1),
+  ).mapNodes({next(from)}, (_, node) => node.withBefore(c2));
 
   /// Without the points [refs] and the lines at them. Gaps remain, unlike with
   /// [without].

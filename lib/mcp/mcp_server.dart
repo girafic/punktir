@@ -16,9 +16,8 @@ class McpPortTaken implements Exception {
   const McpPortTaken();
 
   @override
-  String toString() => tr('Another window or app already uses port {0}.', [
-    McpServer.port,
-  ]);
+  String toString() =>
+      tr('Another window or app already uses port {0}.', [McpServer.port]);
 }
 
 /// HTTP server for the Model Context Protocol, only on 127.0.0.1 and only as

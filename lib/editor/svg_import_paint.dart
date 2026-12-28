@@ -171,7 +171,9 @@ extension _Paint on _Builder {
     if (steps.length > 1 && steps.length.isOdd && steps.first != gap) {
       return false;
     }
-    return steps.indexed.every((s) => s.$2 == (s.$1.isEven ? steps.first : gap));
+    return steps.indexed.every(
+      (s) => s.$2 == (s.$1.isEven ? steps.first : gap),
+    );
   }
 
   /// Dashes and gaps in turn, `null` without them.
@@ -422,9 +424,8 @@ extension _Paint on _Builder {
     String? value(String key) => chain.map((e) => e[key]).nonNulls.firstOrNull;
     final filled = chain.where((e) => e.children.isNotEmpty).firstOrNull;
     final inBox = value('patternUnits') != 'userSpaceOnUse';
-    double at(String key, double whole) => inBox
-        ? _measure(value(key), 1) * whole
-        : _measure(value(key), whole);
+    double at(String key, double whole) =>
+        inBox ? _measure(value(key), 1) * whole : _measure(value(key), whole);
     final all = inBox ? box.size : _space;
     final tile = Rect.fromLTWH(
       at('x', all.width),

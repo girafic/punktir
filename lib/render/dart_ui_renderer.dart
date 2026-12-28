@@ -245,11 +245,7 @@ class DartUiRenderer implements CanvasRenderer {
     canvas.save();
     canvas.translate(pan.dx, pan.dy);
     canvas.scale(camera.zoom);
-    _drawRoots(
-      canvas,
-      camera.rectToWorld(Offset.zero & size),
-      isExact: true,
-    );
+    _drawRoots(canvas, camera.rectToWorld(Offset.zero & size), isExact: true);
     canvas.restore();
     _policy.drew(
       ui.PlatformDispatcher.instance.frameData.frameNumber,
@@ -408,11 +404,7 @@ class _Recording {
       _shift = Offset.zero,
       steps = 0 {
     // The background blur also shows what is below it.
-    _backdrop = ShapePainter(
-      page,
-      images,
-      cache: pieces,
-    ).backdropArea(shape);
+    _backdrop = ShapePainter(page, images, cache: pieces).backdropArea(shape);
     _below = _touched(below);
     _painter = ShapePainter(
       page,
@@ -425,12 +417,8 @@ class _Recording {
   }
 
   /// [from], only moved by [way] with everything in it. Takes over its picture.
-  _Recording.moved(
-    _Recording from,
-    PenpotPage page,
-    this.revision,
-    Offset way,
-  ) : shape = page[from.shape.id]!,
+  _Recording.moved(_Recording from, PenpotPage page, this.revision, Offset way)
+    : shape = page[from.shape.id]!,
       skipId = null,
       _ground = from._ground,
       _shift = from._shift + way,
@@ -675,13 +663,8 @@ class _Repaint extends ChangeNotifier {
 }
 
 class _PagePainter extends CustomPainter {
-  _PagePainter(
-    this.renderer,
-    this.page,
-    this.camera,
-    this.skipId,
-    this.ratio,
-  ) : super(repaint: Listenable.merge([camera, renderer._repaint]));
+  _PagePainter(this.renderer, this.page, this.camera, this.skipId, this.ratio)
+    : super(repaint: Listenable.merge([camera, renderer._repaint]));
 
   final DartUiRenderer renderer;
   final PenpotPage page;
@@ -692,15 +675,14 @@ class _PagePainter extends CustomPainter {
   final double ratio;
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      renderer.paint(
-        canvas,
-        size,
-        page,
-        camera.value,
-        skipId: skipId,
-        ratio: ratio,
-      );
+  void paint(Canvas canvas, Size size) => renderer.paint(
+    canvas,
+    size,
+    page,
+    camera.value,
+    skipId: skipId,
+    ratio: ratio,
+  );
 
   @override
   bool shouldRepaint(_PagePainter oldDelegate) =>

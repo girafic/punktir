@@ -70,11 +70,10 @@ class PrototypePanel extends StatelessWidget {
             ),
           _Hint(
             icon: 'interaction',
-            text:
-                tr(
-                  'Select a shape, board or group to drag a connection to '
-                  'other board.',
-                ),
+            text: tr(
+              'Select a shape, board or group to drag a connection to '
+              'other board.',
+            ),
           ),
           _Hint(
             icon: 'play',
@@ -245,9 +244,8 @@ class _InteractionItemState extends State<_InteractionItem> {
 
   String get _summary {
     final target = _nameOf(_link.destination);
-    String to(String fallback) => target.isEmpty
-        ? fallback
-        : tr('“{0}”', [target]);
+    String to(String fallback) =>
+        target.isEmpty ? fallback : tr('“{0}”', [target]);
     return switch (_link.action) {
       'navigate' => tr('Navigate to: {0}', [to(tr('(not set)'))]),
       'open-overlay' => tr('Open overlay: {0}', [to(tr('(not set)'))]),
@@ -353,9 +351,7 @@ class _InteractionItemState extends State<_InteractionItem> {
     final isBoard = _shape.type == ShapeType.frame;
     final targets = _prototype.targetsFor(_shape)
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    final empty = _link.action == 'close-overlay'
-        ? tr('self')
-        : tr('Not set');
+    final empty = _link.action == 'close-overlay' ? tr('self') : tr('Not set');
     final target = _nameOf(_link.destination);
     return [
       _row(
@@ -523,10 +519,9 @@ class _InteractionItemState extends State<_InteractionItem> {
                       else
                         PpIconButton(
                           icon: icon,
-                          label: tr(
-                            'Overlay: {0}',
-                            [Interaction.positions[type]],
-                          ),
+                          label: tr('Overlay: {0}', [
+                            Interaction.positions[type],
+                          ]),
                           active: _link.overlayPosType == type,
                           onTap: () => place(
                             _link.overlayPosType == type ? 'manual' : type,

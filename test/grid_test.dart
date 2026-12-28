@@ -573,24 +573,27 @@ void main() {
       expect(box('b').left, 110 + 90 + 20);
     });
 
-    test('dragging puts it into the cell under the pointer, the neighbors move', () {
-      final before = page();
-      editor
-        ..select(['a'])
-        ..beginInteraction()
-        ..dragSelectionBy(
-          const Offset(150, 0),
-          pointer: const Offset(280, 135),
-        );
-      // In the preview the element sticks to the pointer.
-      expect(box('a').left, 260);
-      editor.commitInteraction('Move');
-      // b moves to the place of d, and that one to the place that a has left.
-      expect(cells(), ['da', 'cb']);
-      expect(box('a').topLeft, const Offset(260, 120));
-      editor.undo();
-      expect(identical(page(), before), isTrue);
-    });
+    test(
+      'dragging puts it into the cell under the pointer, the neighbors move',
+      () {
+        final before = page();
+        editor
+          ..select(['a'])
+          ..beginInteraction()
+          ..dragSelectionBy(
+            const Offset(150, 0),
+            pointer: const Offset(280, 135),
+          );
+        // In the preview the element sticks to the pointer.
+        expect(box('a').left, 260);
+        editor.commitInteraction('Move');
+        // b moves to the place of d, and that one to the place that a has left.
+        expect(cells(), ['da', 'cb']);
+        expect(box('a').topLeft, const Offset(260, 120));
+        editor.undo();
+        expect(identical(page(), before), isTrue);
+      },
+    );
 
     test('dragging from outside, new elements and deleting', () {
       editor
@@ -713,7 +716,11 @@ void main() {
       });
       final grid = page()['host']!;
       expect(
-        editor.editGridOf(grid, 'Remove', (p) => p.removeTrack(0, column: true)),
+        editor.editGridOf(
+          grid,
+          'Remove',
+          (p) => p.removeTrack(0, column: true),
+        ),
         isNotNull,
       );
       expect(

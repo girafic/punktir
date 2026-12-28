@@ -303,11 +303,7 @@ class Shape {
     }
     return [
       for (final stroke in rawStrokes)
-        ?StrokeSpec.parse(
-          stroke,
-          allowSides: hasStrokeSides,
-          pattern: pattern,
-        ),
+        ?StrokeSpec.parse(stroke, allowSides: hasStrokeSides, pattern: pattern),
     ];
   }
 
@@ -410,10 +406,9 @@ class Shape {
       final shift = _shift + Offset(dx, dy);
       return Shape._moved(form, shift, isArranged: isArranged);
     }
-    final moved = Shape(_shiftedBy(Offset(dx, dy))).patched(
-      const {},
-      touch: touch,
-    );
+    final moved = Shape(
+      _shiftedBy(Offset(dx, dy)),
+    ).patched(const {}, touch: touch);
     return isArranged ? moved.arranged : moved;
   }
 

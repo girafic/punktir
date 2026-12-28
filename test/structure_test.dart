@@ -44,26 +44,23 @@ void main() {
 
   tearDown(() => editor.dispose());
 
-  test(
-    'moving elsewhere changes parent, board and constraints, but not the '
-    'position',
-    () {
-      final shape = named('Corner radii');
-      final board = named('Strokes');
-      editor
-        ..select([shape.id])
-        ..relocateSelection(board.id, 0);
-      final moved = named('Corner radii');
-      expect(moved.parentId, board.id);
-      expect(childrenOf('Strokes').first, 'Corner radii');
-      expect(moved.selrect, shape.selrect);
-      expect(moved.json['constraintsH'], 'left');
-      expect(moved.json['constraintsV'], 'top');
-      expectConsistent();
-      editor.undo();
-      expect(identical(named('Corner radii'), shape), isTrue);
-    },
-  );
+  test('moving elsewhere changes parent, board and constraints, but not the '
+      'position', () {
+    final shape = named('Corner radii');
+    final board = named('Strokes');
+    editor
+      ..select([shape.id])
+      ..relocateSelection(board.id, 0);
+    final moved = named('Corner radii');
+    expect(moved.parentId, board.id);
+    expect(childrenOf('Strokes').first, 'Corner radii');
+    expect(moved.selrect, shape.selrect);
+    expect(moved.json['constraintsH'], 'left');
+    expect(moved.json['constraintsV'], 'top');
+    expectConsistent();
+    editor.undo();
+    expect(identical(named('Corner radii'), shape), isTrue);
+  });
 
   test('on the page itself there are no constraints', () {
     editor
@@ -98,39 +95,42 @@ void main() {
     expectConsistent();
   });
 
+  test('the old group shrinks, the new one grows, an empty one disappears', () {
+    final group = named('Group 50 %');
+    editor
+      ..select([named('A').id])
+      ..relocateSelection(named('Fills').id, 0);
+    expect(named('Group 50 %').bounds.left, closeTo(520, 0.01));
+    editor.relocateSelection(group.id, 0);
+    expect(named('Group 50 %').bounds.left, closeTo(472, 0.01));
+    expect(named('A').json['constraintsH'], 'scale');
+    editor
+      ..select([named('A').id, named('B').id])
+      ..relocateSelection(named('Fills').id, 0);
+    expect(page()[group.id], isNull);
+    expectConsistent();
+  });
+
   test(
-    'the old group shrinks, the new one grows, an empty one disappears',
+    'the mask stays at the bottom and dissolves the group when it leaves',
     () {
-      final group = named('Group 50 %');
+      final mask = named('Mask shape');
+      final group = named('Mask');
       editor
-        ..select([named('A').id])
-        ..relocateSelection(named('Fills').id, 0);
-      expect(named('Group 50 %').bounds.left, closeTo(520, 0.01));
-      editor.relocateSelection(group.id, 0);
-      expect(named('Group 50 %').bounds.left, closeTo(472, 0.01));
-      expect(named('A').json['constraintsH'], 'scale');
-      editor
-        ..select([named('A').id, named('B').id])
-        ..relocateSelection(named('Fills').id, 0);
-      expect(page()[group.id], isNull);
+        ..select([named('B').id])
+        ..relocateSelection(group.id, 0);
+      expect(childrenOf('Mask').first, 'Mask shape');
+      editor.select([mask.id]);
+      expect(
+        editor.relocateSelection(group.id, 2),
+        contains('mask of the group'),
+      );
+      expect(childrenOf('Mask').first, 'Mask shape');
+      editor.relocateSelection(named('Fills').id, 0);
+      expect(named('Mask').isMaskedGroup, isFalse);
       expectConsistent();
     },
   );
-
-  test('the mask stays at the bottom and dissolves the group when it leaves', () {
-    final mask = named('Mask shape');
-    final group = named('Mask');
-    editor
-      ..select([named('B').id])
-      ..relocateSelection(group.id, 0);
-    expect(childrenOf('Mask').first, 'Mask shape');
-    editor.select([mask.id]);
-    expect(editor.relocateSelection(group.id, 2), contains('mask of the group'));
-    expect(childrenOf('Mask').first, 'Mask shape');
-    editor.relocateSelection(named('Fills').id, 0);
-    expect(named('Mask').isMaskedGroup, isFalse);
-    expectConsistent();
-  });
 
   test('locked targets: itself, boolean shapes, copies', () {
     final before = page();
@@ -183,35 +183,38 @@ void main() {
     expect(page()[inner.id]!.json['componentRoot'], isTrue);
   });
 
-  test('layer order step by step and all the way, with several selected too', () {
-    const parent = 'x';
-    final shape = Shape({
-      'id': parent,
-      'type': 'group',
-      'shapes': ['a', 'b', 'c', 'd'],
-    });
-    List<String> order(Set<String> ids, StackOrder o) =>
-        reorderChildren(shape, ids, o);
-    expect(order({'a'}, StackOrder.forward), ['b', 'a', 'c', 'd']);
-    expect(order({'a', 'b'}, StackOrder.forward), ['c', 'a', 'b', 'd']);
-    expect(order({'c', 'd'}, StackOrder.forward), ['a', 'b', 'c', 'd']);
-    expect(order({'b', 'd'}, StackOrder.backward), ['b', 'a', 'd', 'c']);
-    expect(order({'a', 'c'}, StackOrder.front), ['b', 'd', 'a', 'c']);
-    expect(order({'b', 'd'}, StackOrder.back), ['b', 'd', 'a', 'c']);
-    final masked = Shape({...shape.json, 'maskedGroup': true});
-    expect(reorderChildren(masked, {'d'}, StackOrder.back), [
-      'a',
-      'd',
-      'b',
-      'c',
-    ]);
-    expect(reorderChildren(masked, {'b'}, StackOrder.backward), [
-      'a',
-      'b',
-      'c',
-      'd',
-    ]);
-  });
+  test(
+    'layer order step by step and all the way, with several selected too',
+    () {
+      const parent = 'x';
+      final shape = Shape({
+        'id': parent,
+        'type': 'group',
+        'shapes': ['a', 'b', 'c', 'd'],
+      });
+      List<String> order(Set<String> ids, StackOrder o) =>
+          reorderChildren(shape, ids, o);
+      expect(order({'a'}, StackOrder.forward), ['b', 'a', 'c', 'd']);
+      expect(order({'a', 'b'}, StackOrder.forward), ['c', 'a', 'b', 'd']);
+      expect(order({'c', 'd'}, StackOrder.forward), ['a', 'b', 'c', 'd']);
+      expect(order({'b', 'd'}, StackOrder.backward), ['b', 'a', 'd', 'c']);
+      expect(order({'a', 'c'}, StackOrder.front), ['b', 'd', 'a', 'c']);
+      expect(order({'b', 'd'}, StackOrder.back), ['b', 'd', 'a', 'c']);
+      final masked = Shape({...shape.json, 'maskedGroup': true});
+      expect(reorderChildren(masked, {'d'}, StackOrder.back), [
+        'a',
+        'd',
+        'b',
+        'c',
+      ]);
+      expect(reorderChildren(masked, {'b'}, StackOrder.backward), [
+        'a',
+        'b',
+        'c',
+        'd',
+      ]);
+    },
+  );
 
   group('Dragging on the canvas', () {
     test('changes into the board under the pointer and back', () {

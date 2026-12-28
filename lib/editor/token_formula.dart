@@ -242,9 +242,8 @@ class _Formula {
     return _finite(result(left, right), unit);
   }
 
-  static TokenFormulaError get _byZero => TokenFormulaError(
-    tr('Division by zero is not possible.'),
-  );
+  static TokenFormulaError get _byZero =>
+      TokenFormulaError(tr('Division by zero is not possible.'));
 
   /// Both values in the same unit. A number without a unit takes that of the
   /// other.

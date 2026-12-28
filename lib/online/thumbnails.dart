@@ -33,7 +33,9 @@ extension ThumbnailCommands on PenpotClient {
   /// The components on the cards of the libraries of a team, by their ID.
   Future<Map<String, ThumbnailPage>> librarySamples(String teamId) async {
     final text = await librariesInTransit(teamId);
-    return text.length < 100000 ? readSamples(text) : compute(readSamples, text);
+    return text.length < 100000
+        ? readSamples(text)
+        : compute(readSamples, text);
   }
 
   /// With the images that are needed for drawing.
@@ -87,9 +89,7 @@ ThumbnailPage? readThumbnail(String text, String fileId) {
       if (shapes[child] case final shape? when !shape.hidden) shape,
   ];
   if (shown.isEmpty) return null;
-  final bounds = Shape.boundsOf([
-    for (final shape in shown) ...shape.points,
-  ]);
+  final bounds = Shape.boundsOf([for (final shape in shown) ...shape.points]);
   if (!bounds.isFinite || bounds.longestSide <= 0) return null;
   return (
     page: result,
@@ -119,7 +119,12 @@ Map<String, ThumbnailPage> readSamples(String text) {
       if (shape == null) continue;
       final bounds = Shape.boundsOf(shape.points);
       if (!bounds.isFinite || bounds.longestSide <= 0) continue;
-      final blank = blankPage(fileId: fileId, id: '$main-page', name: '', index: 0);
+      final blank = blankPage(
+        fileId: fileId,
+        id: '$main-page',
+        name: '',
+        index: 0,
+      );
       result['${item['id']}'] = (
         page: PenpotPage(
           fileId: fileId,
@@ -127,7 +132,11 @@ Map<String, ThumbnailPage> readSamples(String text) {
           objects: {
             ...shapes,
             // Where it is in its file does not matter here.
-            main: Shape({...shape.json, 'parentId': kRootId, 'frameId': kRootId}),
+            main: Shape({
+              ...shape.json,
+              'parentId': kRootId,
+              'frameId': kRootId,
+            }),
             kRootId: Shape({
               ...blank.root.json,
               'shapes': [main],

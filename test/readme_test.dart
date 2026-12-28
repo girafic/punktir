@@ -41,7 +41,9 @@ void main() {
     final settings = AppSettings()..theme = theme;
     addTearDown(settings.dispose);
     final controller = EditorController()
-      ..open(PenpotPackage.decode(File('test/sample.penpot').readAsBytesSync()));
+      ..open(
+        PenpotPackage.decode(File('test/sample.penpot').readAsBytesSync()),
+      );
     addTearDown(controller.dispose);
     await tester.runAsync(loadFonts);
     await tester.pumpWidget(

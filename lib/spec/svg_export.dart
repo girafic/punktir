@@ -548,9 +548,8 @@ class SvgExport {
     ..._rect(Shape.boundsOf(Shape.cornersOf(mask.area, shape.matrix))),
   }, () => _markup(shape.matrix.multiply(mask.matrix), mask.content));
 
-  void _markup(Matrix2D matrix, String content) => _out.writeln(
-    '$_indent<g transform="${matrix.toSvg()}">$content</g>',
-  );
+  void _markup(Matrix2D matrix, String content) =>
+      _out.writeln('$_indent<g transform="${matrix.toSvg()}">$content</g>');
 
   /// Embedded SVG keeps its text.
   void _raw(Shape shape) {
@@ -763,25 +762,20 @@ class SvgExport {
 
   String _gradient(GradientSpec g, Rect box) {
     final (start, end) = Matrix2D.unit(box).gradientLine(g.start, g.end);
-    return _define(
-      'gradient',
-      g.radial ? 'radialGradient' : 'linearGradient',
-      {
-        'gradientUnits': 'userSpaceOnUse',
-        if (g.radial) ...{
-          'cx': '0',
-          'cy': '0',
-          'r': '1',
-          'gradientTransform': _matrix(radialMatrix(g, box)),
-        } else ...{
-          'x1': numberText(start.dx),
-          'y1': numberText(start.dy),
-          'x2': numberText(end.dx),
-          'y2': numberText(end.dy),
-        },
+    return _define('gradient', g.radial ? 'radialGradient' : 'linearGradient', {
+      'gradientUnits': 'userSpaceOnUse',
+      if (g.radial) ...{
+        'cx': '0',
+        'cy': '0',
+        'r': '1',
+        'gradientTransform': _matrix(radialMatrix(g, box)),
+      } else ...{
+        'x1': numberText(start.dx),
+        'y1': numberText(start.dy),
+        'x2': numberText(end.dx),
+        'y2': numberText(end.dy),
       },
-      () => _stops(g.colors, g.offsets),
-    );
+    }, () => _stops(g.colors, g.offsets));
   }
 
   void _fills(Shape shape) {
@@ -878,9 +872,10 @@ class SvgExport {
       'stroke-dasharray': switch (stroke.style) {
         StrokeStyle.solid => null,
         StrokeStyle.dotted => '0 ${numberText(stroke.width + 5)}',
-        _ => (stroke.pattern?.steps ?? stroke.dashes(stroke.width))
-            .map(numberText)
-            .join(' '),
+        _ =>
+          (stroke.pattern?.steps ?? stroke.dashes(stroke.width))
+              .map(numberText)
+              .join(' '),
       },
       'stroke-dashoffset': switch (stroke.pattern) {
         (steps: _, :final offset) when offset != 0 => numberText(offset),
@@ -1167,9 +1162,9 @@ class SvgExport {
     final isInner = stroke.alignment == StrokeAlignment.inner;
     final text = TextLayout.build(shape).extent.shift(shape.selrect.topLeft);
     final area = _rect(
-      Shape.boundsOf(Shape.cornersOf(text, shape.matrix)).inflate(
-        shape.text.maxFontSize + stroke.outset * 4 + 1,
-      ),
+      Shape.boundsOf(
+        Shape.cornersOf(text, shape.matrix),
+      ).inflate(shape.text.maxFontSize + stroke.outset * 4 + 1),
     );
     return _define(
       'letters',
@@ -1329,23 +1324,19 @@ class SvgExport {
   }
 
   void _glyphRun(List<GlyphCluster> clusters, Offset origin, _Attrs attrs) {
-    _leaf(
-      'text',
-      {
-        ...attrs,
-        'glyphs': [
-          for (final cluster in clusters)
-            [
-              for (final (:glyph, :at) in cluster.glyphs)
-                '$glyph ${numberText(origin.dx + at.dx)} '
-                    '${numberText(origin.dy + at.dy)}',
-            ].join(','),
-        ].join(';'),
-        'lengths': clusters.map((cluster) => cluster.text.length).join(' '),
-        'xml:space': 'preserve',
-      },
-      _escape(clusters.map((cluster) => cluster.text).join()),
-    );
+    _leaf('text', {
+      ...attrs,
+      'glyphs': [
+        for (final cluster in clusters)
+          [
+            for (final (:glyph, :at) in cluster.glyphs)
+              '$glyph ${numberText(origin.dx + at.dx)} '
+                  '${numberText(origin.dy + at.dy)}',
+          ].join(','),
+      ].join(';'),
+      'lengths': clusters.map((cluster) => cluster.text.length).join(' '),
+      'xml:space': 'preserve',
+    }, _escape(clusters.map((cluster) => cluster.text).join()));
   }
 
   /// Underlines and strikethroughs are areas of their own in the PDF. With a

@@ -160,29 +160,23 @@ void main() {
       expect('${transform()}', '$before');
     });
 
-    test(
-      'survives saving and resizing, and can be reset',
-      () async {
-        drag((crop) {
-          crop.dragFrame(ResizeHandle.bottomRight, const Offset(-100, -50));
-        });
-        final document = PenpotPackage.decode(
-          await PenpotPackage.write(editor.document!),
-        );
-        final stored = document.pages.first.objects[now().id]!;
-        final image = PaintSource.parse(stored.rawFills.first, 'fill')!.image!;
-        near(
-          image.targetIn(stored.selrect),
-          const Rect.fromLTWH(0, 0, 200, 100),
-        );
-        expect(image.keepAspectRatio, isTrue);
-        expect(ImageCropper.isCropped(now()), isTrue);
-        editor.crop.reset(now());
-        expect(transform(), isNull);
-        expect(ImageCropper.isCropped(now()), isFalse);
-        near(now().selrect, const Rect.fromLTWH(0, 0, 100, 50));
-      },
-    );
+    test('survives saving and resizing, and can be reset', () async {
+      drag((crop) {
+        crop.dragFrame(ResizeHandle.bottomRight, const Offset(-100, -50));
+      });
+      final document = PenpotPackage.decode(
+        await PenpotPackage.write(editor.document!),
+      );
+      final stored = document.pages.first.objects[now().id]!;
+      final image = PaintSource.parse(stored.rawFills.first, 'fill')!.image!;
+      near(image.targetIn(stored.selrect), const Rect.fromLTWH(0, 0, 200, 100));
+      expect(image.keepAspectRatio, isTrue);
+      expect(ImageCropper.isCropped(now()), isTrue);
+      editor.crop.reset(now());
+      expect(transform(), isNull);
+      expect(ImageCropper.isCropped(now()), isFalse);
+      near(now().selrect, const Rect.fromLTWH(0, 0, 100, 50));
+    });
 
     test('ends with the selection, the tool and locked shapes', () {
       expect(editor.crop.isActive, isTrue);

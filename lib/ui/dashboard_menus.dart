@@ -101,10 +101,7 @@ class DashboardMenus {
     final targets = _targets(context, files);
     return [
       if (!isMany)
-        MenuEntry(
-          tr('Open file in a new tab'),
-          () => actions.openInTab(file),
-        ),
+        MenuEntry(tr('Open file in a new tab'), () => actions.openInTab(file)),
       if (canEdit && !isSearch && !isMany)
         MenuEntry(tr('Rename'), () => desk.editing = file.id),
       if (canEdit && !isSearch)
@@ -121,10 +118,7 @@ class DashboardMenus {
         if (file.isShared)
           MenuEntry(tr('Unpublish Library'), () => _unpublish(context, files))
         else
-          MenuEntry(
-            tr('Add as Shared Library'),
-            () => _publish(context, file),
-          ),
+          MenuEntry(tr('Add as Shared Library'), () => _publish(context, file)),
       MenuEntry(
         isMany
             ? tr('Download {0} Penpot files (.penpot)', [number])
@@ -213,14 +207,15 @@ class DashboardMenus {
       context,
       title: title,
       text: users.isEmpty
-          ? tr(
-              '{0} {1} not activated in any file.',
-              [text, many ? tr('They are') : tr('It is')],
-            )
-          : tr(
-              '{0} {1} activated here: {2}.',
-              [text, many ? tr('They are') : tr('It is'), users.join(', ')],
-            ),
+          ? tr('{0} {1} not activated in any file.', [
+              text,
+              many ? tr('They are') : tr('It is'),
+            ])
+          : tr('{0} {1} activated here: {2}.', [
+              text,
+              many ? tr('They are') : tr('It is'),
+              users.join(', '),
+            ]),
       label: label,
       isDanger: true,
     );
@@ -230,12 +225,11 @@ class DashboardMenus {
     final agrees = await askToAgree(
       context,
       title: tr('Add as Shared Library'),
-      text:
-          tr(
-            'Components, colors and typographies from “{0}” can then be used '
-            'in the other files of the team.',
-            [file.name],
-          ),
+      text: tr(
+        'Components, colors and typographies from “{0}” can then be used '
+        'in the other files of the team.',
+        [file.name],
+      ),
       label: tr('Add'),
     );
     if (agrees) await desk.share([file], isShared: true);
@@ -250,9 +244,7 @@ class DashboardMenus {
     final agrees = await _askAboutLibraries(
       context,
       shared,
-      title: many
-          ? tr('Unpublish libraries')
-          : tr('Unpublish Library'),
+      title: many ? tr('Unpublish libraries') : tr('Unpublish Library'),
       text: many
           ? tr('Are you sure you want to unpublish these libraries?')
           : tr('Are you sure you want to unpublish this library?'),
@@ -277,10 +269,9 @@ class DashboardMenus {
         ? await askToAgree(
             context,
             title: title,
-            text: tr(
-              '{0} You can get this back under “Deleted” for a while.',
-              [text],
-            ),
+            text: tr('{0} You can get this back under “Deleted” for a while.', [
+              text,
+            ]),
             label: tr('Delete'),
             isDanger: true,
           )
@@ -290,10 +281,10 @@ class DashboardMenus {
             title: title,
             text: shared.length == files.length
                 ? text
-                : tr(
-                    '{0} This includes libraries: {1}.',
-                    [text, shared.map((file) => file.name).join(', ')],
-                  ),
+                : tr('{0} This includes libraries: {1}.', [
+                    text,
+                    shared.map((file) => file.name).join(', '),
+                  ]),
             label: tr('Delete'),
           );
     if (agrees) await desk.deleteFiles(files);
@@ -333,7 +324,9 @@ class DashboardMenus {
         title: tr('Delete forever'),
         text: tr(
           'Are you sure you want to delete {0} forever? This cannot be undone.',
-          [tr('“{0}”', [project.name])],
+          [
+            tr('“{0}”', [project.name]),
+          ],
         ),
         label: tr('Delete forever'),
         isDanger: true,
@@ -346,11 +339,10 @@ class DashboardMenus {
     final agrees = await askToAgree(
       context,
       title: tr('Restore all projects and files'),
-      text:
-          tr(
-            "You're going to restore all your projects and files. This may "
-            'take a while.',
-          ),
+      text: tr(
+        "You're going to restore all your projects and files. This may "
+        'take a while.',
+      ),
       label: tr('Continue'),
     );
     if (agrees) await desk.restoreFiles(files);
@@ -369,12 +361,11 @@ class DashboardMenus {
     final agrees = await askToAgree(
       context,
       title: tr('Delete forever'),
-      text:
-          tr(
-            'Are you sure you want to delete {0} forever? This cannot be '
-            'undone.',
-            [what],
-          ),
+      text: tr(
+        'Are you sure you want to delete {0} forever? This cannot be '
+        'undone.',
+        [what],
+      ),
       label: tr('Delete forever'),
       isDanger: true,
     );
@@ -411,12 +402,11 @@ class DashboardMenus {
     final agrees = await askToAgree(
       context,
       title: tr('Delete project'),
-      text:
-          tr(
-            'Are you sure you want to delete the project “{0}” with all files '
-            'in it?',
-            [project.name],
-          ),
+      text: tr(
+        'Are you sure you want to delete the project “{0}” with all files '
+        'in it?',
+        [project.name],
+      ),
       label: tr('Delete project'),
       isDanger: true,
     );
@@ -523,7 +513,7 @@ class DashboardMenus {
             '${tr('Are you sure you want to leave the {0} team?', [team.name])}'
             '\n\n'
             '${tr("As you're the only member of this team, the team will be "
-                'deleted along with its projects and files.')}',
+            'deleted along with its projects and files.')}',
         label: tr('Leave team'),
         isDanger: true,
       );
@@ -577,15 +567,10 @@ class DashboardMenus {
       context,
       title: tr('New team owner'),
       text:
-          '${tr(
-            'You are the current owner of this team. Are you sure you want to '
-            'make {0} the new owner of the team?',
-            [member.name],
-          )}\n\n'
-          '${tr(
-            'If you transfer the ownership, you will change your role to '
-            'Admin, losing some permissions over this team.',
-          )}',
+          '${tr('You are the current owner of this team. Are you sure you want to '
+          'make {0} the new owner of the team?', [member.name])}\n\n'
+          '${tr('If you transfer the ownership, you will change your role to '
+          'Admin, losing some permissions over this team.')}',
       label: tr('Transfer ownership'),
     );
     if (agrees) await desk.setRole(member, TeamRole.owner);

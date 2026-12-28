@@ -83,10 +83,7 @@ class _PencilPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color;
-    final scale = math.min(
-      size.width / _box.width,
-      size.height / _box.height,
-    );
+    final scale = math.min(size.width / _box.width, size.height / _box.height);
     canvas
       ..translate(
         (size.width - _box.width * scale) / 2,
@@ -154,10 +151,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
         'Layout.',
       ),
     ),
-    (
-      tr('Dark & Light Mode'),
-      tr('Choose the theme that suits your style.'),
-    ),
+    (tr('Dark & Light Mode'), tr('Choose the theme that suits your style.')),
   ];
 
   @override
@@ -176,7 +170,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
 
   /// Keeps the keys away from what is behind.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape) {
       widget.onCancel();
     }
     return KeyEventResult.handled;
@@ -240,7 +235,11 @@ class _LoadingScreenState extends State<LoadingScreen> {
                           textAlign: TextAlign.center,
                           style: style.copyWith(fontWeight: FontWeight.w500),
                         ),
-                        Text(message, textAlign: TextAlign.center, style: muted),
+                        Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: muted,
+                        ),
                       ],
                     ),
                   ),

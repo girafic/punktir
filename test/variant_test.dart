@@ -263,10 +263,9 @@ void main() {
       expect(setOf(first).duplicates, isEmpty);
       editor.select([second]);
       editor.variants.setValue(0, 'Value 1');
-      expect(
-        [for (final variant in setOf(first).duplicates) variant.main.id],
-        unorderedEquals([first, second]),
-      );
+      expect([
+        for (final variant in setOf(first).duplicates) variant.main.id,
+      ], unorderedEquals([first, second]));
     });
   });
 

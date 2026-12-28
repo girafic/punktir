@@ -84,7 +84,10 @@ class DesktopWindow {
   static Future<WindowIdentity?> identify() async {
     if (!_isPad) return null;
     final values = await _invoke<Map<Object?, Object?>>('start');
-    if (values case {'session': final String id, 'sessions': final List<Object?> known}) {
+    if (values case {
+      'session': final String id,
+      'sessions': final List<Object?> known,
+    }) {
       return (
         id: id,
         known: {for (final other in known) '$other'},

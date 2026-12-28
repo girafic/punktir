@@ -231,7 +231,9 @@ class DashServer {
           'projects': projects
               .where((project) => project['teamId'] == body['teamId'])
               .length,
-          'files': files.where((file) => _teamOf(file) == body['teamId']).length,
+          'files': files
+              .where((file) => _teamOf(file) == body['teamId'])
+              .length,
         };
       case 'get-team-invitation-token':
         return {'token': 'a+b/${body['email']}'};
@@ -388,9 +390,8 @@ class DashServer {
         return HttpAnswer(204, Uint8List(0));
       }
       if (command == 'update-team-photo') {
-        teams.firstWhere(
-          (team) => team['id'] == field('team-id'),
-        )['photoId'] = 'team-photo';
+        teams.firstWhere((team) => team['id'] == field('team-id'))['photoId'] =
+            'team-photo';
         return HttpAnswer(204, Uint8List(0));
       }
       final file = addFile(
@@ -515,7 +516,9 @@ class DashServer {
               {...file, 'willBeDeletedAt': file['deletedAt']},
         ]);
       case 'create-project':
-        return _json(_shown(addProject(newId(), '${body['name']}', team: team)));
+        return _json(
+          _shown(addProject(newId(), '${body['name']}', team: team)),
+        );
       case 'rename-project':
         project(id)['name'] = body['name'];
         return done();

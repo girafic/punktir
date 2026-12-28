@@ -137,7 +137,11 @@ Set<String> usedFrom(PenpotDocument document, String fileId, String source) {
 }
 
 /// Whether anything really differs on the pages of the file [fileId].
-bool looksDifferent(PenpotDocument before, PenpotDocument after, String fileId) {
+bool looksDifferent(
+  PenpotDocument before,
+  PenpotDocument after,
+  String fileId,
+) {
   final old = {for (final page in before.pages) page.id: page};
   for (final page in after.pages) {
     if (page.fileId != fileId || identical(old[page.id], page)) continue;

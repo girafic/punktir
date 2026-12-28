@@ -124,11 +124,7 @@ void main() {
       parent: 'Board 1',
       more: glass(5),
     );
-    make(
-      'Pane',
-      const Rect.fromLTWH(200, 200, 220, 120),
-      more: glass(8),
-    );
+    make('Pane', const Rect.fromLTWH(200, 200, 220, 120), more: glass(8));
   });
 
   Future<Uint8List> pixels(void Function(Canvas canvas) draw) async {
@@ -361,9 +357,7 @@ void main() {
           expect(renderer.recordedPieces, recorded);
         }
         // Let go, then undone.
-        page = before.withShapes({
-          for (final id in glide.ids) id: page[id]!,
-        });
+        page = before.withShapes({for (final id in glide.ids) id: page[id]!});
         expectSame(await drawn(renderer, camera), await fresh(camera), 'done');
         page = before;
         expectSame(await drawn(renderer, camera), await fresh(camera), 'back');
@@ -390,9 +384,7 @@ void main() {
       final image = await drawn(renderer, camera);
       expectSame(image, await fresh(camera), 'step $i');
     }
-    page = page.withShapes({
-      'Dot 7': moved('Dot 7', const Offset(100, 100)),
-    });
+    page = page.withShapes({'Dot 7': moved('Dot 7', const Offset(100, 100))});
     expectSame(await drawn(renderer, camera), await fresh(camera), 'a change');
     await settle(renderer.tiles);
     expectSame(await drawn(renderer, camera), await fresh(camera), 'finished');

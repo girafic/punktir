@@ -84,9 +84,10 @@ class LayoutApi extends ApiPart {
         doubleOr(asJson(json[key])?['$prefix${sides.first}'], 0);
     switch (ref.kind) {
       case 'track':
-        final track = _tracks(shape, _isColumn(ref)).elementAtOrNull(
-          ref.data['n'] as int,
-        );
+        final track = _tracks(
+          shape,
+          _isColumn(ref),
+        ).elementAtOrNull(ref.data['n'] as int);
         return track?[name];
       case 'layoutCell':
         final cell = _cellOf(ref);
@@ -204,7 +205,10 @@ class LayoutApi extends ApiPart {
       case 'dir':
         final direction = needOneOf(name, value, const {'row', 'column'});
         api.needWrite(name, on: ref);
-        _editGrid(ref, (plan) => plan.setDirection(rowFirst: direction == 'row'));
+        _editGrid(
+          ref,
+          (plan) => plan.setDirection(rowFirst: direction == 'row'),
+        );
       case 'rowGap' || 'columnGap':
         final gap = plainNumber(needNumber(name, value, min: 0));
         api.needWrite(name, on: ref);
@@ -255,7 +259,10 @@ class LayoutApi extends ApiPart {
         ApiPart.unknown(ref, name);
     }
     api.needWrite(name, on: ref);
-    _editGrid(ref, (plan) => plan.setTrack(index, next, column: _isColumn(ref)));
+    _editGrid(
+      ref,
+      (plan) => plan.setTrack(index, next, column: _isColumn(ref)),
+    );
   }
 
   void _writeCell(PluginRef ref, String name, Object? value) {

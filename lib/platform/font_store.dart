@@ -477,9 +477,7 @@ class FontStore extends ChangeNotifier {
     final parsed = files.map(FontFile.parse).toList();
     final folder = await _subfolder('own', before: 'eigene');
     if (folder == null) {
-      throw PenpotFormatException(
-        tr('The font cannot be saved.'),
-      );
+      throw PenpotFormatException(tr('The font cannot be saved.'));
     }
     final names = <String>{};
     for (final file in parsed) {

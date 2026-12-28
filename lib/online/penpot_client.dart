@@ -59,9 +59,7 @@ class PenpotServerException implements Exception {
 /// Nothing at all came from the server. It can work later.
 class ServerUnreachable extends PenpotServerException {
   ServerUnreachable()
-    : super(
-        tr('The server cannot be reached. Are you connected?'),
-      );
+    : super(tr('The server cannot be reached. Are you connected?'));
 }
 
 /// The file on the server is no longer the one the changes are based on.
@@ -223,9 +221,7 @@ class PenpotClient {
     guest._json(answer);
     final session = _sessionIn(answer.cookies);
     if (session == null) {
-      throw PenpotServerException(
-        tr('The server did not open a session.'),
-      );
+      throw PenpotServerException(tr('The server did not open a session.'));
     }
     return PenpotClient(
       server: server,
@@ -238,19 +234,18 @@ class PenpotClient {
 
   static Map<String, String> get _refusals => {
     'wrong-credentials': tr('Email or password is incorrect.'),
-    'account-without-password':
-        tr(
-          'This account has no password, you probably sign in with Google or '
-          'GitHub. Use an access token instead.',
-        ),
-    'login-disabled':
-        tr(
-          'This server does not allow signing in with a password. Use an '
-          'access token instead.',
-        ),
+    'account-without-password': tr(
+      'This account has no password, you probably sign in with Google or '
+      'GitHub. Use an access token instead.',
+    ),
+    'login-disabled': tr(
+      'This server does not allow signing in with a password. Use an '
+      'access token instead.',
+    ),
     'profile-blocked': tr('This account is blocked.'),
-    'account-locked':
-        tr('Too many failed attempts, the account is locked for a while.'),
+    'account-locked': tr(
+      'Too many failed attempts, the account is locked for a while.',
+    ),
     'params-validation': tr('Please enter a valid email address.'),
   };
 
@@ -535,9 +530,7 @@ class PenpotClient {
     );
     final answer = await ask({...params, 'features': _features});
     // If the server can do more than we can, the file comes in one piece.
-    return answer.text.contains('feature-not-supported')
-        ? ask(params)
-        : answer;
+    return answer.text.contains('feature-not-supported') ? ask(params) : answer;
   }
 
   /// Everything that Penpot's viewer needs of a file, unread.
@@ -599,9 +592,8 @@ class PenpotClient {
         ),
       );
     }
-    return result..sort(
-      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-    );
+    return result
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
   /// Libraries of the file [fileId], including those of its libraries.
@@ -866,21 +858,17 @@ class PenpotClient {
 
   // --- Connection ---------------------------------------------------------
 
-  HttpAsk _post(
-    String command,
-    Json params, {
-    String? query,
-    String? accept,
-  }) => HttpAsk(
-    'POST',
-    _endpoint(command).replace(query: query),
-    headers: {
-      ..._headers,
-      'accept': ?accept,
-      'content-type': 'application/json',
-    },
-    body: utf8.encode(jsonEncode(params)),
-  );
+  HttpAsk _post(String command, Json params, {String? query, String? accept}) =>
+      HttpAsk(
+        'POST',
+        _endpoint(command).replace(query: query),
+        headers: {
+          ..._headers,
+          'accept': ?accept,
+          'content-type': 'application/json',
+        },
+        body: utf8.encode(jsonEncode(params)),
+      );
 
   /// Form with a file in it, the way a browser sends it.
   HttpAsk _form(
@@ -1027,27 +1015,25 @@ class PenpotClient {
     }
     if (_reasons[code] case final reason?) throw PenpotServerException(reason);
     throw PenpotServerException(switch (status) {
-      403 when _wall.hasMatch(answer.text) =>
-        tr(
-          'Cloudflare blocks the app before Penpot sees it. This has nothing '
-          'to do with your login. Please try again a little later.',
-        ),
+      403 when _wall.hasMatch(answer.text) => tr(
+        'Cloudflare blocks the app before Penpot sees it. This has nothing '
+        'to do with your login. Please try again a little later.',
+      ),
       401 || 403 when isSession => _expired,
       401 || 403 => tr('The server rejects the access token.'),
-      >= 300 && < 400 =>
-        tr(
-          'The server redirects. Please enter exactly the address Penpot has '
-          'in the browser.',
-        ),
+      >= 300 && < 400 => tr(
+        'The server redirects. Please enter exactly the address Penpot has '
+        'in the browser.',
+      ),
       404 => tr(
         'Not found. Is the address correct, and does the file still exist?',
       ),
       413 => tr('The file is too large for the server.'),
       429 => tr('Too many requests, please wait a moment.'),
-      _ => tr(
-        'The server reports error {0}: {1}',
-        [status, _reason(answer.text)],
-      ),
+      _ => tr('The server reports error {0}: {1}', [
+        status,
+        _reason(answer.text),
+      ]),
     });
   }
 
@@ -1057,36 +1043,37 @@ class PenpotClient {
       'You do not have permission to do this in this team.',
     ),
     'not-allowed': tr('The server does not allow this account to do that.'),
-    'profile-is-muted':
-        tr(
-          'Emails to your address bounce, so Penpot does not send any on your '
-          'behalf either.',
-        ),
-    'member-is-muted':
-        tr('Emails from Penpot to this person bounce.'),
-    'email-has-permanent-bounces':
-        tr('One of the addresses cannot receive emails.'),
-    'email-has-complaints':
-        tr('One of the addresses has reported emails from Penpot as spam.'),
-    'email-domain-is-not-allowed':
-        tr('The server does not accept addresses of this domain.'),
-    'max-invitations-by-request':
-        tr('Penpot does not accept this many invitations at once.'),
+    'profile-is-muted': tr(
+      'Emails to your address bounce, so Penpot does not send any on your '
+      'behalf either.',
+    ),
+    'member-is-muted': tr('Emails from Penpot to this person bounce.'),
+    'email-has-permanent-bounces': tr(
+      'One of the addresses cannot receive emails.',
+    ),
+    'email-has-complaints': tr(
+      'One of the addresses has reported emails from Penpot as spam.',
+    ),
+    'email-domain-is-not-allowed': tr(
+      'The server does not accept addresses of this domain.',
+    ),
+    'max-invitations-by-request': tr(
+      'Penpot does not accept this many invitations at once.',
+    ),
     'max-quote-reached': tr('A limit of the server has been reached.'),
-    'cant-promote-to-owner':
-        tr(
-          'Only the current owner of the team can make someone else the owner.',
-        ),
-    'owner-cant-leave-team':
-        tr('The owner of the team has to hand it over before leaving.'),
-    'no-enough-members-for-leave':
-        tr('There is nobody else in the team. You can only delete it.'),
+    'cant-promote-to-owner': tr(
+      'Only the current owner of the team can make someone else the owner.',
+    ),
+    'owner-cant-leave-team': tr(
+      'The owner of the team has to hand it over before leaving.',
+    ),
+    'no-enough-members-for-leave': tr(
+      'There is nobody else in the team. You can only delete it.',
+    ),
     'member-does-not-exist': tr('This person is no longer in the team.'),
-    'only-owner-can-delete-team':
-        tr('Only the owner can delete the team.'),
+    'only-owner-can-delete-team': tr('Only the owner can delete the team.'),
     'old-password-not-match': tr('Old password is incorrect'),
-    'email-as-password':
-        tr("You can't use your email as password"),
+    'email-as-password': tr("You can't use your email as password"),
     'email-already-exists': tr('This email address already has an account.'),
     'owner-teams-with-people': tr(
       "You can't delete your profile. Reassign your teams before proceed.",
@@ -1113,9 +1100,8 @@ class PenpotClient {
         : tr('The new password is missing: {0}.', [missing.join(', ')]);
   }
 
-  static String? _codeOf(String body) => RegExp(
-    '"(?:~:)?code"\\s*[:,]\\s*"(?:~:)?([^"]+)"',
-  ).firstMatch(body)?[1];
+  static String? _codeOf(String body) =>
+      RegExp('"(?:~:)?code"\\s*[:,]\\s*"(?:~:)?([^"]+)"').firstMatch(body)?[1];
 
   /// Hint from an error message, as JSON or in Transit.
   static String _reason(String body) {

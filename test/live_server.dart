@@ -432,7 +432,12 @@ class LiveServer {
                 command,
                 team: team,
                 project: project,
-                file: {'id': fileId, 'name': 'Demo', 'revn': revn, 'vern': vern},
+                file: {
+                  'id': fileId,
+                  'name': 'Demo',
+                  'revn': revn,
+                  'vern': vern,
+                },
               ) ??
               const <String, dynamic>{},
         );
@@ -497,8 +502,7 @@ class LiveServer {
   /// The state as a file, if it cannot be packed while loading.
   Uint8List? packed;
 
-  Future<void> pack() async =>
-      packed = await PenpotPackage.write(_exported());
+  Future<void> pack() async => packed = await PenpotPackage.write(_exported());
 
   /// The last position that a window has reported as its cursor.
   Json? pointer;

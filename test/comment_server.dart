@@ -42,7 +42,11 @@ class CommentServer {
     Object? answer;
     switch (command) {
       case 'get-profile':
-        answer = {'id': anna, 'fullname': 'Anna Sample', 'email': 'a@b.example'};
+        answer = {
+          'id': anna,
+          'fullname': 'Anna Sample',
+          'email': 'a@b.example',
+        };
       case 'get-all-projects':
         answer = [
           {'id': 'p', 'name': 'App', 'teamId': 't', 'teamName': 'Team'},

@@ -41,9 +41,7 @@ class FontFile {
           ),
         );
       default:
-        throw PenpotFormatException(
-          tr('This is not a TTF, OTF or WOFF file.'),
-        );
+        throw PenpotFormatException(tr('This is not a TTF, OTF or WOFF file.'));
     }
     try {
       final tables = _tablesOf(bytes, data);
@@ -136,8 +134,9 @@ class FontFile {
       final packed = data.getUint32(at + 8);
       final length = data.getUint32(at + 12);
       final raw = Uint8List.sublistView(bytes, start, start + packed);
-      tables[latin1.decode(Uint8List.sublistView(bytes, at, at + 4))] =
-          packed < length
+      tables[latin1.decode(
+        Uint8List.sublistView(bytes, at, at + 4),
+      )] = packed < length
           ? Uint8List.fromList(const ZLibDecoder().decodeBytes(raw))
           : raw;
     }

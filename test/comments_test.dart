@@ -79,9 +79,7 @@ void main() {
 
     test('fanned out, six lie inside and the rest further out', () {
       expect(CommentDesk.ringOffset(0).dy, closeTo(-44, 0.01));
-      final places = [
-        for (var i = 0; i < 18; i++) CommentDesk.ringOffset(i),
-      ];
+      final places = [for (var i = 0; i < 18; i++) CommentDesk.ringOffset(i)];
       expect(places.take(6).map((p) => p.distance.round()), everyElement(44));
       expect(places.skip(6).map((p) => p.distance.round()), everyElement(88));
       for (final (index, a) in places.indexed) {
@@ -154,10 +152,7 @@ void main() {
 
     test('create, reply, edit, delete', () async {
       final board = named('Strokes');
-      final thread = await write(
-        board.selrect.center,
-        'For @[Ben]($ben)',
-      );
+      final thread = await write(board.selrect.center, 'For @[Ben]($ben)');
       expect(thread.boardId, board.id);
       expect(thread.mentions, {ben});
       expect(desk.commentsOf(thread).single.content, 'For @[Ben]($ben)');

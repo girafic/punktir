@@ -121,7 +121,9 @@ class ShapeApi extends ApiPart {
         final fills = shape.type == ShapeType.text
             ? commonTextFills(asJson(json['content']))
             : shape.rawFills;
-        return fills == null ? 'mixed' : [for (final fill in fills) showPaint(fill)];
+        return fills == null
+            ? 'mixed'
+            : [for (final fill in fills) showPaint(fill)];
       case 'strokes':
         return [for (final stroke in shape.rawStrokes) showPaint(stroke)];
       case 'tokens':
@@ -312,20 +314,26 @@ class ShapeApi extends ApiPart {
       case 'borderRadius':
         final radius = plainNumber(needNumber(code, value, min: 0));
         api.needWrite(code, on: ref);
-        _patch(ref, {
-          for (final key in _corners.values) key: radius,
-        }, remove: const ['rx', 'ry']);
+        _patch(
+          ref,
+          {for (final key in _corners.values) key: radius},
+          remove: const ['rx', 'ry'],
+        );
       case 'borderRadiusTopLeft' ||
           'borderRadiusTopRight' ||
           'borderRadiusBottomRight' ||
           'borderRadiusBottomLeft':
         final radius = plainNumber(needNumber(code, value, min: 0));
         api.needWrite(code, on: ref);
-        _patch(ref, {
-          for (final (index, key) in _corners.values.indexed)
-            key: plainNumber(shape.radii[index]),
-          _corners[name]!: radius,
-        }, remove: const ['rx', 'ry']);
+        _patch(
+          ref,
+          {
+            for (final (index, key) in _corners.values.indexed)
+              key: plainNumber(shape.radii[index]),
+            _corners[name]!: radius,
+          },
+          remove: const ['rx', 'ry'],
+        );
       case 'opacity':
         set(
           () => {
@@ -750,7 +758,9 @@ class ShapeApi extends ApiPart {
       case 'sendBackward':
         _stack(ref, StackOrder.backward);
       case 'addFlexLayout' || 'addGridLayout':
-        final kind = name == 'addFlexLayout' ? LayoutKind.flex : LayoutKind.grid;
+        final kind = name == 'addFlexLayout'
+            ? LayoutKind.flex
+            : LayoutKind.grid;
         if (shape.type != ShapeType.frame) {
           throw NotValid(name, ref.data['t']);
         }
@@ -771,7 +781,10 @@ class ShapeApi extends ApiPart {
           throw NotValid(name, ref.data['t']);
         }
         api.needWrite(name, on: ref);
-        api.updatePage(page, (page) => withMask(page, shape.id, masked: masked));
+        api.updatePage(
+          page,
+          (page) => withMask(page, shape.id, masked: masked),
+        );
       case 'isMask':
         return shape.isMaskedGroup;
       case 'toD':
@@ -952,13 +965,8 @@ class ShapeApi extends ApiPart {
         }
         api.updatePage(
           page,
-          (page) => swapCopy(
-            api.document,
-            page,
-            shape.id,
-            main,
-            keepsChanges: false,
-          ),
+          (page) =>
+              swapCopy(api.document, page, shape.id, main, keepsChanges: false),
         );
       case 'updateMain':
         api
@@ -1005,7 +1013,10 @@ class ShapeApi extends ApiPart {
           throw NotValid('ids', ids);
         }
         api.needWrite(name);
-        return api.libraries.combine('ids', {shape.id, ...ids.cast<String>()}.toList());
+        return api.libraries.combine(
+          'ids',
+          {shape.id, ...ids.cast<String>()}.toList(),
+        );
       default:
         return api.texts.call(ref, name, arguments);
     }
@@ -1131,10 +1142,8 @@ class ShapeApi extends ApiPart {
     }
   }
 
-  void _storeLinks(PluginRef ref, List<Json> links) => api.update(
-    ref,
-    (shape) => shape.patched({'interactions': links}),
-  );
+  void _storeLinks(PluginRef ref, List<Json> links) =>
+      api.update(ref, (shape) => shape.patched({'interactions': links}));
 
   static void _needTrigger(String code, Object? value, Shape shape) {
     if (!Interaction.events.containsKey(value) ||
@@ -1165,7 +1174,10 @@ class ShapeApi extends ApiPart {
     final page = api.pageOf(ref)!;
     final index = _linksOf(ref).length;
     // If it leads to a board, a flow is created the first time.
-    api.updatePage(page, (page) => PrototypeEditor.withLink(page, shape.id, link));
+    api.updatePage(
+      page,
+      (page) => PrototypeEditor.withLink(page, shape.id, link),
+    );
     return _linkRef(ref, _linksOf(ref)[index], index);
   }
 

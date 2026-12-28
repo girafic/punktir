@@ -78,19 +78,22 @@ extension ShareCommands on PenpotClient {
       ask('delete-share-link', {'id': id});
 
   /// Address under which Penpot shows the page [pageId] through [link].
-  Uri shared(ShareLink link, {required String fileId, required String pageId}) =>
-      server.replace(
-        fragment: Uri(
-          path: '/view',
-          queryParameters: {
-            'file-id': fileId,
-            'page-id': pageId,
-            'section': 'interactions',
-            'index': '0',
-            'share-id': link.id,
-          },
-        ).toString(),
-      );
+  Uri shared(
+    ShareLink link, {
+    required String fileId,
+    required String pageId,
+  }) => server.replace(
+    fragment: Uri(
+      path: '/view',
+      queryParameters: {
+        'file-id': fileId,
+        'page-id': pageId,
+        'section': 'interactions',
+        'index': '0',
+        'share-id': link.id,
+      },
+    ).toString(),
+  );
 }
 
 /// Finds the links in the answer to `get-view-only-bundle`.

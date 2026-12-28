@@ -100,28 +100,25 @@ void main() {
       expect(editor.page!.root.children, isEmpty);
     });
 
-    test(
-      'rotated rectangles stay rectangles, sheared ones become paths',
-      () async {
-        final turned = await only(
-          '<rect x="10" y="10" width="20" height="10" transform="rotate(30 20 15)"/>',
-        );
-        expect(turned.type, ShapeType.rect);
-        expect(turned.rotation, closeTo(30, 1e-6));
-        expect(turned.selrect.center.dx, closeTo(20, 1e-6));
-        expect(turned.selrect.width, closeTo(20, 1e-6));
-        final mirrored = await only(
-          '<rect x="10" y="10" width="20" height="10" transform="scale(-1 1) translate(-50 0)"/>',
-        );
-        expect(mirrored.selrect, const Rect.fromLTWH(20, 10, 20, 10));
-        expect(mirrored.json['flipX'], isNull);
-        expect(mirrored.matrix.isIdentity, isTrue);
-        final skewed = await only(
-          '<rect x="10" y="10" width="20" height="10" transform="skewX(20)"/>',
-        );
-        expect(skewed.type, ShapeType.path);
-      },
-    );
+    test('rotated rectangles stay rectangles, sheared ones become paths', () async {
+      final turned = await only(
+        '<rect x="10" y="10" width="20" height="10" transform="rotate(30 20 15)"/>',
+      );
+      expect(turned.type, ShapeType.rect);
+      expect(turned.rotation, closeTo(30, 1e-6));
+      expect(turned.selrect.center.dx, closeTo(20, 1e-6));
+      expect(turned.selrect.width, closeTo(20, 1e-6));
+      final mirrored = await only(
+        '<rect x="10" y="10" width="20" height="10" transform="scale(-1 1) translate(-50 0)"/>',
+      );
+      expect(mirrored.selrect, const Rect.fromLTWH(20, 10, 20, 10));
+      expect(mirrored.json['flipX'], isNull);
+      expect(mirrored.matrix.isIdentity, isTrue);
+      final skewed = await only(
+        '<rect x="10" y="10" width="20" height="10" transform="skewX(20)"/>',
+      );
+      expect(skewed.type, ShapeType.path);
+    });
 
     test('empty and unreadable files name the reason', () async {
       await expectLater(
@@ -344,9 +341,9 @@ void main() {
       expect(noise.type, ShapeType.group);
       expect(noise.opacity, 0.5);
       final reference = asJson(noise.json['svgAttrs'])!['filter'] as String;
-      final MapEntry(:key, :value) = asJson(noise.json['svgDefs'])!
-          .entries
-          .single;
+      final MapEntry(:key, :value) = asJson(
+        noise.json['svgDefs'],
+      )!.entries.single;
       expect(reference, 'url(#$key)');
       expect(key, matches(RegExp(r'^[a-p]+$')));
       final node = asJson(value)!;
@@ -484,33 +481,27 @@ void main() {
     expect(first.rawFills.single['fillColor'], '#ff0000');
   });
 
-  test(
-    'text stands on its baseline and follows the anchor',
-    () async {
-      final (:root, :notice) = await insert('''
+  test('text stands on its baseline and follows the anchor', () async {
+    final (:root, :notice) = await insert('''
       <text id="t" x="50" y="40" font-size="20" font-weight="bold" text-anchor="middle"
         fill="#ff0000">
         Hello  <tspan fill="blue">Team</tspan>
         <tspan x="10" y="80" font-family="Does not exist, serif">second</tspan>
       </text>''');
-      final text = childrenOf(root).single;
-      expect(text.name, 't');
-      final [first, second] = childrenOf(text);
-      expect(first.text.paragraphs.single.spans.map((s) => s.text), [
-        'Hello ',
-        'Team',
-      ]);
-      expect(first.text.paragraphs.single.spans.last.fontWeight, 700);
-      expect(first.selrect.center.dx, closeTo(50, 0.01));
-      expect(first.selrect.top, lessThan(40));
-      expect(first.selrect.bottom, greaterThan(40));
-      expect(
-        second.selrect.right,
-        closeTo(10 + second.selrect.width / 2, 0.01),
-      );
-      expect(notice, 'Not imported: font “Does not exist”');
-    },
-  );
+    final text = childrenOf(root).single;
+    expect(text.name, 't');
+    final [first, second] = childrenOf(text);
+    expect(first.text.paragraphs.single.spans.map((s) => s.text), [
+      'Hello ',
+      'Team',
+    ]);
+    expect(first.text.paragraphs.single.spans.last.fontWeight, 700);
+    expect(first.selrect.center.dx, closeTo(50, 0.01));
+    expect(first.selrect.top, lessThan(40));
+    expect(first.selrect.bottom, greaterThan(40));
+    expect(second.selrect.right, closeTo(10 + second.selrect.width / 2, 0.01));
+    expect(notice, 'Not imported: font “Does not exist”');
+  });
 
   test('what Penpot only knows as an SVG attribute is kept', () async {
     final (:root, :notice) = await insert('''
@@ -552,7 +543,11 @@ void main() {
 
     // When enlarged, the gradient grows along, as in Penpot.
     final wide =
-        rect.withLocalRect(const Rect.fromLTWH(10, 0, 100, 20)).fills.single.svg!
+        rect
+                .withLocalRect(const Rect.fromLTWH(10, 0, 100, 20))
+                .fills
+                .single
+                .svg!
             as SvgGradient;
     expect(wide.matrix.apply(wide.to), const Offset(30, 0));
 
@@ -570,10 +565,7 @@ void main() {
     });
     expect(filled.fills.single.svg, isNull);
 
-    final code = SvgExport(
-      editor.page!,
-      imageUrl: (_) => null,
-    ).write([root]);
+    final code = SvgExport(editor.page!, imageUrl: (_) => null).write([root]);
     expect(code, contains('spreadMethod="repeat"'));
     expect(code, contains('patternTransform="matrix('));
     expect(code, contains('stroke-dasharray="4 1 2 1"'));
@@ -582,10 +574,12 @@ void main() {
   });
 
   test('text on a path becomes single rotated characters', () async {
-    final (:root, :notice) = await insert('''
+    final (:root, :notice) = await insert(
+      '''
       <path id="way" d="M10 20H60V90" fill="none"/>
       <text font-size="10" fill="red"><textPath href="#way" startOffset="50">ab c</textPath></text>
-      <text font-size="10" text-anchor="end"><textPath href="#way" startOffset="0">x</textPath></text>''');
+      <text font-size="10" text-anchor="end"><textPath href="#way" startOffset="0">x</textPath></text>''',
+    );
     expect(notice, isNull);
     final group = childrenOf(root).last;
     expect(group.name, 'ab c');

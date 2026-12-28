@@ -330,10 +330,7 @@ class OverlayPainter extends CustomPainter {
           to,
           line(link ?? (isHovered ? colors.staticBlack : _handleLine)),
         )
-        ..drawRect(
-          box,
-          Paint()..color = isPicked ? accent : colors.staticWhite,
-        )
+        ..drawRect(box, Paint()..color = isPicked ? accent : colors.staticWhite)
         ..drawRect(
           box,
           line(isPicked || isHovered ? colors.staticBlack : accent),
@@ -463,12 +460,7 @@ class OverlayPainter extends CustomPainter {
         ..drawRect(_stopBox, Paint()..color = stop.color)
         // Fully opaque on the left, with the opacity of the stop on the right.
         ..drawRect(
-          Rect.fromLTWH(
-            _stopBox.left,
-            _stopBox.top,
-            _stopSide / 2,
-            _stopSide,
-          ),
+          Rect.fromLTWH(_stopBox.left, _stopBox.top, _stopSide / 2, _stopSide),
           Paint()..color = stop.color.withValues(alpha: 1),
         )
         ..restore()

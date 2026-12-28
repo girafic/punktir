@@ -22,7 +22,8 @@ class MissingLibrary {
       for (final candidate in asJsonList(json['candidates']))
         (
           id: '${candidate['id'] ?? ''}',
-          label: '${candidate['name'] ?? ''} (${candidate['projectName'] ?? ''})',
+          label:
+              '${candidate['name'] ?? ''} (${candidate['projectName'] ?? ''})',
         ),
     ],
   );
@@ -45,7 +46,8 @@ class ImportedFile {
     id: '${json['id'] ?? ''}',
     name: '${json['name'] ?? ''}',
     linked: [
-      for (final library in asJsonList(json['done'])) '${library['name'] ?? ''}',
+      for (final library in asJsonList(json['done']))
+        '${library['name'] ?? ''}',
     ],
     missing: [
       for (final library in asJsonList(json['pending']))
@@ -98,7 +100,9 @@ class ImportPackage {
     files = [(name: name, isShared: false)];
     if (_isOld) return;
     try {
-      final manifest = ZipDecoder().decodeBytes(bytes).findFile('manifest.json');
+      final manifest = ZipDecoder()
+          .decodeBytes(bytes)
+          .findFile('manifest.json');
       final json = manifest == null
           ? null
           : asJson(jsonDecode(utf8.decode(manifest.content)));

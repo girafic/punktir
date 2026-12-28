@@ -175,8 +175,10 @@ class _Differ {
     final modified = {for (final change in rest) change['id']};
     return [
       for (final id in touched)
-        if ((had[id], has[id]) case (final was?, final item?)
-            when was['deleted'] != true && item['deleted'] != true) ...[
+        if ((had[id], has[id]) case (
+          final was?,
+          final item?,
+        ) when was['deleted'] != true && item['deleted'] != true) ...[
           {
             'type': 'mod-component',
             'id': id,
@@ -201,7 +203,13 @@ class _Differ {
     Map<String, PenpotPage> now,
     Set<String> components,
   ) {
-    void compare(String type, Json? had, Json? has, {String? id, String? page}) {
+    void compare(
+      String type,
+      Json? had,
+      Json? has, {
+      String? id,
+      String? page,
+    }) {
       final before = asJson(had?['pluginData']) ?? const {};
       final after = asJson(has?['pluginData']) ?? const {};
       for (final space in {...before.keys, ...after.keys}) {
@@ -233,8 +241,11 @@ class _Differ {
       ('components', 'component'),
     ]) {
       final had = _entriesOf(before, fileId, folder);
-      for (final MapEntry(key: id, value: item)
-          in _entriesOf(after, fileId, folder).entries) {
+      for (final MapEntry(key: id, value: item) in _entriesOf(
+        after,
+        fileId,
+        folder,
+      ).entries) {
         final isNew = _replaced.contains(id) || components.contains(id);
         compare(type, isNew ? null : had[id], item, id: id);
       }

@@ -165,10 +165,7 @@ class LibraryEditor {
   void patch(AssetKind kind, LibraryItem item, Json attrs) =>
       _write(tr('Edit {0}', [_nameOf(kind)]), {
         (kind, item.id): {
-          for (final MapEntry(:key, :value) in {
-            ...item.json,
-            ...attrs,
-          }.entries)
+          for (final MapEntry(:key, :value) in {...item.json, ...attrs}.entries)
             if (value != null) key: value,
         },
       });
@@ -216,33 +213,32 @@ class LibraryEditor {
   void deleteComponents(Iterable<LibraryItem> items) {
     final roots = _rootsOf(items);
     if (roots.isEmpty) return;
-    _editor.replaceDocument(
-      tr('Delete {0}', [_nameOf(AssetKind.components)]),
-      (document) {
-        var next = document;
-        for (final MapEntry(key: page, value: ids) in roots.entries) {
-          final doomed = {
-            for (final id in ids)
-              for (final shape in page.subtreeOf(id)) shape.id,
-          };
-          doomed.addAll(emptiedGroups(page, {...doomed}));
-          next = withDeletedComponents(next, page, [
-            for (final id in doomed)
-              if (page[id] case final shape? when shape.isMainComponent) shape,
-          ]).withPage(
-            EditorController.settle(
-              page,
-              removeShapes(page, doomed, changed: unhuggedAround(page, {})),
-            ),
-          );
-        }
-        return next;
-      },
-    );
+    _editor.replaceDocument(tr('Delete {0}', [_nameOf(AssetKind.components)]), (
+      document,
+    ) {
+      var next = document;
+      for (final MapEntry(key: page, value: ids) in roots.entries) {
+        final doomed = {
+          for (final id in ids)
+            for (final shape in page.subtreeOf(id)) shape.id,
+        };
+        doomed.addAll(emptiedGroups(page, {...doomed}));
+        next =
+            withDeletedComponents(next, page, [
+              for (final id in doomed)
+                if (page[id] case final shape? when shape.isMainComponent)
+                  shape,
+            ]).withPage(
+              EditorController.settle(
+                page,
+                removeShapes(page, doomed, changed: unhuggedAround(page, {})),
+              ),
+            );
+      }
+      return next;
+    });
     // Something of it may have been selected.
-    _editor.select([
-      for (final shape in _editor.selectedShapes) shape.id,
-    ]);
+    _editor.select([for (final shape in _editor.selectedShapes) shape.id]);
   }
 
   /// Creates components that start out like [items], beside their main

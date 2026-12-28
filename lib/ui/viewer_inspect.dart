@@ -28,9 +28,7 @@ Shape inspectedAt(
     tolerance: 2 / zoom,
     ignoresLocks: true,
   ).chainIn(board, at);
-  return chain
-          .where((shape) => shape.type == ShapeType.boolean)
-          .firstOrNull ??
+  return chain.where((shape) => shape.type == ShapeType.boolean).firstOrNull ??
       chain.lastOrNull ??
       board;
 }
@@ -131,10 +129,7 @@ class _ViewerLayersState extends State<ViewerLayers> {
   void _select(Shape shape) {
     final keyboard = HeldKeys.instance;
     if (keyboard.isShiftPressed) return _selectUpTo(shape);
-    widget.controller.select(
-      [shape.id],
-      toggle: keyboard.isCommandPressed,
-    );
+    widget.controller.select([shape.id], toggle: keyboard.isCommandPressed);
   }
 
   /// Everything from the first to the last selected layer, [shape] included.

@@ -288,7 +288,10 @@ void main() {
         ..beginInteraction()
         ..dragHandleBy(ResizeHandle.topLeft, const Offset(-20, -10))
         ..commitInteraction('Scale');
-      expect(named('Corner radii').selrect, const Rect.fromLTRB(12, 78, 152, 176));
+      expect(
+        named('Corner radii').selrect,
+        const Rect.fromLTRB(12, 78, 152, 176),
+      );
       editor
         ..beginInteraction()
         ..dragHandleBy(ResizeHandle.right, const Offset(-5000, 0))

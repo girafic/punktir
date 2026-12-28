@@ -86,9 +86,12 @@ class KeptTabs {
 
   static List<Directory> _foldersIn(Directory folder) => !folder.existsSync()
       ? const []
-      : (folder.listSync().whereType<Directory>().where(
-          (folder) => !folder.path.endsWith(_unfinished),
-        ).toList()..sort((a, b) => a.path.compareTo(b.path)));
+      : (folder
+            .listSync()
+            .whereType<Directory>()
+            .where((folder) => !folder.path.endsWith(_unfinished))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path)));
 
   static String _nameOf(Directory folder) =>
       folder.path.split(RegExp(r'[/\\]')).last;

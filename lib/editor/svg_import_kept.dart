@@ -72,15 +72,11 @@ extension _Keep on _Builder {
     SvgElement element,
     _Kept kept, [
     Size space = const Size(1, 1),
-  ]) => svgNode(
-    element.tag,
-    {
-      for (final MapEntry(:key, :value) in element.values.entries)
-        if (key != 'id' && key != 'style')
-          key: _linked(key, _absolute(element.tag, key, value, space), kept),
-    },
-    _nodesIn(element, kept, space),
-  );
+  ]) => svgNode(element.tag, {
+    for (final MapEntry(:key, :value) in element.values.entries)
+      if (key != 'id' && key != 'style')
+        key: _linked(key, _absolute(element.tag, key, value, space), kept),
+  }, _nodesIn(element, kept, space));
 
   List<Object> _nodesIn(SvgElement element, _Kept kept, Size space) => [
     for (final part in element.content)
@@ -196,7 +192,8 @@ extension _Keep on _Builder {
         element[key]!,
       ).map((value) => numberText(value * by, digits: 6)).join(' ');
       for (final key in element.values.keys) {
-        if (_filterLengths.contains(key)) attrs[svgAttrKey(key)] = all(key, scale);
+        if (_filterLengths.contains(key))
+          attrs[svgAttrKey(key)] = all(key, scale);
         if (key == 'baseFrequency') attrs[key] = all(key, 1 / scale);
       }
       for (final (x, y) in const [('x', 'y'), ('pointsAtX', 'pointsAtY')]) {

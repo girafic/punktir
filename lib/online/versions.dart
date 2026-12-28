@@ -119,11 +119,14 @@ extension VersionCommands on PenpotClient {
       ask('delete-file-snapshot', {'fileId': fileId, 'id': id});
 
   /// Locks a version so that others cannot delete it.
-  Future<void> lockVersion(String fileId, String id, {required bool isLocked}) =>
-      ask(
-        isLocked ? 'lock-file-snapshot' : 'unlock-file-snapshot',
-        {'fileId': fileId, 'id': id},
-      );
+  Future<void> lockVersion(
+    String fileId,
+    String id, {
+    required bool isLocked,
+  }) => ask(isLocked ? 'lock-file-snapshot' : 'unlock-file-snapshot', {
+    'fileId': fileId,
+    'id': id,
+  });
 
   Future<void> restoreVersion(String fileId, String id) =>
       ask('restore-file-snapshot', {'fileId': fileId, 'id': id});
@@ -175,10 +178,9 @@ extension VersionCommands on PenpotClient {
     for (var i = 0; i < ids.length; i += atOnce) {
       await Future.wait([
         for (final id in ids.skip(i).take(atOnce))
-          image(id).then<void>(
-            (bytes) => result[id] = bytes,
-            onError: (Object _) {},
-          ),
+          image(
+            id,
+          ).then<void>((bytes) => result[id] = bytes, onError: (Object _) {}),
       ]);
     }
     return result;
@@ -272,7 +274,9 @@ Object? fromFileTransit(Object? raw) => transitValue(
         when tag.startsWith('penpot/objects-map') =>
       {
         for (final MapEntry(:key, :value) in objects.entries)
-          '$key': value is String ? fromFileTransit(expandTransit(value)) : value,
+          '$key': value is String
+              ? fromFileTransit(expandTransit(value))
+              : value,
       },
     final Uint8List bytes => pathFromBytes(bytes),
     _ => value,

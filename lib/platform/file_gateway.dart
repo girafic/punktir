@@ -57,8 +57,7 @@ abstract final class FileGateway {
 
   /// How a location appears in messages. On mobile devices, the way to it says
   /// nothing.
-  static String shown(String path) =>
-      _isMobile ? path.split('/').last : path;
+  static String shown(String path) => _isMobile ? path.split('/').last : path;
 
   static Future<OpenedFile?> open() async {
     if (Documents.isSupported) {
@@ -180,8 +179,7 @@ abstract final class FileGateway {
 
   /// Choose images and SVG files to insert, empty when canceled.
   static Future<({List<ImageAsset> images, List<SvgFile> svgs})>
-  openGraphics() async =>
-      _readGraphics(await _pick(_graphics));
+  openGraphics() async => _readGraphics(await _pick(_graphics));
 
   /// Like [openGraphics] for files whose location is known already.
   static Future<({List<ImageAsset> images, List<SvgFile> svgs})> graphicsAt(

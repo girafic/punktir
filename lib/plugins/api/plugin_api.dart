@@ -306,10 +306,7 @@ class PluginApi {
       throw NotValid(code, "Plugin doesn't have '$permission' permission");
     }
     if (on != null && !isOpen(on)) {
-      throw NotValid(
-        code,
-        'Cannot modify a page that is not currently active',
-      );
+      throw NotValid(code, 'Cannot modify a page that is not currently active');
     }
   }
 

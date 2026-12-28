@@ -311,12 +311,7 @@ void main() {
     var updates = 0;
     for (var round = 0; round < 40; round++) {
       editor.open(PenpotPackage.decode(bytes));
-      final board = const [
-        'Strokes',
-        'Fills',
-        'Text',
-        'Nested',
-      ][round % 4];
+      final board = const ['Strokes', 'Fills', 'Text', 'Nested'][round % 4];
       final layout = round % 3 == 0
           ? null
           : round % 3 == 1

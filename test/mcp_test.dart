@@ -364,63 +364,60 @@ void main() {
       expect(data, [3200 & 0xFF, 50]);
     });
 
-    test(
-      'combine shapes and recalculate when a part changes',
-      () async {
-        final base = await create({
-          'type': 'rect',
-          'x': 2000,
-          'width': 100,
-          'height': 100,
-        });
-        final hole = await create({
-          'type': 'ellipse',
-          'x': 2050,
-          'width': 100,
-          'height': 100,
-        });
-        await call('combine_shapes', {
-          'ids': [base.id, hole.id],
-          'operation': 'difference',
-        });
-        final combined = selected();
-        expect(combined.type, ShapeType.boolean);
-        expect(combined.children, [base.id, hole.id]);
-        expect(
-          combined.pathData!.toPath().contains(const Offset(2090, 50)),
-          isFalse,
-        );
-        await call('update_shapes', {
-          'shapes': [
-            {'id': hole.id, 'x': 2080},
-          ],
-        });
-        final path = editor.page![combined.id]!.pathData!.toPath();
-        expect(path.contains(const Offset(2075, 50)), isTrue);
-        expect(path.contains(const Offset(2090, 50)), isFalse);
-        await call('update_shapes', {
-          'shapes': [
-            {
-              'id': combined.id,
-              'strokes': [
-                {'color': '#ff0000', 'width': 4, 'alignment': 'outer'},
-              ],
-            },
-          ],
-        });
-        await call('combine_shapes', {
-          'ids': [combined.id],
-          'operation': 'outline_strokes',
-        });
-        expect(selected().type, ShapeType.path);
-        expect(selected().rawFills.single['fillColor'], '#ff0000');
-        expect(editor.page![combined.id]!.strokes, isEmpty);
-        await expectLater(
-          create({'type': 'board', 'name': 'no'}, parent: combined.id),
-          throwsA(isA<ToolError>()),
-        );
-      },
-    );
+    test('combine shapes and recalculate when a part changes', () async {
+      final base = await create({
+        'type': 'rect',
+        'x': 2000,
+        'width': 100,
+        'height': 100,
+      });
+      final hole = await create({
+        'type': 'ellipse',
+        'x': 2050,
+        'width': 100,
+        'height': 100,
+      });
+      await call('combine_shapes', {
+        'ids': [base.id, hole.id],
+        'operation': 'difference',
+      });
+      final combined = selected();
+      expect(combined.type, ShapeType.boolean);
+      expect(combined.children, [base.id, hole.id]);
+      expect(
+        combined.pathData!.toPath().contains(const Offset(2090, 50)),
+        isFalse,
+      );
+      await call('update_shapes', {
+        'shapes': [
+          {'id': hole.id, 'x': 2080},
+        ],
+      });
+      final path = editor.page![combined.id]!.pathData!.toPath();
+      expect(path.contains(const Offset(2075, 50)), isTrue);
+      expect(path.contains(const Offset(2090, 50)), isFalse);
+      await call('update_shapes', {
+        'shapes': [
+          {
+            'id': combined.id,
+            'strokes': [
+              {'color': '#ff0000', 'width': 4, 'alignment': 'outer'},
+            ],
+          },
+        ],
+      });
+      await call('combine_shapes', {
+        'ids': [combined.id],
+        'operation': 'outline_strokes',
+      });
+      expect(selected().type, ShapeType.path);
+      expect(selected().rawFills.single['fillColor'], '#ff0000');
+      expect(editor.page![combined.id]!.strokes, isEmpty);
+      await expectLater(
+        create({'type': 'board', 'name': 'no'}, parent: combined.id),
+        throwsA(isA<ToolError>()),
+      );
+    });
 
     test('create components, insert copies and detach them', () async {
       final board = await create({
@@ -459,48 +456,45 @@ void main() {
       expect(editor.page![copy.id]!.isCopy, isFalse);
     });
 
-    test(
-      'changes go to the main component, and it comes back',
-      () async {
-        final board = await create({
-          'type': 'board',
-          'name': 'Button',
-          'x': 0,
-          'y': 0,
-          'width': 100,
-          'height': 40,
-        });
-        await call('component', {
-          'ids': [board.id],
-          'action': 'create',
-        });
-        final copy = await create({
-          'type': 'component',
-          'componentId': '${editor.page![board.id]!.json['componentId']}',
-          'x': 0,
-          'y': 300,
-        });
-        await call('update_shapes', {
-          'shapes': [
-            {'id': copy.id, 'opacity': 0.5},
-          ],
-        });
-        await call('component', {
-          'ids': [copy.id],
-          'action': 'update_main',
-        });
-        expect(editor.page![board.id]!.opacity, 0.5);
-        await call('delete_shapes', {
-          'ids': [board.id],
-        });
-        expect(editor.page![board.id], isNull);
-        await call('component', {
-          'ids': [copy.id],
-          'action': 'restore_main',
-        });
-        expect(editor.page![board.id]!.isMainComponent, isTrue);
-      },
-    );
+    test('changes go to the main component, and it comes back', () async {
+      final board = await create({
+        'type': 'board',
+        'name': 'Button',
+        'x': 0,
+        'y': 0,
+        'width': 100,
+        'height': 40,
+      });
+      await call('component', {
+        'ids': [board.id],
+        'action': 'create',
+      });
+      final copy = await create({
+        'type': 'component',
+        'componentId': '${editor.page![board.id]!.json['componentId']}',
+        'x': 0,
+        'y': 300,
+      });
+      await call('update_shapes', {
+        'shapes': [
+          {'id': copy.id, 'opacity': 0.5},
+        ],
+      });
+      await call('component', {
+        'ids': [copy.id],
+        'action': 'update_main',
+      });
+      expect(editor.page![board.id]!.opacity, 0.5);
+      await call('delete_shapes', {
+        'ids': [board.id],
+      });
+      expect(editor.page![board.id], isNull);
+      await call('component', {
+        'ids': [copy.id],
+        'action': 'restore_main',
+      });
+      expect(editor.page![board.id]!.isMainComponent, isTrue);
+    });
 
     test('copies can be swapped', () async {
       final ids = <String>[];
@@ -835,7 +829,12 @@ void main() {
         'name': name,
         'x': x,
         'children': [
-          {'type': 'rect', 'name': 'Button in $name', 'width': 20, 'height': 20},
+          {
+            'type': 'rect',
+            'name': 'Button in $name',
+            'width': 20,
+            'height': 20,
+          },
         ],
       });
       final from = await board('Start', 2000);

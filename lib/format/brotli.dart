@@ -381,7 +381,8 @@ class _Decoder {
       final range = command >> 6;
       final insert = _insertFrom[range] + (command >> 3 & 7);
       final copy = _copyFrom[range] + (command & 7);
-      final literalCount = _insertBase[insert] + _bits.read(_insertBits[insert]);
+      final literalCount =
+          _insertBase[insert] + _bits.read(_insertBits[insert]);
       final copyCount = _copyBase[copy] + _bits.read(_copyBits[copy]);
 
       if (_at + literalCount > end) _damaged();
@@ -603,11 +604,12 @@ class _Decoder {
       0 => (0, 2),
       1 => (4, 2),
       2 => (3, 2),
-      _ => (bits & 4) == 0
-          ? (2, 3)
-          : (bits & 8) == 0
-          ? (1, 4)
-          : (5, 4),
+      _ =>
+        (bits & 4) == 0
+            ? (2, 3)
+            : (bits & 8) == 0
+            ? (1, 4)
+            : (5, 4),
     };
     _bits.drop(width);
     return length;

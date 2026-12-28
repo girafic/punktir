@@ -340,11 +340,7 @@ class _ShareDialogState extends State<_ShareDialog> {
         ),
       ),
       for (final (title, scope, choose) in [
-        (
-          tr('Can comment'),
-          _comment,
-          (ShareScope value) => _comment = value,
-        ),
+        (tr('Can comment'), _comment, (ShareScope value) => _comment = value),
         (
           tr('Can inspect code'),
           _inspect,

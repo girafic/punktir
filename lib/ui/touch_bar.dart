@@ -209,7 +209,8 @@ class _TouchBarState extends State<TouchBar> {
           mainAxisSize: MainAxisSize.min,
           spacing: Sp.xs,
           children: [
-            for (final key in HeldKey.values) _HoldButton(key, isApple: _isApple),
+            for (final key in HeldKey.values)
+              _HoldButton(key, isApple: _isApple),
             separator,
             PpIconButton(
               icon: 'undo',
@@ -222,11 +223,7 @@ class _TouchBarState extends State<TouchBar> {
               onTap: controller.canRedo ? widget.onRedo : null,
             ),
             if (_canDelete)
-              PpIconButton(
-                icon: 'delete',
-                label: tr('Delete'),
-                onTap: _delete,
-              ),
+              PpIconButton(icon: 'delete', label: tr('Delete'), onTap: _delete),
             separator,
             if (widget.panels case final panels?) ...[
               PpIconButton(
@@ -386,10 +383,7 @@ class BarPlace extends SingleChildLayoutDelegate {
     final middle =
         drag ??
         switch (place) {
-          final place? => Offset(
-            place.dx * size.width,
-            place.dy * size.height,
-          ),
+          final place? => Offset(place.dx * size.width, place.dy * size.height),
           null => null,
         };
     final chosen = middle ?? _atCanvas(childSize);

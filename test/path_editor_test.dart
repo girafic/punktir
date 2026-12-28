@@ -93,20 +93,17 @@ void main() {
       expect(moved.before!.dy, closeTo(-length, 1e-9));
       PathNode dragged(HandleType type) =>
           path.withHandle(at, const Offset(50, 30), type)[ref(1)];
-      expect(
-        dragged(HandleType.independent).before,
-        const Offset(40, 20),
-      );
+      expect(dragged(HandleType.independent).before, const Offset(40, 20));
       expect(dragged(HandleType.mirror).before, const Offset(50, -30));
     });
 
     test('the behavior of the handles', () {
       final path = read('M0 0C0 0 40 20 50 0C60 -20 100 0 100 0');
       expect(path[ref(1)].handleType, HandleType.mirror);
-      final longer = path.withHandle(
-        (node: ref(1), after: true),
-        const Offset(70, -40),
-      );
+      final longer = path.withHandle((
+        node: ref(1),
+        after: true,
+      ), const Offset(70, -40));
       expect(longer[ref(1)].handleType, HandleType.aligned);
       final bent = path.withHandle(
         (node: ref(1), after: true),
@@ -130,9 +127,9 @@ void main() {
         const Offset(50, -30),
       );
       // A single handle gets the second one back.
-      final single = path
-          .withoutHandle((node: ref(1), after: true))
-          .typed({ref(1)}, HandleType.aligned)[ref(1)];
+      final single = path.withoutHandle((node: ref(1), after: true)).typed({
+        ref(1),
+      }, HandleType.aligned)[ref(1)];
       expect(single.after, const Offset(60, -20));
     });
 
@@ -186,10 +183,7 @@ void main() {
       expect(xs(path.aligned(all, AlignEdge.right)), [100, 100, 100, 100]);
       expect(xs(path.aligned(all, AlignEdge.center)), [50, 50, 50, 50]);
       final spread = path.distributed(all, horizontal: true);
-      expect(
-        [for (final x in xs(spread)) x.round()],
-        [0, 33, 67, 100],
-      );
+      expect([for (final x in xs(spread)) x.round()], [0, 33, 67, 100]);
       expect(spread[ref(1)].at.dy, 20);
     });
 

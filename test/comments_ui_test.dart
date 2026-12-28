@@ -115,9 +115,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('comment, mention someone, reply and delete', (
-    tester,
-  ) async {
+  testWidgets('comment, mention someone, reply and delete', (tester) async {
     await open(tester);
     await tester.tap(_button('Comments (C)'));
     await tester.pumpAndSettle();
@@ -222,10 +220,7 @@ void main() {
     final to =
         tester.getTopLeft(find.byType(EditorViewport)) +
         controller.camera.value.toScreen(board.selrect.center);
-    final drag = await tester.startGesture(
-      from,
-      kind: PointerDeviceKind.mouse,
-    );
+    final drag = await tester.startGesture(from, kind: PointerDeviceKind.mouse);
     await drag.moveBy((to - from) / 2);
     await tester.pump();
     await drag.moveTo(to);
@@ -381,7 +376,10 @@ void main() {
     await tester.tap(_button('Comments (C)'));
     await tester.pump();
     expect(controller.tool, EditorTool.select);
-    expect(find.textContaining('only exist in files from the Penpot'), findsOneWidget);
+    expect(
+      find.textContaining('only exist in files from the Penpot'),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 6));
   });
 }

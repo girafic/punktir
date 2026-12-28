@@ -106,9 +106,8 @@ class _AccessKeyDialog extends StatefulWidget {
 }
 
 class _AccessKeyDialogState extends State<_AccessKeyDialog> {
-  static String _span(int? days) => days == null
-      ? tr('Never')
-      : tr('{0} days', [days]);
+  static String _span(int? days) =>
+      days == null ? tr('Never') : tr('{0} days', [days]);
 
   String _name = '';
   int? _days;
@@ -240,16 +239,12 @@ class _NewKeyDialogState extends State<_NewKeyDialog> {
               ],
             ),
           ),
-          Text(
-            switch (widget.expires) {
-              null => tr('The token has no expiration date'),
-              final day? => tr(
-                'The token will expire on {0}',
-                [L10n.shortDay(day)],
-              ),
-            },
-            style: type.bodySmallMuted,
-          ),
+          Text(switch (widget.expires) {
+            null => tr('The token has no expiration date'),
+            final day? => tr('The token will expire on {0}', [
+              L10n.shortDay(day),
+            ]),
+          }, style: type.bodySmallMuted),
         ],
       ),
     );

@@ -166,7 +166,8 @@ class VariantFields extends StatelessWidget {
               value: value ?? tr('Mixed'),
               hint: '--',
               enabled: editable,
-              onSubmitted: (value) => controller.variants.setValue(index, value),
+              onSubmitted: (value) =>
+                  controller.variants.setValue(index, value),
               suffix: Hover(
                 builder: (context, hovered) => GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -265,36 +266,32 @@ class VariantFields extends StatelessWidget {
 
     return [
       for (final (i, name) in set.names.indexed)
-        _labelled(
-          context,
-          name,
-          switch (_onOff(set.valuesOf(i))) {
-            (:final on, :final off) => Padding(
-              padding: const EdgeInsets.only(left: Sp.s),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: PpSwitch(
-                  label: name,
-                  value: valueOf(i) == null ? null : valueOf(i) == on,
-                  onChanged: (value) => choose(i, value ? on : off),
-                ),
+        _labelled(context, name, switch (_onOff(set.valuesOf(i))) {
+          (:final on, :final off) => Padding(
+            padding: const EdgeInsets.only(left: Sp.s),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: PpSwitch(
+                label: name,
+                value: valueOf(i) == null ? null : valueOf(i) == on,
+                onChanged: (value) => choose(i, value ? on : off),
               ),
             ),
-            null => PpSelect(
-              label: name,
-              value: switch (valueOf(i)) {
-                null => tr('Mixed'),
-                '' => _empty,
-                final value => value,
-              },
-              options: () => [
-                for (final value in set.valuesOf(i))
-                  PpOption(value, value.isEmpty ? _empty : value),
-              ],
-              onSelected: (option) => choose(i, option.id),
-            ),
-          },
-        ),
+          ),
+          null => PpSelect(
+            label: name,
+            value: switch (valueOf(i)) {
+              null => tr('Mixed'),
+              '' => _empty,
+              final value => value,
+            },
+            options: () => [
+              for (final value in set.valuesOf(i))
+                PpOption(value, value.isEmpty ? _empty : value),
+            ],
+            onSelected: (option) => choose(i, option.id),
+          ),
+        }),
       ?_copyWarning(context, set),
     ];
   }

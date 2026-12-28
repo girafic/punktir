@@ -114,7 +114,11 @@ void main() {
       expect(second.glideSince(first)?.way, const Offset(2, 1));
       expect(page.glideSince(second)?.way, const Offset(-7, -1));
       expect(page.glideSince(page), isNull);
-      for (final (now, was) in [(first, page), (page, first), (second, first)]) {
+      for (final (now, was) in [
+        (first, page),
+        (page, first),
+        (second, first),
+      ]) {
         expect(
           {for (final shape in now.changedSince(was)) shape.id},
           {'a', 'c', 'd'},

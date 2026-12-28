@@ -65,11 +65,8 @@ Json? asJson(Object? value) => switch (value) {
   _ => null,
 };
 
-List<Json> asJsonList(Object? value) => value is List
-    ? [
-        for (final item in value) ?asJson(item),
-      ]
-    : const [];
+List<Json> asJsonList(Object? value) =>
+    value is List ? [for (final item in value) ?asJson(item)] : const [];
 
 List<String> asStringList(Object? value) =>
     value is List ? [for (final item in value) item.toString()] : const [];

@@ -45,11 +45,7 @@ enum DashSection {
 
   /// Pages about the own account. There is a different menu on the left there.
   bool get isAboutAccount => switch (this) {
-    profile ||
-    password ||
-    notifications ||
-    options ||
-    accessKeys => true,
+    profile || password || notifications || options || accessKeys => true,
     _ => false,
   };
 }
@@ -81,7 +77,9 @@ class DashboardDesk extends ChangeNotifier {
 
   /// Everyone who is logged in, in a fixed order.
   List<PenpotAccount> get accounts => [..._online.accounts.all]
-    ..sort((a, b) => labelOf(a).toLowerCase().compareTo(labelOf(b).toLowerCase()));
+    ..sort(
+      (a, b) => labelOf(a).toLowerCase().compareTo(labelOf(b).toLowerCase()),
+    );
 
   String labelOf(PenpotAccount account) => _online.accounts.labelOf(account);
 
@@ -321,8 +319,7 @@ class DashboardDesk extends ChangeNotifier {
   Future<void> refresh() async {
     _searchTimer?.cancel();
     final client = this.client;
-    if (client == null ||
-        _section == DashSection.device && _teams.isNotEmpty) {
+    if (client == null || _section == DashSection.device && _teams.isNotEmpty) {
       return;
     }
     final turn = ++_turn;
@@ -549,8 +546,7 @@ class DashboardDesk extends ChangeNotifier {
         ? null
         : [for (final file in files) file.id == id ? change(file) : file];
     _files = {
-      for (final MapEntry(:key, :value) in _files.entries)
-        key: patched(value)!,
+      for (final MapEntry(:key, :value) in _files.entries) key: patched(value)!,
     };
     _libraries = patched(_libraries);
     _found = patched(_found);
@@ -651,13 +647,12 @@ class DashboardDesk extends ChangeNotifier {
   }
 
   /// Links the libraries that someone has chosen for the imported files.
-  Future<void> linkImported(
-    List<({String fileId, String libraryId})> links,
-  ) => _run((client) async {
-    for (final (:fileId, :libraryId) in links) {
-      await client.linkLibrary(fileId, libraryId);
-    }
-  });
+  Future<void> linkImported(List<({String fileId, String libraryId})> links) =>
+      _run((client) async {
+        for (final (:fileId, :libraryId) in links) {
+          await client.linkLibrary(fileId, libraryId);
+        }
+      });
 
   Future<void> renameFile(DashFile file, String name) {
     _editing = null;
@@ -697,16 +692,12 @@ class DashboardDesk extends ChangeNotifier {
       _section = DashSection.project;
       _projectId = project.id;
     },
-    done:
-        tr(
-          '{0} now in “{1}”.',
-          [
-            files.length == 1
-                ? tr('“{0}” is', [files.single.name])
-                : tr('{0} files are', [files.length]),
-            project.title,
-          ],
-        ),
+    done: tr('{0} now in “{1}”.', [
+      files.length == 1
+          ? tr('“{0}” is', [files.single.name])
+          : tr('{0} files are', [files.length]),
+      project.title,
+    ]),
   );
 
   Future<void> deleteFiles(List<DashFile> files) => _run(
@@ -923,7 +914,9 @@ class DashboardDesk extends ChangeNotifier {
 
   /// Someone has given the account a different role in the team [id].
   void takeRole(String id, TeamRole role) {
-    _teams = [for (final team in _teams) team.id == id ? team.withRole(role) : team];
+    _teams = [
+      for (final team in _teams) team.id == id ? team.withRole(role) : team,
+    ];
     if (_team?.id == id) _team = _team!.withRole(role);
     notifyListeners();
   }
@@ -959,12 +952,13 @@ class DashboardDesk extends ChangeNotifier {
     _leftTeam();
   }, done: tr('You are no longer in the team “{0}”.', [team.name]));
 
-  Future<void> setRole(TeamMember member, TeamRole role) => _run((client) async {
-    if (role == member.role) return;
-    await client.setRole(_team!.id, member.id, role);
-    // This changes the own rights too.
-    if (role == TeamRole.owner) _teams = const [];
-  });
+  Future<void> setRole(TeamMember member, TeamRole role) =>
+      _run((client) async {
+        if (role == member.role) return;
+        await client.setRole(_team!.id, member.id, role);
+        // This changes the own rights too.
+        if (role == TeamRole.owner) _teams = const [];
+      });
 
   Future<void> removeMember(TeamMember member) => _run(
     (client) => client.removeMember(_team!.id, member.id),
@@ -1051,8 +1045,7 @@ class DashboardDesk extends ChangeNotifier {
 
   Future<void> setInvitationRole(TeamInvitation invitation, TeamRole role) =>
       _run(
-        (client) =>
-            client.setInvitationRole(_team!.id, invitation.email, role),
+        (client) => client.setInvitationRole(_team!.id, invitation.email, role),
       );
 
   /// Address for accepting the invitation, `null` if the server does not hand
@@ -1286,9 +1279,7 @@ class DashboardDesk extends ChangeNotifier {
       onNotice(_invalidName);
       return notifyListeners();
     }
-    await _run(
-      (client) => client.renameTeamFont(_team!.id, font.id, family),
-    );
+    await _run((client) => client.renameTeamFont(_team!.id, font.id, family));
   }
 
   Future<void> deleteFont(TeamFont font) => _run(

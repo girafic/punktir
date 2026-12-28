@@ -82,11 +82,7 @@ abstract final class SystemFonts {
         .split('/Library/Containers/')
         .first;
     if (Platform.isMacOS) {
-      return [
-        '/System/Library/Fonts',
-        '/Library/Fonts',
-        '$home/Library/Fonts',
-      ];
+      return ['/System/Library/Fonts', '/Library/Fonts', '$home/Library/Fonts'];
     }
     if (Platform.isWindows) {
       return [

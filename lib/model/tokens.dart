@@ -583,10 +583,7 @@ class TokenLibrary {
     return TokenLibrary({...json, normal: tokens})._withMeta({
       'tokenSetOrder': [..._order, normal],
       'activeThemes': asStringList(_meta['activeThemes']),
-      'activeSets': [
-        ...activeSets,
-        if (active && activeThemes.isEmpty) normal,
-      ],
+      'activeSets': [...activeSets, if (active && activeThemes.isEmpty) normal],
     });
   }
 
@@ -720,7 +717,9 @@ class TokenLibrary {
         'activeThemes': const <String>[],
         'activeSets': [
           for (final set in sets)
-            if (names.contains(set.name) ? active : activeSets.contains(set.name))
+            if (names.contains(set.name)
+                ? active
+                : activeSets.contains(set.name))
               set.name,
         ],
       });

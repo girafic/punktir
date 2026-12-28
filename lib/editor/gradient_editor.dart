@@ -86,10 +86,7 @@ class GradientEditor {
       doubleOr(gradient['startX'], 0.5),
       doubleOr(gradient['startY'], 0),
     ),
-    end: Offset(
-      doubleOr(gradient['endX'], 0.5),
-      doubleOr(gradient['endY'], 1),
-    ),
+    end: Offset(doubleOr(gradient['endX'], 0.5), doubleOr(gradient['endY'], 1)),
     width: doubleOr(gradient['width'], 1),
   );
 

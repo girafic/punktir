@@ -150,9 +150,7 @@ void main() {
     expect(tr('List'), 'List');
   });
 
-  testWidgets('switches the language without losing the file', (
-    tester,
-  ) async {
+  testWidgets('switches the language without losing the file', (tester) async {
     final settings = AppSettings();
     final controller = await _pump(tester, settings);
     expect(_label('Layers'), findsOneWidget);
@@ -197,7 +195,11 @@ void main() {
         );
         controller.select([shape.id]);
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '${language.code} $name');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${language.code} $name',
+        );
       }
       final context = tester.element(find.byType(EditorViewport));
       for (final open in <void Function()>[
@@ -223,7 +225,10 @@ Finder _label(String text) => find.textContaining(
   RegExp('^${RegExp.escape(text)}\$', caseSensitive: false),
 );
 
-Future<EditorController> _pump(WidgetTester tester, AppSettings settings) async {
+Future<EditorController> _pump(
+  WidgetTester tester,
+  AppSettings settings,
+) async {
   tester.view
     ..physicalSize = const Size(1440, 1000)
     ..devicePixelRatio = 1;

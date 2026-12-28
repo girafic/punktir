@@ -259,10 +259,9 @@ class VariantEditor {
         if (target == null) continue;
         final now = next.latest(page);
         if (swapLoops(now, copy, selected.set.page, target.main)) {
-          notice = tr(
-            'This variant already contains “{0}” itself.',
-            [copy.name],
-          );
+          notice = tr('This variant already contains “{0}” itself.', [
+            copy.name,
+          ]);
           continue;
         }
         final main = findMain(next, '${target.main.json['componentId']}')!;

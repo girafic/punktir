@@ -114,10 +114,7 @@ void main() {
     expect(merge.overruled, isEmpty);
     expect(named(mine, 'Comet').selrect.left, x);
     expect(named(mine, 'Heading').id, isNotEmpty);
-    expect(
-      mine.page!.objects.values.where((s) => s.name == 'Mask'),
-      isEmpty,
-    );
+    expect(mine.page!.objects.values.where((s) => s.name == 'Mask'), isEmpty);
     expect(mine.isDirty, isTrue);
     expect(isSame(merge.theirs, mine.document!), isFalse);
 
@@ -255,10 +252,9 @@ void main() {
     token(mine, 'brand.both', '#111111');
     token(other, 'brand.both', '#222222');
     arrive();
-    expect(
-      [for (final item in mine.assets.of(AssetKind.colors)) item.name],
-      unorderedEquals(['Red', 'Blue']),
-    );
+    expect([
+      for (final item in mine.assets.of(AssetKind.colors)) item.name,
+    ], unorderedEquals(['Red', 'Blue']));
     final tokens = mine.tokens.library['Base']!.tokens;
     expect(tokens['brand.red']!.value, '#ff0000');
     expect(tokens['brand.blue']!.value, '#0000ff');

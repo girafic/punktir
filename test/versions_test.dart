@@ -148,7 +148,10 @@ void main() {
       }
     }
     expect(content.images, isNotEmpty);
-    expect(content.images.difference({...document.mediaToObject.keys}), isEmpty);
+    expect(
+      content.images.difference({...document.mediaToObject.keys}),
+      isEmpty,
+    );
   });
 
   test('the list combines what the server saves by itself', () {
@@ -157,12 +160,8 @@ void main() {
       DateTime created, {
       bool isPinned = false,
       String label = 'internal/snapshot/3',
-    }) => FileVersion(
-      id: id,
-      label: label,
-      created: created,
-      isPinned: isPinned,
-    );
+    }) =>
+        FileVersion(id: id, label: label, created: created, isPinned: isPinned);
     final entries = VersionEntry.of([
       version('a', DateTime(2026, 12, 24, 9)),
       version('b', DateTime(2026, 12, 24, 18)),
@@ -177,12 +176,15 @@ void main() {
       ],
       ['d', 'c', 'e', 'ba'],
     );
-    expect([for (final entry in entries) entry.versions.first.title], [
-      'Autosaved December 25, 2026',
-      'Done',
-      'Before automatic repair, December 24, 2026',
-      'Autosaved December 24, 2026',
-    ]);
+    expect(
+      [for (final entry in entries) entry.versions.first.title],
+      [
+        'Autosaved December 25, 2026',
+        'Done',
+        'Before automatic repair, December 24, 2026',
+        'Autosaved December 24, 2026',
+      ],
+    );
     expect(
       FileVersion.timeOf(DateTime(2026, 3, 7, 8, 5)),
       'March 7, 2026, 08:05',
@@ -307,10 +309,7 @@ void main() {
       expect(other.named('Star').selrect.left, start);
 
       final backup = await window.desk.open(window.desk.versions!.first);
-      expect(
-        backup.pages.first[window.named('Title').id]!.selrect.top,
-        title,
-      );
+      expect(backup.pages.first[window.named('Title').id]!.selrect.top, title);
       // Afterwards it continues as usual.
       window.move('Star', const Offset(7, 0));
       await window.remote.save(window.editor.document!);

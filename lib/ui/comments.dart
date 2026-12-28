@@ -332,7 +332,12 @@ class _MentionController extends TextEditingController {
     for (final match in CommentText.mentionsOf(people.keys).allMatches(text)) {
       spans
         ..add(TextSpan(text: text.substring(at, match.start)))
-        ..add(TextSpan(text: match[0], style: TextStyle(color: accent)));
+        ..add(
+          TextSpan(
+            text: match[0],
+            style: TextStyle(color: accent),
+          ),
+        );
       at = match.end;
     }
     spans.add(TextSpan(text: text.substring(at)));
@@ -477,9 +482,8 @@ class _FormState extends State<_Form> {
     _text.accent = colors.accentPrimary;
     final found = _found;
     final picked = found.isEmpty ? 0 : _picked.clamp(0, found.length - 1);
-    void pick(int step) => setState(
-      () => _picked = (picked + step).clamp(0, found.length - 1),
-    );
+    void pick(int step) =>
+        setState(() => _picked = (picked + step).clamp(0, found.length - 1));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -712,10 +716,7 @@ class _CommentLayerState extends State<CommentLayer> {
 
   List<Widget> _children(PenpotPage page, Size size) {
     final shown = _camera.value;
-    final camera = Camera(
-      pan: shown.pan - widget.origin,
-      zoom: shown.zoom,
-    );
+    final camera = Camera(pan: shown.pan - widget.origin, zoom: shown.zoom);
     Offset placeOf(CommentThread thread) => _desk.placeOn(page, thread);
     final bubbles = <Widget>[];
     CommentThread? hovered;
@@ -980,11 +981,10 @@ class _ConversationState extends State<_Conversation> {
     final agreed = await askToDelete(
       context,
       title: tr('Delete conversation'),
-      text:
-          tr(
-            'Are you sure you want to delete this conversation? All comments '
-            'in this thread will be deleted.',
-          ),
+      text: tr(
+        'Are you sure you want to delete this conversation? All comments '
+        'in this thread will be deleted.',
+      ),
     );
     if (!agreed) return;
     await _desk.removeThread(_thread);
@@ -1014,10 +1014,8 @@ class _ConversationState extends State<_Conversation> {
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => _desk.resolve(
-                      _thread,
-                      isResolved: !_thread.isResolved,
-                    ),
+                    onTap: () =>
+                        _desk.resolve(_thread, isResolved: !_thread.isResolved),
                     child: Padding(
                       padding: const EdgeInsets.all(Sp.s),
                       child: PpTick(value: _thread.isResolved),

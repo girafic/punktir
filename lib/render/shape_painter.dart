@@ -710,12 +710,14 @@ class ShapePainter {
     if (picture == null || pattern.matrix.determinant == 0) return;
     final SvgPattern(:matrix, :tile) = pattern;
     final back = matrix.inverted();
-    final area = Shape.boundsOf([
-      box.topLeft,
-      box.topRight,
-      box.bottomLeft,
-      box.bottomRight,
-    ].map(back.apply));
+    final area = Shape.boundsOf(
+      [
+        box.topLeft,
+        box.topRight,
+        box.bottomLeft,
+        box.bottomRight,
+      ].map(back.apply),
+    );
     final left = (area.left / tile.width).floor();
     final right = (area.right / tile.width).ceil();
     final top = (area.top / tile.height).floor();

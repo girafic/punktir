@@ -459,15 +459,13 @@ class _TokenPanelState extends State<TokenPanel> {
         child: PpSectionTitle(
           title: tr('Sets'),
           trailing: _canEdit
-              ? PpIconButton(
-                  icon: 'add',
-                  label: tr('Add set'),
-                  onTap: _addSet,
-                )
+              ? PpIconButton(icon: 'add', label: tr('Add set'), onTap: _addSet)
               : null,
         ),
       ),
-      if (library.isEmpty && !_isNaming && !(_tree.currentState?.isNaming ?? false))
+      if (library.isEmpty &&
+          !_isNaming &&
+          !(_tree.currentState?.isNaming ?? false))
         _Empty(
           text: tr('There are no sets yet.'),
           padding: const EdgeInsets.fromLTRB(Sp.xxl, Sp.m, Sp.m, Sp.m),

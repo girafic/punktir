@@ -324,10 +324,8 @@ class _PpNumberFieldState extends State<PpNumberField> {
       onStep: isOpen
           ? (delta) => _mark(tokens!, delta > 0 ? -1 : 1)
           : canStep
-          ? (delta) => _emit(
-              start + delta * widget.step,
-              continuous: !widget.discrete,
-            )
+          ? (delta) =>
+                _emit(start + delta * widget.step, continuous: !widget.discrete)
           : null,
       scrub: !canStep || widget.discrete || isOpen
           ? null

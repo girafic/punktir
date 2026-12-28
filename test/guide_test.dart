@@ -359,9 +359,7 @@ void main() {
     });
   });
 
-  testWidgets('drag from the ruler, move, enter, delete', (
-    tester,
-  ) async {
+  testWidgets('drag from the ruler, move, enter, delete', (tester) async {
     tester.view
       ..physicalSize = const Size(1400, 900)
       ..devicePixelRatio = 1;

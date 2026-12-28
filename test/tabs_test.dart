@@ -298,10 +298,8 @@ void main() {
     expect(tester.getTopLeft(_chip('Demo')).dx, greaterThan(before));
     await _shoot(tester, 'tabs-landing');
     final hasIt = await tester.runAsync(
-      () async => receive('takeTab', {
-        'tab': await const TabPack().write(),
-        'x': 20.0,
-      }),
+      () async =>
+          receive('takeTab', {'tab': await const TabPack().write(), 'x': 20.0}),
     );
     await tester.pumpAndSettle();
     expect(hasIt, isTrue);
@@ -606,7 +604,10 @@ Future<EditorController> _pump(WidgetTester tester) async {
     ..open(PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()));
   addTearDown(controller.dispose);
   await tester.pumpWidget(
-    RepaintBoundary(key: _frame, child: EditorApp(controller: controller)),
+    RepaintBoundary(
+      key: _frame,
+      child: EditorApp(controller: controller),
+    ),
   );
   await tester.pumpAndSettle();
   return controller;

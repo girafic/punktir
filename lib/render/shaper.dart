@@ -106,8 +106,9 @@ class _Native {
   shape;
 
   /// Where [shape] puts its list.
-  late final Pointer<Pointer<_Glyph>> list = alloc(sizeOf<Pointer<Void>>())
-      .cast();
+  late final Pointer<Pointer<_Glyph>> list = alloc(
+    sizeOf<Pointer<Void>>(),
+  ).cast();
 }
 
 /// Turns text into glyphs with HarfBuzz, as Skia does on the canvas: it joins

@@ -333,9 +333,7 @@ class _DesignPanelState extends State<DesignPanel> {
     final height = _common(shapes, (s) => s.selrect.height);
     bool isFree({required bool width}) =>
         resizable &&
-        !shapes.any(
-          (s) => isSizedByLayout(controller.page!, s, width: width),
-        );
+        !shapes.any((s) => isSizedByLayout(controller.page!, s, width: width));
     final clips = boards.every((s) => s.clipsContent);
     final inViewer = boards.every((s) => s.json['hideInViewer'] != true);
     return Padding(
@@ -390,11 +388,8 @@ class _DesignPanelState extends State<DesignPanel> {
               value: x,
               enabled: movable,
               tokens: _tokens(const {'x'}),
-              onChanged: (value, {required continuous}) =>
-                  controller.moveEachTo(
-                    x: value,
-                    mergeKey: continuous ? 'x' : null,
-                  ),
+              onChanged: (value, {required continuous}) => controller
+                  .moveEachTo(x: value, mergeKey: continuous ? 'x' : null),
             ),
             PpNumberField(
               label: 'Y',
@@ -402,11 +397,8 @@ class _DesignPanelState extends State<DesignPanel> {
               value: y,
               enabled: movable,
               tokens: _tokens(const {'y'}),
-              onChanged: (value, {required continuous}) =>
-                  controller.moveEachTo(
-                    y: value,
-                    mergeKey: continuous ? 'y' : null,
-                  ),
+              onChanged: (value, {required continuous}) => controller
+                  .moveEachTo(y: value, mergeKey: continuous ? 'y' : null),
             ),
           ),
           _triple(

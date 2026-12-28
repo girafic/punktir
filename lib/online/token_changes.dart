@@ -140,10 +140,7 @@ class TokenChanges {
       ]);
     }
     if (_hasNewStatus || _hasNewSource || own.hasNewThemes) {
-      changes.add({
-        'type': 'set-tokens-status',
-        ...ids.idsOf(_after.library),
-      });
+      changes.add({'type': 'set-tokens-status', ...ids.idsOf(_after.library)});
     }
     return changes;
   }
@@ -191,9 +188,7 @@ class _Library {
 
   /// Identifiers of what is active in [library].
   Json idsOf(TokenLibrary library) => {
-    'themeIds': [
-      for (final theme in library.activeThemes) ?_themes[theme.id],
-    ],
+    'themeIds': [for (final theme in library.activeThemes) ?_themes[theme.id]],
     'setIds': [for (final set in library.activeSets) ?_sets[set]],
   };
 

@@ -99,11 +99,9 @@ class _ToolPaletteState extends State<ToolPalette> {
                     _tool(EditorTool.text),
                     PpIconButton(
                       icon: 'img',
-                      label:
-                          tr(
-                            'Image ({0})',
-                            [MenuEntry.display(MenuEntry.keyMap.shown('⇧K'))],
-                          ),
+                      label: tr('Image ({0})', [
+                        MenuEntry.display(MenuEntry.keyMap.shown('⇧K')),
+                      ]),
                       onTap: widget.onImage,
                     ),
                     ToolGroup(
@@ -235,10 +233,7 @@ class _ToolPaletteState extends State<ToolPalette> {
               ),
             ),
           ),
-          PpButton(
-            label: tr('Locate'),
-            onTap: widget.controller.grids.locate,
-          ),
+          PpButton(label: tr('Locate'), onTap: widget.controller.grids.locate),
           PpButton(
             label: tr('Done'),
             primary: true,

@@ -130,10 +130,7 @@ class _DashboardState extends State<Dashboard> {
         ],
       ),
       DashSection.fonts => (tr('Fonts'), const <Widget>[]),
-      DashSection.libraries => (
-        trIn('shared', 'Libraries'),
-        const <Widget>[],
-      ),
+      DashSection.libraries => (trIn('shared', 'Libraries'), const <Widget>[]),
       DashSection.search => (tr('Search results'), const <Widget>[]),
       DashSection.members => (tr('Members'), _teamActions(context)),
       DashSection.invitations => (tr('Invitations'), _teamActions(context)),
@@ -228,16 +225,12 @@ class _DashboardState extends State<Dashboard> {
   List<Widget> _teamActions(BuildContext context) => [
     if ((_desk.team?.isAdmin ?? false) &&
         (_desk.invitations?.isNotEmpty ?? false))
-      PpButton(
-        label: tr('Invite people'),
-        onTap: () => _menus.invite(context),
-      ),
+      PpButton(label: tr('Invite people'), onTap: () => _menus.invite(context)),
   ];
 
   Widget _title(BuildContext context, String title, DashProject? project) {
     final type = PpTheme.of(context).type;
-    final isEditable =
-        project != null && !project.isDefault && _desk.canEdit;
+    final isEditable = project != null && !project.isDefault && _desk.canEdit;
     if (isEditable && _desk.editing == project.id) {
       return DashNameField(desk: _desk, project: project);
     }
@@ -309,9 +302,8 @@ class _DashboardState extends State<Dashboard> {
               _desk.found,
               TileFit.of(width),
               isFound: true,
-              empty: () => _Placeholder.search(
-                tr('No matches found for “{0}“', [term]),
-              ),
+              empty: () =>
+                  _Placeholder.search(tr('No matches found for “{0}“', [term])),
             ),
           },
           DashSection.members ||
@@ -505,10 +497,8 @@ class _DashboardState extends State<Dashboard> {
               : _line(
                   tiles(
                     isOver,
-                    () => _DropPlace(
-                      width: fit.width + Sp.m,
-                      height: fit.height,
-                    ),
+                    () =>
+                        _DropPlace(width: fit.width + Sp.m, height: fit.height),
                   ),
                 ),
         );
@@ -528,9 +518,7 @@ class _DashboardState extends State<Dashboard> {
   Widget _emptyLine(BuildContext context, DashProject project, TileFit fit) {
     if (!_desk.canEdit) {
       return _Placeholder(
-        title: project.isDefault
-            ? tr('No drafts yet.')
-            : tr('No files yet.'),
+        title: project.isDefault ? tr('No drafts yet.') : tr('No files yet.'),
         text: project.isDefault
             ? tr('Once a team member creates a draft, it appears here.')
             : tr(
@@ -556,28 +544,26 @@ class _DashboardState extends State<Dashboard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Sp.l,
         children: [
-        for (final (title, text, action) in [
-          (
-            tr('Create new file'),
-            tr('Start with an empty page'),
-            () => widget.actions.create(project),
-          ),
-          (
-            tr('Import a file'),
-            tr('A .penpot file from this device'),
-            () => widget.actions.import(project),
-          ),
-          (
-            tr('Libraries & Templates'),
-            tr('View at Penpot in the browser'),
-            () => unawaited(
-              openLink(_templates),
+          for (final (title, text, action) in [
+            (
+              tr('Create new file'),
+              tr('Start with an empty page'),
+              () => widget.actions.create(project),
             ),
-          ),
-        ])
-          Expanded(
-            child: _StartCard(title: title, text: text, onTap: action),
-          ),
+            (
+              tr('Import a file'),
+              tr('A .penpot file from this device'),
+              () => widget.actions.import(project),
+            ),
+            (
+              tr('Libraries & Templates'),
+              tr('View at Penpot in the browser'),
+              () => unawaited(openLink(_templates)),
+            ),
+          ])
+            Expanded(
+              child: _StartCard(title: title, text: text, onTap: action),
+            ),
         ],
       ),
     );
@@ -598,10 +584,9 @@ class _DashboardState extends State<Dashboard> {
         children: [
           _tabs(),
           _Placeholder(
-            title:
-                tr(
-                  'The trash is empty. Deleted files and projects appear here.',
-                ),
+            title: tr(
+              'The trash is empty. Deleted files and projects appear here.',
+            ),
           ),
         ],
       );
@@ -749,7 +734,10 @@ class _ProjectRow extends StatelessWidget {
                             child: desk.editing == project.id
                                 ? SizedBox(
                                     width: 320,
-                                    child: DashNameField(desk: desk, project: project),
+                                    child: DashNameField(
+                                      desk: desk,
+                                      project: project,
+                                    ),
                                   )
                                 : Hover(
                                     builder: (_, _) => GestureDetector(
@@ -759,7 +747,10 @@ class _ProjectRow extends StatelessWidget {
                                               showPpMenu(
                                                 context,
                                                 details.globalPosition,
-                                                menus.forProject(context, project),
+                                                menus.forProject(
+                                                  context,
+                                                  project,
+                                                ),
                                               ),
                                             )
                                           : null,
@@ -781,7 +772,8 @@ class _ProjectRow extends StatelessWidget {
                             ),
                           ),
                           Opacity(
-                            opacity: hovered || project.isPinned || isTouchDevice
+                            opacity:
+                                hovered || project.isPinned || isTouchDevice
                                 ? 1
                                 : 0,
                             child: Row(
@@ -792,18 +784,17 @@ class _ProjectRow extends StatelessWidget {
                                 if (desk.canEdit) ...[
                                   PpIconButton(
                                     icon: 'add',
-                                    label: tr(
-                                      'New file in “{0}”',
-                                      [project.title],
-                                    ),
+                                    label: tr('New file in “{0}”', [
+                                      project.title,
+                                    ]),
                                     onTap: () => menus.actions.create(project),
                                   ),
                                   DashMenuButton(
-                                    label: tr(
-                                      'Options for “{0}”',
-                                      [project.title],
-                                    ),
-                                    menu: () => menus.forProject(context, project),
+                                    label: tr('Options for “{0}”', [
+                                      project.title,
+                                    ]),
+                                    menu: () =>
+                                        menus.forProject(context, project),
                                   ),
                                 ],
                               ],

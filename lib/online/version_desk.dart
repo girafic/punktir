@@ -118,9 +118,8 @@ class VersionDesk extends ChangeNotifier {
     });
   }
 
-  Future<void> rename(FileVersion version, String label) => _run(
-    (client, fileId) => client.renameVersion(fileId, version.id, label),
-  );
+  Future<void> rename(FileVersion version, String label) =>
+      _run((client, fileId) => client.renameVersion(fileId, version.id, label));
 
   /// Keeps an automatically saved version.
   Future<void> pin(FileVersion version) => _run((client, fileId) async {

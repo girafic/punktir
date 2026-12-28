@@ -61,10 +61,9 @@ class TextApi extends ApiPart {
       case 'fontVariant':
         return _readVariant(ref, name);
       case 'fontsContext':
-        final fonts = [...editor.fonts.fonts]
-          ..sort(
-            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-          );
+        final fonts = [
+          ...editor.fonts.fonts,
+        ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
         return [for (final font in fonts) _fontRef(font)];
     }
     final content = _content(ref);
@@ -82,7 +81,9 @@ class TextApi extends ApiPart {
         return plainContent(content);
       case 'fills':
         final fills = commonTextFills(content);
-        return fills == null ? 'mixed' : [for (final fill in fills) showPaint(fill)];
+        return fills == null
+            ? 'mixed'
+            : [for (final fill in fills) showPaint(fill)];
       case 'growType':
         return api.shapeOf(ref)!.json['growType'] ?? 'fixed';
       case 'textBounds':
@@ -129,12 +130,7 @@ class TextApi extends ApiPart {
             ? 'textDirection'
             : name;
         if (!_keys.containsKey(name)) ApiPart.unknown(ref, name);
-        final attrs = attrsFor(
-          code,
-          name,
-          value,
-          now: (key) => read(ref, key),
-        );
+        final attrs = attrsFor(code, name, value, now: (key) => read(ref, key));
         api.needWrite(code, on: ref);
         format(ref, attrs);
     }
@@ -277,9 +273,8 @@ class TextApi extends ApiPart {
 
   void _edit(PluginRef ref, Json Function(Json content) edit) => api.update(
     ref,
-    (shape) => fitText(
-      withContent(shape, edit(asJson(shape.json['content'])!)),
-    ),
+    (shape) =>
+        fitText(withContent(shape, edit(asJson(shape.json['content'])!))),
   );
 
   // --- Methods ------------------------------------------------------------
@@ -335,10 +330,7 @@ class TextApi extends ApiPart {
             : font.regular;
         format(target, font.attrsFor(cut));
         return undefined;
-      case 'findById' ||
-          'findByName' ||
-          'findAllById' ||
-          'findAllByName':
+      case 'findById' || 'findByName' || 'findAllById' || 'findAllByName':
         final text = needText(name, arg(0)).toLowerCase();
         final found = [
           for (final font in editor.fonts.fonts)

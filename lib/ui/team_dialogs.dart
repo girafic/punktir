@@ -251,9 +251,8 @@ class _InvitePanelState extends State<_InvitePanel> {
                         if (_text.isEmpty && _emails.isNotEmpty)
                           const SingleActivator(
                             LogicalKeyboardKey.backspace,
-                          ): () => setState(
-                            () => _emails.remove(_emails.last),
-                          ),
+                          ): () =>
+                              setState(() => _emails.remove(_emails.last)),
                       },
                       child: PpTextField(
                         value: _text,

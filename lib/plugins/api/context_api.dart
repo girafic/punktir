@@ -515,9 +515,7 @@ class ContextApi extends ApiPart {
   }
 
   Object? _createBoolean(Object? type, Object? shapes) {
-    final kind = BoolKind.values
-        .where((kind) => kind.name == type)
-        .firstOrNull;
+    final kind = BoolKind.values.where((kind) => kind.name == type).firstOrNull;
     if (kind == null) throw NotValid('createBoolean-boolType', type);
     final refs = api.needShapes('createBoolean-shapes', shapes);
     if (refs.isEmpty) throw NotValid('createBoolean-shapes', shapes);
@@ -653,11 +651,7 @@ class ContextApi extends ApiPart {
     return undefined;
   }
 
-  Object _distribute(
-    String name,
-    Object? shapes, {
-    required bool horizontal,
-  }) {
+  Object _distribute(String name, Object? shapes, {required bool horizontal}) {
     final refs = api.needShapes('$name-shapes', shapes, 'Not valid shapes');
     api.needWrite(name);
     final all = _on(refs);
@@ -705,7 +699,10 @@ class ContextApi extends ApiPart {
         'One of the components is not on the same page or is already a variant',
       );
     }
-    return api.libraries.combine(code, {for (final ref in refs) ref.id}.toList());
+    return api.libraries.combine(
+      code,
+      {for (final ref in refs) ref.id}.toList(),
+    );
   }
 
   // --- Output -------------------------------------------------------------

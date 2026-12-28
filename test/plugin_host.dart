@@ -46,11 +46,8 @@ class FakePluginHost implements PluginHost {
   List<PluginUser> get others => const [];
 
   @override
-  ({String base, String? team, String file}) get location => (
-    base: 'https://penpot.test/',
-    team: 'team',
-    file: editor.page!.fileId,
-  );
+  ({String base, String? team, String file}) get location =>
+      (base: 'https://penpot.test/', team: 'team', file: editor.page!.fileId);
 
   @override
   Future<CommentThread> addComment(Offset at, String content) =>

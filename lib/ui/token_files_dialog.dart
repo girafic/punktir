@@ -22,12 +22,11 @@ Future<TokenSource?> askForTokenSource(BuildContext context) =>
         void close([TokenSource? source]) => Navigator.of(context).pop(source);
         return PpDialog(
           title: tr('Import tokens'),
-          text:
-              tr(
-                'A JSON file, several at once or a ZIP. With several files, '
-                'the file names including their folder are the names of the '
-                'sets. From a .penpot file, its tokens are imported.',
-              ),
+          text: tr(
+            'A JSON file, several at once or a ZIP. With several files, '
+            'the file names including their folder are the names of the '
+            'sets. From a .penpot file, its tokens are imported.',
+          ),
           width: 460,
           actions: [
             PpButton(label: tr('Cancel'), onTap: close),
@@ -71,8 +70,7 @@ Future<void> showSkippedTokens(
     final theme = PpTheme.of(context);
     return PpDialog(
       title: tr('Some tokens are missing'),
-      text:
-          tr('The rest has been imported. These could not be imported:'),
+      text: tr('The rest has been imported. These could not be imported:'),
       width: 460,
       actions: [
         PpButton(
@@ -93,10 +91,8 @@ Future<void> showSkippedTokens(
               Text(
                 [
                   ...names.take(20),
-                  if (names.length > 20) tr(
-                    '… and {0} more',
-                    [names.length - 20],
-                  ),
+                  if (names.length > 20)
+                    tr('… and {0} more', [names.length - 20]),
                 ].join('\n'),
                 style: theme.type.bodySmallMuted,
               ),

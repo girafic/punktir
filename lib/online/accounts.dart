@@ -90,10 +90,7 @@ class PenpotAccounts extends ChangeNotifier {
           other.host != account.host,
     );
     final who = isClear || account.email.isEmpty ? account.name : account.email;
-    return [
-      if (who.isNotEmpty) who,
-      account.host,
-    ].join(' · ');
+    return [if (who.isNotEmpty) who, account.host].join(' · ');
   }
 
   PenpotAccount? byId(String? id) => id == null || id.isEmpty
@@ -190,10 +187,11 @@ class PenpotAccounts extends ChangeNotifier {
   }
 
   /// The server extends sessions, the new one has to be kept then.
-  PenpotAccount _watched(PenpotAccount account) => account
-    ..client.onRenewed = (_) {
-      if (account.isKept) unawaited(_put(account));
-    };
+  PenpotAccount _watched(PenpotAccount account) =>
+      account
+        ..client.onRenewed = (_) {
+          if (account.isKept) unawaited(_put(account));
+        };
 
   /// Takes over a new login as soon as the server has confirmed it. The same
   /// account again replaces the one from before.

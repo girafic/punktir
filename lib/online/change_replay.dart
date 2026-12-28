@@ -71,12 +71,7 @@ class ChangeReplay {
         if (id == null || name is! String) return false;
         if (_order.contains(id)) return true;
         _pages[id] = _PageReplay(
-          blankPage(
-            fileId: _fileId,
-            id: id,
-            name: name,
-            index: _order.length,
-          ),
+          blankPage(fileId: _fileId, id: id, name: name, index: _order.length),
         );
         _order.add(id);
       case 'mod-page':
@@ -197,7 +192,9 @@ class ChangeReplay {
 
   void _removeEntry(String path) {
     if (!_document.entries.containsKey(path)) return;
-    _document = _document.copyWith(entries: {..._document.entries}..remove(path));
+    _document = _document.copyWith(
+      entries: {..._document.entries}..remove(path),
+    );
   }
 
   PenpotDocument? _result() {
@@ -302,9 +299,8 @@ class _Change {
   /// Attribute that this is about, in the notation of the file format.
   String get attribute => _camel('${_json['~:attr']}');
 
-  static String _camel(String key) => key.startsWith('~:')
-      ? TransitKeyword(key.substring(2)).camel
-      : key;
+  static String _camel(String key) =>
+      key.startsWith('~:') ? TransitKeyword(key.substring(2)).camel : key;
 
   static Object? _value(Object? raw) => transitValue(
     raw,
@@ -321,7 +317,8 @@ class _PageReplay {
   /// `null` stands for deleted ones.
   final Map<String, Shape?> _edits = {};
 
-  Shape? _at(String? id) => _edits.containsKey(id) ? _edits[id] : page[id ?? ''];
+  Shape? _at(String? id) =>
+      _edits.containsKey(id) ? _edits[id] : page[id ?? ''];
 
   void setMeta(String key, Object? value) {
     meta = {...meta};
@@ -380,13 +377,14 @@ class _PageReplay {
         final order = asStringList(change.of('shapes'));
         final children = [...parent.children];
         // What is missing in the new order comes first.
-        final ranked = [
-          for (final (index, id) in children.indexed)
-            (order.indexOf(id), index, id),
-        ]..sort((a, b) {
-          final byRank = a.$1.compareTo(b.$1);
-          return byRank != 0 ? byRank : a.$2.compareTo(b.$2);
-        });
+        final ranked =
+            [
+              for (final (index, id) in children.indexed)
+                (order.indexOf(id), index, id),
+            ]..sort((a, b) {
+              final byRank = a.$1.compareTo(b.$1);
+              return byRank != 0 ? byRank : a.$2.compareTo(b.$2);
+            });
         _setChildren(parent, [for (final (_, _, id) in ranked) id]);
     }
     return true;
@@ -436,14 +434,10 @@ class _PageReplay {
 
     drop(shape.id);
     if (parent != null && _at(parent.id) != null) {
-      _setChildren(
-        parent,
-        [
-          for (final id in parent.children)
-            if (id != shape.id) id,
-        ],
-        isTouched: !change.flag('ignore-touched'),
-      );
+      _setChildren(parent, [
+        for (final id in parent.children)
+          if (id != shape.id) id,
+      ], isTouched: !change.flag('ignore-touched'));
     }
   }
 

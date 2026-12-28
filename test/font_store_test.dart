@@ -330,31 +330,33 @@ void main() {
       }
     });
 
-    test('finds installed fonts when asked, and again at the next start',
-        () async {
-      installed['Pad font'] = [asset('RobotoMono-400')];
-      final store = onPad();
-      expect(store.mustAsk, isTrue);
-      FontRequests.want(custom('Pad font'));
-      await settled(store);
-      expect(store.stateOf('custom-9', 'Pad font'), FontState.missing);
-      // iPadOS would show a dialog for what it does not know.
-      expect(questions, isEmpty);
+    test(
+      'finds installed fonts when asked, and again at the next start',
+      () async {
+        installed['Pad font'] = [asset('RobotoMono-400')];
+        final store = onPad();
+        expect(store.mustAsk, isTrue);
+        FontRequests.want(custom('Pad font'));
+        await settled(store);
+        expect(store.stateOf('custom-9', 'Pad font'), FontState.missing);
+        // iPadOS would show a dialog for what it does not know.
+        expect(questions, isEmpty);
 
-      expect(await store.findInstalled({'Pad font', 'No such font'}), {
-        'Pad font',
-      });
-      expect(store.stateOf('custom-9', 'Pad font'), FontState.device);
-      expect(fontIsAvailable('Pad font'), isTrue);
-      expect(LoadedFonts.cutsOf('Pad font'), hasLength(1));
-      final index = File('${folder.path}/index.json').readAsStringSync();
-      expect(asJsonOf(index)['installed'], ['Pad font']);
-      expect(
-        folder.listSync(recursive: true).whereType<File>(),
-        hasLength(1),
-        reason: 'the font itself is not copied',
-      );
-    });
+        expect(await store.findInstalled({'Pad font', 'No such font'}), {
+          'Pad font',
+        });
+        expect(store.stateOf('custom-9', 'Pad font'), FontState.device);
+        expect(fontIsAvailable('Pad font'), isTrue);
+        expect(LoadedFonts.cutsOf('Pad font'), hasLength(1));
+        final index = File('${folder.path}/index.json').readAsStringSync();
+        expect(asJsonOf(index)['installed'], ['Pad font']);
+        expect(
+          folder.listSync(recursive: true).whereType<File>(),
+          hasLength(1),
+          reason: 'the font itself is not copied',
+        );
+      },
+    );
 
     test('asks on its own only for what it has found before', () async {
       File('${folder.path}/index.json').writeAsStringSync(

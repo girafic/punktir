@@ -154,8 +154,12 @@ class PpTip {
     final toRight = trigger.right - cover;
     final middle = dx - size.width / 2;
     final (above, under) = (
-      [for (final x in [middle, toLeft, toRight]) (TipSide.above, x, top)],
-      [for (final x in [middle, toLeft, toRight]) (TipSide.below, x, bottom)],
+      [
+        for (final x in [middle, toLeft, toRight]) (TipSide.above, x, top),
+      ],
+      [
+        for (final x in [middle, toLeft, toRight]) (TipSide.below, x, bottom),
+      ],
     );
     final places = [
       if (below) ...[...under, ...above] else ...[...above, ...under],
@@ -169,8 +173,8 @@ class PpTip {
           box: box,
           side: side,
           point: switch (side) {
-            TipSide.above || TipSide.below =>
-              (dx - x).clamp(_corner, size.width - _corner),
+            TipSide.above ||
+            TipSide.below => (dx - x).clamp(_corner, size.width - _corner),
             _ => size.height / 2,
           },
         );

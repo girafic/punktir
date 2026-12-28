@@ -381,11 +381,7 @@ void main() {
         // Along curves, Skia measures the dashes only to about half a pixel.
         final curved =
             !name.endsWith('solid') &&
-            const [
-              'rounded',
-              'Ellipse',
-              'Wave dashed',
-            ].any(name.startsWith);
+            const ['rounded', 'Ellipse', 'Wave dashed'].any(name.startsWith);
         if (off > max(16, covered * (curved ? 0.1 : 0.0005))) {
           wrong.add('$name: $off of $covered');
         }

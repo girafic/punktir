@@ -199,9 +199,7 @@ class SvgPattern extends SvgPaint {
     final body = StringBuffer();
     writeSvgContent({'content': chain.content}, body);
     return SvgPattern._(
-      (inBox
-              ? Matrix2D(1, 0, 0, 1, defs.box.left, defs.box.top)
-              : defs.place)
+      (inBox ? Matrix2D(1, 0, 0, 1, defs.box.left, defs.box.top) : defs.place)
           .multiply(svgTransform(value('patternTransform')))
           .multiply(Matrix2D(1, 0, 0, 1, corner.dx, corner.dy)),
       opacity,

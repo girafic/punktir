@@ -287,7 +287,10 @@ Shape withToken(Shape shape, Set<String> attrs, String name) {
     if (attrs.contains('strokeWidth')) ...{
       'strokeWidth',
       ...strokeSides,
-    } else if (sides.isNotEmpty) ...{'strokeWidth', ...sides},
+    } else if (sides.isNotEmpty) ...{
+      'strokeWidth',
+      ...sides,
+    },
   };
   // One for all sides until now: the others keep it.
   final whole = sides.isEmpty
@@ -728,8 +731,7 @@ PenpotDocument propagateTokens(
   var next = document;
   for (var page in document.pages) {
     if (page.fileId != fileId) continue;
-    if (page.meta['backgroundToken'] case final String name
-        when only == null) {
+    if (page.meta['backgroundToken'] case final String name when only == null) {
       final now = renames[name] ?? name;
       if (now != name || changed.contains(now)) {
         page = withPageToken(page, now, after[now]);

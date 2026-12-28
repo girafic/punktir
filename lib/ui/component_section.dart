@@ -28,10 +28,9 @@ class ComponentSection extends StatelessWidget {
   /// Someone wants to swap the copies for another component.
   final VoidCallback onSwap;
 
-  static bool appliesTo(EditorController controller) =>
-      controller.selectedShapes.any(
-        (shape) => shape.isComponentRoot || shape.isVariantContainer,
-      );
+  static bool appliesTo(EditorController controller) => controller
+      .selectedShapes
+      .any((shape) => shape.isComponentRoot || shape.isVariantContainer);
 
   @override
   Widget build(BuildContext context) {
@@ -115,12 +114,11 @@ Future<void> _updateMain(
     final agreed = await askToAgree(
       context,
       title: tr('Update a component in a shared library'),
-      text:
-          tr(
-            'You are about to update a component in the shared library “{0}”. '
-            'This may affect other files that use it.',
-            [controller.document!.fileName(library)],
-          ),
+      text: tr(
+        'You are about to update a component in the shared library “{0}”. '
+        'This may affect other files that use it.',
+        [controller.document!.fileName(library)],
+      ),
       label: tr('Update'),
     );
     if (!agreed || controller.libraryOfMain != library) return;
@@ -156,10 +154,7 @@ List<MenuEntry> componentEntries(
         keys: MenuEntry.command('⇧K'),
       ),
     if (controller.canResetCopy && !isBroken)
-      MenuEntry(
-        tr('Reset overrides'),
-        () => run(controller.resetSelection),
-      ),
+      MenuEntry(tr('Reset overrides'), () => run(controller.resetSelection)),
     if (isBroken)
       MenuEntry(
         controller.restoresVariants

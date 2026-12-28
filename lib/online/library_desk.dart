@@ -260,10 +260,7 @@ class LibraryDesk extends ChangeNotifier {
     final wanted = ids ?? [for (final update in _updates) update.id];
     final fileId = remote.file.id;
     _editor.replaceDocument(tr('Update library'), (document) {
-      final fonts = [
-        ..._editor.fonts.fonts,
-        ..._editor.fonts.usedIn(document),
-      ];
+      final fonts = [..._editor.fonts.fonts, ..._editor.fonts.usedIn(document)];
       var next = document;
       for (final id in wanted) {
         next = updatedFrom(next, fileId, id, fonts: fonts);

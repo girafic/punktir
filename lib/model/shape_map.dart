@@ -26,8 +26,7 @@ enum ShapeTrait {
     boardGrids =>
       shape.type == ShapeType.frame &&
           shape.form.json['grids'] is List<Object?>,
-    blursBackdrop =>
-      shape.type != ShapeType.svgRaw && shape.backgroundBlur > 0,
+    blursBackdrop => shape.type != ShapeType.svgRaw && shape.backgroundBlur > 0,
     interactions => switch (shape.form.json['interactions']) {
       final List<Object?> links => links.isNotEmpty,
       _ => false,
@@ -124,8 +123,7 @@ class ShapeMap extends UnmodifiableMapBase<String, Shape> {
     return changes;
   }
 
-  List<Shape> _changedSince(ShapeMap before) =>
-      identical(_stock, before._stock)
+  List<Shape> _changedSince(ShapeMap before) => identical(_stock, before._stock)
       ? [
           // What only differs in [before] applies here as in the base.
           for (final id in {

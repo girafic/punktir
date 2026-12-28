@@ -273,24 +273,29 @@ void main() {
       );
     });
 
-    test('text with several fills: on top of each other as a background', () async {
-      final text = await create({
-        'type': 'text',
-        'text': 'Colorful',
-        'fills': [
-          {'color': '#112233', 'opacity': 0.5},
-          '#ff0000',
-        ],
-      });
-      final rules = css(roots: [text]).rulesFor(text);
-      expect(rules, contains('background-clip: text;'));
-      expect(rules, contains('color: transparent;'));
-      // A color may only be at the very bottom, above that an image is needed.
-      expect(
-        rules,
-        contains('background: linear-gradient(#11223380, #11223380), #ff0000;'),
-      );
-    });
+    test(
+      'text with several fills: on top of each other as a background',
+      () async {
+        final text = await create({
+          'type': 'text',
+          'text': 'Colorful',
+          'fills': [
+            {'color': '#112233', 'opacity': 0.5},
+            '#ff0000',
+          ],
+        });
+        final rules = css(roots: [text]).rulesFor(text);
+        expect(rules, contains('background-clip: text;'));
+        expect(rules, contains('color: transparent;'));
+        // A color may only be at the very bottom, above that an image is needed.
+        expect(
+          rules,
+          contains(
+            'background: linear-gradient(#11223380, #11223380), #ff0000;',
+          ),
+        );
+      },
+    );
   });
 
   group('Sections', () {

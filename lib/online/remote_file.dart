@@ -17,12 +17,7 @@ import 'penpot_client.dart';
 import 'versions.dart';
 
 /// Thread with the position where it is.
-typedef PinnedThread = ({
-  String id,
-  String pageId,
-  String boardId,
-  Offset at,
-});
+typedef PinnedThread = ({String id, String pageId, String boardId, Offset at});
 
 /// What someone else has just saved. [changes] are the way they arrive in
 /// Transit.
@@ -55,8 +50,7 @@ class ContinuedUpload {
   PenpotDocument merge(PenpotDocument document) =>
       _merge.merge(_rename.document(document));
 
-  HistoryStand carry(HistoryStand stand) =>
-      _merge.carry(_rename.stand(stand));
+  HistoryStand carry(HistoryStand stand) => _merge.carry(_rename.stand(stand));
 }
 
 /// The changes reach into [libraries], and nobody has agreed to that yet. Other
@@ -108,11 +102,7 @@ class RemoteDocument {
     return ContinuedUpload._(
       RemoteDocument(client: client, file: file, document: now, isNew: true),
       rename,
-      FileMerge(
-        base: rename.document(uploaded),
-        theirs: now,
-        fileId: file.id,
-      ),
+      FileMerge(base: rename.document(uploaded), theirs: now, fileId: file.id),
     );
   }
 
@@ -167,14 +157,13 @@ class RemoteDocument {
   /// Name of the version that is created before the first save.
   static String get versionLabel => tr('Before the changes in the editor');
 
-  static String question(String name) =>
-      tr(
-        '“{0}” gets your changes, for everyone who uses it there. Before '
-        'that, Penpot creates the version “{1}”, which you can go back to. '
-        'After that the editor saves by itself, like Penpot in the browser. '
-        'You can turn this off in the “File” menu.',
-        [name, versionLabel],
-      );
+  static String question(String name) => tr(
+    '“{0}” gets your changes, for everyone who uses it there. Before '
+    'that, Penpot creates the version “{1}”, which you can go back to. '
+    'After that the editor saves by itself, like Penpot in the browser. '
+    'You can turn this off in the “File” menu.',
+    [name, versionLabel],
+  );
 
   late PenpotDocument _base;
   late String _name;
@@ -220,15 +209,12 @@ class RemoteDocument {
       .where((page) => page.id == id && page.fileId == file.id)
       .firstOrNull;
 
-  static final RegExp _mediaPath = RegExp(
-    r'^files/[^/]+/media/([^/]+)\.json$',
-  );
+  static final RegExp _mediaPath = RegExp(r'^files/[^/]+/media/([^/]+)\.json$');
 
   /// Images in the package. Those of the libraries too, because it does not
   /// matter to the server where an image is.
   static Set<String> _mediaOf(PenpotDocument document) => {
-    for (final path in document.entries.keys)
-      ?_mediaPath.firstMatch(path)?[1],
+    for (final path in document.entries.keys) ?_mediaPath.firstMatch(path)?[1],
   };
 
   /// What was added since the last save.
@@ -552,23 +538,21 @@ class RemoteDocument {
       });
 
   /// Applies what someone else has just saved.
-  Future<Taken> take(
-    LiveChange change,
-    bool Function(FileMerge news) apply,
-  ) => _exclusively(() async {
-    final (:revn, :vern) = change.revision;
-    if (isStale || vern != _revision.vern) return Taken.no;
-    // Was already part of what was loaded last.
-    if (revn <= _revision.revn) return Taken.yes;
-    if (revn != _revision.revn + 1) return Taken.no;
-    final theirs = ChangeReplay.run(_base, file.id, change.changes);
-    if (theirs == null) return Taken.no;
-    final news = FileMerge(base: _base, theirs: theirs, fileId: file.id);
-    if (!apply(news)) return Taken.later;
-    _base = theirs;
-    _revision = change.revision;
-    return Taken.yes;
-  });
+  Future<Taken> take(LiveChange change, bool Function(FileMerge news) apply) =>
+      _exclusively(() async {
+        final (:revn, :vern) = change.revision;
+        if (isStale || vern != _revision.vern) return Taken.no;
+        // Was already part of what was loaded last.
+        if (revn <= _revision.revn) return Taken.yes;
+        if (revn != _revision.revn + 1) return Taken.no;
+        final theirs = ChangeReplay.run(_base, file.id, change.changes);
+        if (theirs == null) return Taken.no;
+        final news = FileMerge(base: _base, theirs: theirs, fileId: file.id);
+        if (!apply(news)) return Taken.later;
+        _base = theirs;
+        _revision = change.revision;
+        return Taken.yes;
+      });
 
   /// The same for the library [id].
   Future<Taken> takeLibrary(

@@ -415,8 +415,9 @@ class _PaletteBarState extends State<PaletteBar> {
                   all.isNotEmpty
                       ? tr('Nothing found.')
                       : switch (_source) {
-                          _Source.library =>
-                            tr('There are no colors in the library yet.'),
+                          _Source.library => tr(
+                            'There are no colors in the library yet.',
+                          ),
                           _Source.recent => tr('No color picked yet.'),
                           _Source.page => tr(
                             'There are no colors on this page.',
@@ -445,10 +446,8 @@ class _PaletteBarState extends State<PaletteBar> {
             cursor: SystemMouseCursors.click,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => _apply(
-                swatch,
-                asStroke: HeldKeys.instance.isAltPressed,
-              ),
+              onTap: () =>
+                  _apply(swatch, asStroke: HeldKeys.instance.isAltPressed),
               onLongPress: () => _apply(swatch, asStroke: true),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

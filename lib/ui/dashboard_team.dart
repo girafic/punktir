@@ -595,7 +595,10 @@ class _Settings extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: Sp.m,
       children: [
-        SizedBox(width: Sp.xxxl, child: Center(child: icon)),
+        SizedBox(
+          width: Sp.xxxl,
+          child: Center(child: icon),
+        ),
         Flexible(child: Text(label, style: text)),
       ],
     );

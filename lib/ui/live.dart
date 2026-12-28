@@ -174,7 +174,8 @@ class LivePeople extends StatelessWidget {
                     child: Stack(
                       children: [
                         // The one in front is on the left.
-                        for (final (index, icon) in icons.indexed.toList().reversed)
+                        for (final (index, icon)
+                            in icons.indexed.toList().reversed)
                           Positioned(left: index * _step, child: icon),
                       ],
                     ),

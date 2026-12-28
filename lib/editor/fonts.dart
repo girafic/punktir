@@ -146,10 +146,7 @@ const FontFamily sourceSans = FontFamily(
 
 /// All fonts that Penpot offers out of the box.
 class FontCatalog {
-  const FontCatalog([
-    this.fonts = const [sourceSans],
-    this.team = const [],
-  ]);
+  const FontCatalog([this.fonts = const [sourceSans], this.team = const []]);
 
   /// Reads `assets/gfonts.txt`: per line the name and the styles as a bit mask,
   /// the lower nine bits for 100 to 900, the upper ones for the italics.

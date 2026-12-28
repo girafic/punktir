@@ -19,11 +19,7 @@ void keepPluginData(EditorController editor, String shape, String? value) {
           .withChanges(meta: {...page.meta, 'pluginData': data}),
     )
     ..replaceDocument('Plugin', (document) {
-      var next = withJsonEntry(
-        document,
-        'files/$file/plugin-data.json',
-        data,
-      );
+      var next = withJsonEntry(document, 'files/$file/plugin-data.json', data);
       for (final path in document.entries.keys) {
         if (!RegExp(
           '^files/$file/(colors|typographies|components)/[^/]+\\.json\$',

@@ -395,7 +395,9 @@ PenpotDocument setVariantFormula(
   String text,
 ) {
   final wanted = parseVariantFormula(text);
-  final values = {for (final p in wanted ?? const <VariantProperty>[]) p.name: p.value};
+  final values = {
+    for (final p in wanted ?? const <VariantProperty>[]) p.name: p.value,
+  };
   final names = {...set.names, ...values.keys}.toList();
   final rows = {
     for (final variant in set.variants)

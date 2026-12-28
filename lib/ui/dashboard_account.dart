@@ -405,10 +405,7 @@ class _PasswordFormState extends State<_PasswordForm> {
       : null;
 
   bool get _isReady =>
-      !_isBusy &&
-      _old.isNotEmpty &&
-      _first.length >= 8 &&
-      _second == _first;
+      !_isBusy && _old.isNotEmpty && _first.length >= 8 && _second == _first;
 
   Future<void> _save() async {
     if (!_isReady) return;
@@ -437,21 +434,18 @@ class _PasswordFormState extends State<_PasswordForm> {
         ),
       );
     }
-    Widget field(
-      String label,
-      String value,
-      ValueChanged<String> onChanged,
-    ) => _Labeled(
-      label: label,
-      child: PpTextField(
-        value: value,
-        height: _fieldHeight,
-        secret: true,
-        onChanged: (text) => setState(() => onChanged(text)),
-        onSubmitted: (_) {},
-        onEnter: () => unawaited(_save()),
-      ),
-    );
+    Widget field(String label, String value, ValueChanged<String> onChanged) =>
+        _Labeled(
+          label: label,
+          child: PpTextField(
+            value: value,
+            height: _fieldHeight,
+            secret: true,
+            onChanged: (text) => setState(() => onChanged(text)),
+            onSubmitted: (_) {},
+            onEnter: () => unawaited(_save()),
+          ),
+        );
     return _Column(
       title: tr('Change password'),
       children: [
@@ -532,10 +526,7 @@ class _NotificationsState extends State<_Notifications> {
           choice(_comments, (value) => _comments = value),
         ),
         PpHeadline(tr('Email notifications')),
-        group(
-          tr('File comments'),
-          choice(_mailed, (value) => _mailed = value),
-        ),
+        group(tr('File comments'), choice(_mailed, (value) => _mailed = value)),
         group(tr('Invites and requests'), [
           for (final (value, label) in [
             (true, tr('All types of invites and requests')),
@@ -603,10 +594,8 @@ class _AccessKeys extends StatelessWidget {
                 ),
                 child: Text(
                   '${tr('You have no tokens so far.')}\n'
-                  '${tr(
-                    'Press the button "Create new access token" to generate '
-                    'one.',
-                  )}',
+                  '${tr('Press the button "Create new access token" to generate '
+                  'one.')}',
                   textAlign: TextAlign.center,
                   style: muted,
                 ),
@@ -623,10 +612,9 @@ class _AccessKeys extends StatelessWidget {
     final note = Text(
       switch (key.expires) {
         null => tr('No expiration date'),
-        final day? when key.isExpired => tr(
-          'Expired on {0}',
-          [L10n.shortDay(day)],
-        ),
+        final day? when key.isExpired => tr('Expired on {0}', [
+          L10n.shortDay(day),
+        ]),
         final day? => tr('Expires on {0}', [L10n.shortDay(day)]),
       },
       maxLines: 1,

@@ -130,11 +130,10 @@ class _FontDialogState extends State<_FontDialog> {
             ),
           ),
           PpCheck(
-            label:
-                tr(
-                  'Download fonts from Google. Google learns your IP address '
-                  'and which fonts the file uses.',
-                ),
+            label: tr(
+              'Download fonts from Google. Google learns your IP address '
+              'and which fonts the file uses.',
+            ),
             value: store.usesGoogle,
             onChanged: widget.onGoogle,
           ),

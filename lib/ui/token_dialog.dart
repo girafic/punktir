@@ -235,7 +235,9 @@ class _TokenDialogState extends State<TokenDialog> {
               hint: others.isNotEmpty
                   ? tr(
                       'Has the same name in {0} and is renamed there as well.',
-                      [others.map((s) => tr('“{0}”', [s])).join(', ')],
+                      [
+                        others.map((s) => tr('“{0}”', [s])).join(', '),
+                      ],
                     )
                   : _name.isEmpty
                   ? tr('Dots create groups, for example color.button.border')
@@ -300,11 +302,10 @@ class _TokenDialogState extends State<TokenDialog> {
   String? get _hint => _reference
       ? tr('In curly brackets, for example {font.title}')
       : switch (_type) {
-          TokenType.color =>
-            tr(
-              '#ff8800, {color.accent}, rgba({color.accent}, 0.5) or '
-              'lighten({color.accent}, 0.2)',
-            ),
+          TokenType.color => tr(
+            '#ff8800, {color.accent}, rgba({color.accent}, 0.5) or '
+            'lighten({color.accent}, 0.2)',
+          ),
           TokenType.opacity => tr('0.5, 50% or a reference'),
           TokenType.fontFamily => tr('One font or several separated by commas'),
           TokenType.fontWeight => tr('400, bold or 700 italic'),
@@ -577,10 +578,10 @@ Future<bool?> askToRemap(
   barrier: const Color(0x99000000),
   builder: (context) => PpDialog(
     title: isGroup
-        ? tr(
-            'Rename “{0}” to “{1}” and remap all tokens in this group?',
-            [old, name],
-          )
+        ? tr('Rename “{0}” to “{1}” and remap all tokens in this group?', [
+            old,
+            name,
+          ])
         : tr('Remap all tokens that use “{0}” to “{1}”?', [old, name]),
     text: isGroup
         ? tr(

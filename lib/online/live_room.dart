@@ -158,14 +158,8 @@ class LiveRoom extends ChangeNotifier {
       final channel = await client.connectLive(session);
       if (_isClosed) return await channel.close();
       _channel = channel;
-      _send({
-        '~:type': '~:subscribe-file',
-        '~:file-id': '~u${file.id}',
-      });
-      _send({
-        '~:type': '~:subscribe-team',
-        '~:team-id': '~u${file.teamId}',
-      });
+      _send({'~:type': '~:subscribe-file', '~:file-id': '~u${file.id}'});
+      _send({'~:type': '~:subscribe-team', '~:team-id': '~u${file.teamId}'});
       channel.messages.listen(
         _receive,
         onDone: _lost,

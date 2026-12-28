@@ -117,32 +117,29 @@ void main() {
     expect(nameIn(partOf(at(copy.id))), 'Corner radii');
   });
 
-  test(
-    'in a copy the swap stays, even if the original changes',
-    () {
-      final star = component('Star');
-      final corner = component('Corner radii');
-      final (item, part) = card(star);
-      final copy = insert(item);
-      final mine = editor.page!
-          .subtreeOf(copy.id)
-          .firstWhere((s) => s.json['shapeRef'] == part.id);
-      editor.select([mine.id]);
-      expect(editor.swaps.swapTo(corner), isNull);
-      expectValid();
-      // Penpot remembers which part it stands for.
-      expect(swapSlotOf(at(mine.id)), part.id);
-      expect(at(mine.id).json['componentRoot'], isNull);
-      expect(at(part.id).json['componentId'], star.id);
+  test('in a copy the swap stays, even if the original changes', () {
+    final star = component('Star');
+    final corner = component('Corner radii');
+    final (item, part) = card(star);
+    final copy = insert(item);
+    final mine = editor.page!
+        .subtreeOf(copy.id)
+        .firstWhere((s) => s.json['shapeRef'] == part.id);
+    editor.select([mine.id]);
+    expect(editor.swaps.swapTo(corner), isNull);
+    expectValid();
+    // Penpot remembers which part it stands for.
+    expect(swapSlotOf(at(mine.id)), part.id);
+    expect(at(mine.id).json['componentRoot'], isNull);
+    expect(at(part.id).json['componentId'], star.id);
 
-      editor
-        ..select([editor.mainOf(item)!.shape.id])
-        ..updateSelected('Name', (s) => s.patched({'opacity': 0.7}));
-      expect(at(copy.id).opacity, 0.7);
-      expect(at(mine.id).json['componentId'], corner.id);
-      expect(nameIn(at(mine.id)), 'Corner radii');
-    },
-  );
+    editor
+      ..select([editor.mainOf(item)!.shape.id])
+      ..updateSelected('Name', (s) => s.patched({'opacity': 0.7}));
+    expect(at(copy.id).opacity, 0.7);
+    expect(at(mine.id).json['componentId'], corner.id);
+    expect(nameIn(at(mine.id)), 'Corner radii');
+  });
 
   test('a component does not get into itself', () {
     final star = component('Star');

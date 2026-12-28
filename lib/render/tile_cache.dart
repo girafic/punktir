@@ -343,10 +343,7 @@ class TileCache {
       canvas.drawImageRect(image, whole, target.shift(origin), paint);
       if (tile.stale case final stale?) {
         // Its own pixels are larger, the old state is in those around it too.
-        final part = _scaled(
-          stale.inflate(2 / from),
-          _scale,
-        ).intersect(_view);
+        final part = _scaled(stale.inflate(2 / from), _scale).intersect(_view);
         if (!part.isEmpty && holes.any(part.overlaps)) direct.add(part);
       }
     }

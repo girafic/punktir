@@ -230,7 +230,11 @@ void main() {
               },
             },
             {'~:type': '~:set', '~:attr': '~:shadow', '~:val': null},
-            {'~:type': '~:set', '~:attr': '~:blend-mode', '~:val': '~:multiply'},
+            {
+              '~:type': '~:set',
+              '~:attr': '~:blend-mode',
+              '~:val': '~:multiply',
+            },
           ],
         },
       ])!;
@@ -255,10 +259,9 @@ void main() {
       expect(a.sync.room!.people, hasLength(2));
       expect(b.sync.room!.people, hasLength(2));
       expect(a.sync.room!.people.first.profileId, isNull);
-      expect(
-        {for (final person in a.sync.room!.people) person.color},
-        hasLength(2),
-      );
+      expect({
+        for (final person in a.sync.room!.people) person.color,
+      }, hasLength(2));
 
       final page = b.editor.page!;
       b.sync.room!.movePointer(page, const Offset(12, 34), 2);

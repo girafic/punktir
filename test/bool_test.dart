@@ -36,18 +36,21 @@ void main() {
       expect(count(path, SegmentType.close), 1);
     });
 
-    test('a hole runs the other way round and is right with both fill rules', () {
-      final path = combine(BoolKind.difference, [
-        read('M0 0h100v100h-100z'),
-        read('M20 20h20v20h-20z'),
-      ]);
-      expect(count(path, SegmentType.close), 2);
-      for (final evenOdd in [false, true]) {
-        final drawn = path.toPath(evenOdd: evenOdd);
-        expect(drawn.contains(const Offset(30, 30)), isFalse);
-        expect(drawn.contains(const Offset(10, 10)), isTrue);
-      }
-    });
+    test(
+      'a hole runs the other way round and is right with both fill rules',
+      () {
+        final path = combine(BoolKind.difference, [
+          read('M0 0h100v100h-100z'),
+          read('M20 20h20v20h-20z'),
+        ]);
+        expect(count(path, SegmentType.close), 2);
+        for (final evenOdd in [false, true]) {
+          final drawn = path.toPath(evenOdd: evenOdd);
+          expect(drawn.contains(const Offset(30, 30)), isFalse);
+          expect(drawn.contains(const Offset(10, 10)), isTrue);
+        }
+      },
+    );
 
     test('without an overlap nothing remains of the intersection', () {
       final path = combine(BoolKind.intersection, [
@@ -178,21 +181,24 @@ void main() {
       return editor.selection.single;
     }
 
-    test('the look comes from the bottom when subtracting, otherwise from the top', () {
-      final id = combined(BoolKind.difference);
-      expect(at(id).name, 'Difference');
-      expect(at(id).children, ['a', 'b']);
-      expect(asJsonList(at(id).json['fills']).single['fillColor'], '#111111');
-      editor
-        ..undo()
-        ..select(['a', 'b']);
-      final union = combined(BoolKind.union);
-      expect(
-        asJsonList(at(union).json['fills']).single['fillColor'],
-        '#222222',
-      );
-      expect(at(union).bounds, const Rect.fromLTWH(2000, 0, 150, 100));
-    });
+    test(
+      'the look comes from the bottom when subtracting, otherwise from the top',
+      () {
+        final id = combined(BoolKind.difference);
+        expect(at(id).name, 'Difference');
+        expect(at(id).children, ['a', 'b']);
+        expect(asJsonList(at(id).json['fills']).single['fillColor'], '#111111');
+        editor
+          ..undo()
+          ..select(['a', 'b']);
+        final union = combined(BoolKind.union);
+        expect(
+          asJsonList(at(union).json['fills']).single['fillColor'],
+          '#222222',
+        );
+        expect(at(union).bounds, const Rect.fromLTWH(2000, 0, 150, 100));
+      },
+    );
 
     test('follows every change to the parts', () {
       final id = combined(BoolKind.difference);

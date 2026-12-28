@@ -304,25 +304,25 @@ class NodePath {
 
   /// Puts a handle at [to], the other one follows [type]. If it is not given,
   /// the other one turns along if both were in one line before.
-  NodePath withHandle(HandleRef ref, Offset to, [HandleType? type]) =>
-      mapNodes({ref.node}, (_, node) {
-        final other = ref.after ? node.before : node.after;
-        final next = other == null
-            ? null
-            : node.opposite(
-                other,
-                to,
-                type ??
-                    (node.isSmooth
-                        ? HandleType.aligned
-                        : HandleType.independent),
-              );
-        return PathNode(
-          node.at,
-          before: ref.after ? next : to,
-          after: ref.after ? to : next,
-        );
-      });
+  NodePath withHandle(HandleRef ref, Offset to, [HandleType? type]) => mapNodes(
+    {ref.node},
+    (_, node) {
+      final other = ref.after ? node.before : node.after;
+      final next = other == null
+          ? null
+          : node.opposite(
+              other,
+              to,
+              type ??
+                  (node.isSmooth ? HandleType.aligned : HandleType.independent),
+            );
+      return PathNode(
+        node.at,
+        before: ref.after ? next : to,
+        after: ref.after ? to : next,
+      );
+    },
+  );
 
   NodePath withoutHandle(HandleRef ref) => mapNodes({
     ref.node,

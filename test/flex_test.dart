@@ -201,26 +201,29 @@ void main() {
       expect(box('c').left, 110);
     });
 
-    test('size by content: the board grows along, across several levels too', () {
-      addLayout({'layoutItemHSizing': 'auto', 'layoutItemVSizing': 'auto'});
-      expect(box('stack').size, const Size(190, 80));
-      // A second layout around it.
-      editor.toggleLayout();
-      addLayout({'layoutItemHSizing': 'auto', 'layoutItemVSizing': 'auto'});
-      editor
-        ..select(['stack', 'loose'])
-        ..toggleLayout();
-      // A layout on its own would disappear, two elements get a board.
-      final outer = editor.selectedShapes.single;
-      expect(outer.children, ['stack', 'loose']);
-      final right = outer.selrect.right;
-      editor
-        ..select(['c'])
-        ..resizeEach('Width', (_) => const Size(70, 40));
-      expect(box('stack').width, 210);
-      expect(box('loose').left, box('stack').right + (right - 30 - 290));
-      expect(page()[outer.id]!.selrect.right, right + 20);
-    });
+    test(
+      'size by content: the board grows along, across several levels too',
+      () {
+        addLayout({'layoutItemHSizing': 'auto', 'layoutItemVSizing': 'auto'});
+        expect(box('stack').size, const Size(190, 80));
+        // A second layout around it.
+        editor.toggleLayout();
+        addLayout({'layoutItemHSizing': 'auto', 'layoutItemVSizing': 'auto'});
+        editor
+          ..select(['stack', 'loose'])
+          ..toggleLayout();
+        // A layout on its own would disappear, two elements get a board.
+        final outer = editor.selectedShapes.single;
+        expect(outer.children, ['stack', 'loose']);
+        final right = outer.selrect.right;
+        editor
+          ..select(['c'])
+          ..resizeEach('Width', (_) => const Size(70, 40));
+        expect(box('stack').width, 210);
+        expect(box('loose').left, box('stack').right + (right - 30 - 290));
+        expect(page()[outer.id]!.selrect.right, right + 20);
+      },
+    );
 
     test('filling children share the space', () {
       addLayout();
@@ -402,39 +405,36 @@ void main() {
       expect(page().paintOrderOf(page()['stack']!), ['b', 'c', 'a']);
     });
 
-    test(
-      'scattered children find their way back, untouched ones stay the same '
-      'object',
-      () {
-        addLayout({
-          'layoutJustifyContent': 'space-between',
-          'layoutAlignItems': 'center',
-        });
-        final before = page();
-        final scattered = before.withShapes({
-          'a': before['a']!.translated(33, -8),
-          'c': before['c']!.translated(-90, 12),
-        });
-        final after = reflow(before, scattered);
-        for (final id in ['a', 'b', 'c']) {
-          expect(
-            (after[id]!.selrect.topLeft - before[id]!.selrect.topLeft).distance,
-            lessThan(0.001),
-          );
-        }
-        expect(identical(after['b'], before['b']), isTrue);
-
-        // Moving the whole board does not rearrange anything.
-        final moved = before.withShapes(
-          resizeShapes(
-            before,
-            [before['stack']!],
-            before: before['stack']!.points,
-            after: [for (final p in before['stack']!.points) p.translate(5, 5)],
-          ),
+    test('scattered children find their way back, untouched ones stay the same '
+        'object', () {
+      addLayout({
+        'layoutJustifyContent': 'space-between',
+        'layoutAlignItems': 'center',
+      });
+      final before = page();
+      final scattered = before.withShapes({
+        'a': before['a']!.translated(33, -8),
+        'c': before['c']!.translated(-90, 12),
+      });
+      final after = reflow(before, scattered);
+      for (final id in ['a', 'b', 'c']) {
+        expect(
+          (after[id]!.selrect.topLeft - before[id]!.selrect.topLeft).distance,
+          lessThan(0.001),
         );
-        expect(identical(reflow(before, moved), moved), isTrue);
-      },
-    );
+      }
+      expect(identical(after['b'], before['b']), isTrue);
+
+      // Moving the whole board does not rearrange anything.
+      final moved = before.withShapes(
+        resizeShapes(
+          before,
+          [before['stack']!],
+          before: before['stack']!.points,
+          after: [for (final p in before['stack']!.points) p.translate(5, 5)],
+        ),
+      );
+      expect(identical(reflow(before, moved), moved), isTrue);
+    });
   });
 }

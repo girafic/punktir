@@ -366,7 +366,8 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
                           contextMenuBuilder: (context, field) => ppTextMenu(
                             context,
                             field,
-                            onPaste: () => _paste(SelectionChangedCause.toolbar),
+                            onPaste: () =>
+                                _paste(SelectionChangedCause.toolbar),
                           ),
                           scrollPhysics: const NeverScrollableScrollPhysics(),
                           clipBehavior: Clip.none,

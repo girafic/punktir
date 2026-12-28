@@ -330,8 +330,7 @@ abstract final class PenpotPackage {
     return {
       ...content.entries,
       for (final (:folder, :ids, :items) in content.originals)
-        for (final (i, id) in ids.indexed)
-          '$folder/$id.json': items[i].read(),
+        for (final (i, id) in ids.indexed) '$folder/$id.json': items[i].read(),
     };
   }
 
@@ -397,8 +396,7 @@ abstract final class PenpotPackage {
     String path,
     Map<(String, String), PenpotPage> pages,
   ) {
-    final match =
-        _pagePath.firstMatch(path) ?? _thumbnailPath.firstMatch(path);
+    final match = _pagePath.firstMatch(path) ?? _thumbnailPath.firstMatch(path);
     return match != null && !pages.containsKey((match[1]!, match[2]!));
   }
 

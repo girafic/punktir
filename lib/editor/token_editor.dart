@@ -157,11 +157,10 @@ class TokenEditor {
   /// name.
   List<(TokenType, List<ResolvedToken>)> usableFor(Set<String> attrs) {
     final tokens = resolved;
-    List<ResolvedToken> ofType(TokenType type) =>
-        _ofType[type] ??= [
-          for (final token in tokens.values)
-            if (token.token.type == type) token,
-        ]..sort((a, b) => a.token.name.compareTo(b.token.name));
+    List<ResolvedToken> ofType(TokenType type) => _ofType[type] ??= [
+      for (final token in tokens.values)
+        if (token.token.type == type) token,
+    ]..sort((a, b) => a.token.name.compareTo(b.token.name));
     return [
       for (final type in tokenTypesFor(attrs))
         if (ofType(type) case final found when found.isNotEmpty) (type, found),
@@ -195,9 +194,8 @@ class TokenEditor {
   }, instead: instead);
 
   /// Detaches [name] from [attrs] of the selection, the values stay.
-  void detachFrom(String name, Set<String> attrs) => _detach(name, {
-    for (final shape in shapes) shape: attrs,
-  });
+  void detachFrom(String name, Set<String> attrs) =>
+      _detach(name, {for (final shape in shapes) shape: attrs});
 
   /// Attaches [token] to the selection, or detaches it if it is attached
   /// already. Returns the reason if nothing happens.
@@ -211,9 +209,8 @@ class TokenEditor {
   }
 
   String? apply(DesignToken token, [TokenTarget? target]) {
-    if (_editor.page == null || shapes.isEmpty) return tr(
-      'First select something.',
-    );
+    if (_editor.page == null || shapes.isEmpty)
+      return tr('First select something.');
     return _attach(token, {
       for (final shape in shapes) shape: _attrsFor(shape, token, target),
     });
@@ -261,10 +258,15 @@ class TokenEditor {
     DesignToken token,
     Map<Shape, Set<String>> wanted,
     Map<String, ResolvedToken> values,
-  ) => _attach(token, {
-    for (final MapEntry(key: shape, value: attrs) in wanted.entries)
-      shape: attrs.intersection(_allAttrs(shape)),
-  }, values: values, evenBlocked: true);
+  ) => _attach(
+    token,
+    {
+      for (final MapEntry(key: shape, value: attrs) in wanted.entries)
+        shape: attrs.intersection(_allAttrs(shape)),
+    },
+    values: values,
+    evenBlocked: true,
+  );
 
   Set<String> _allAttrs(Shape shape) {
     final possible = tokenAttrsOf(_editor.page!, shape);
@@ -292,10 +294,9 @@ class TokenEditor {
     if (page == null) return null;
     final resolved = values ?? this.resolved;
     if (token.type == null) {
-      return tr(
-        'Tokens of the type “{0}” cannot be applied.',
-        [token.typeName],
-      );
+      return tr('Tokens of the type “{0}” cannot be applied.', [
+        token.typeName,
+      ]);
     }
     final value = resolved[token.name];
     if (value == null) {
@@ -529,9 +530,10 @@ class TokenEditor {
   /// Whether shapes, page backgrounds or other tokens refer to one of [names].
   bool isUsed(Set<String> names) {
     bool refers(Object? value) => switch (value) {
-      final String text => tokenReference
-          .allMatches(text)
-          .any((match) => names.contains(match[1]!.trim())),
+      final String text =>
+        tokenReference
+            .allMatches(text)
+            .any((match) => names.contains(match[1]!.trim())),
       final List<Object?> list => list.any(refers),
       final Map<Object?, Object?> map => map.values.any(refers),
       _ => false,
@@ -594,8 +596,7 @@ class TokenEditor {
     return library.renameBlocker(set, names, everywhere: remap) ??
         edit(
           tr('Rename Tokens Group'),
-          (library) =>
-              library.withRenamedTokens(set, names, everywhere: remap),
+          (library) => library.withRenamedTokens(set, names, everywhere: remap),
           renames: remap ? names : const {},
         );
   }

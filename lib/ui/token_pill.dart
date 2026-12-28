@@ -75,9 +75,8 @@ class TokenButton extends StatelessWidget {
       for (final MapEntry(:key, :value) in parts.entries)
         '- $key: ${_format(value)}',
     ].join('\n'),
-    final List<Object?> list => list
-        .map(_format)
-        .join(list.any((item) => item is Map) ? '\n' : ', '),
+    final List<Object?> list =>
+      list.map(_format).join(list.any((item) => item is Map) ? '\n' : ', '),
     _ => '$value',
   };
 

@@ -200,7 +200,10 @@ class EditorViewportState extends State<EditorViewport> {
 
   /// What a dragged rectangle adds to with Shift, or takes away from with Cmd
   /// or Ctrl on top of that.
-  ({Set<String> base, bool removes}) _marquee = (base: const {}, removes: false);
+  ({Set<String> base, bool removes}) _marquee = (
+    base: const {},
+    removes: false,
+  );
   bool _copying = false;
   Duration _lastTapTime = Duration.zero;
   Offset _lastTapPosition = const Offset(-1000, -1000);
@@ -750,16 +753,11 @@ class EditorViewportState extends State<EditorViewport> {
     final keyboard = HeldKeys.instance;
     final hit = paths.shape == null
         ? null
-        : paths.hitAt(
-            _camera.toWorld(event.localPosition),
-            _reach(event.kind),
-          );
+        : paths.hitAt(_camera.toWorld(event.localPosition), _reach(event.kind));
     if (hit == null ||
         !PathGesture.interruptsPen(
           hit,
-          modified:
-              keyboard.isAltPressed ||
-              keyboard.isCommandPressed,
+          modified: keyboard.isAltPressed || keyboard.isCommandPressed,
         )) {
       return false;
     }
@@ -1125,10 +1123,7 @@ class EditorViewportState extends State<EditorViewport> {
         );
         snapping.markAround(_controller.selectionFrame?.rect);
       case _Mode.gradient:
-        _controller.gradients.dragTo(
-          _gradientGrip!,
-          _camera.toWorld(position),
-        );
+        _controller.gradients.dragTo(_gradientGrip!, _camera.toWorld(position));
       case _Mode.rotate:
         if (!_controller.isInteracting) break;
         final degrees = _rotationAngle(position);
@@ -1160,7 +1155,9 @@ class EditorViewportState extends State<EditorViewport> {
         _ui.marquee = rect;
         final hits = _pageHitTester.within(_camera.rectToWorld(rect));
         final (:base, :removes) = _marquee;
-        _controller.select(removes ? base.difference(hits) : {...base, ...hits});
+        _controller.select(
+          removes ? base.difference(hits) : {...base, ...hits},
+        );
       case _Mode.pen:
         final keyboard = HeldKeys.instance;
         _controller.paths.penDrag(

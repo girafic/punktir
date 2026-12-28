@@ -491,10 +491,7 @@ class _EditorTabsState extends State<EditorTabs>
             MenuEntry(
               title,
               () => unawaited(
-                _send(
-                  tab,
-                  (folder) => DesktopWindow.giveTab(folder, to: id),
-                ),
+                _send(tab, (folder) => DesktopWindow.giveTab(folder, to: id)),
               ),
             ),
         ]),
@@ -582,7 +579,8 @@ class _EditorTabsState extends State<EditorTabs>
       LogicalKeyboardKey.tab,
       control: true,
       shift: true,
-    ): () => desk.step(-1),
+    ): () =>
+        desk.step(-1),
   };
 
   void _openMenu(EditorTab tab, Offset at) => unawaited(

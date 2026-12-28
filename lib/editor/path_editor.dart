@@ -569,19 +569,16 @@ class PathEditor {
 
   /// Moves the selected points and lines by [delta], counted from the start of
   /// dragging. Within [reach] they snap to the other points.
-  void dragNodes(
-    Offset delta, {
-    double reach = 0,
-    bool fixedAngle = false,
-  }) => _show((base) {
-    final targets = _targets;
-    return base.moved(
-      targets,
-      fixedAngle
-          ? Snapping.onAngle(Offset.zero, delta)
-          : _snappedWay(base, targets, delta, reach),
-    );
-  });
+  void dragNodes(Offset delta, {double reach = 0, bool fixedAngle = false}) =>
+      _show((base) {
+        final targets = _targets;
+        return base.moved(
+          targets,
+          fixedAngle
+              ? Snapping.onAngle(Offset.zero, delta)
+              : _snappedWay(base, targets, delta, reach),
+        );
+      });
 
   Offset _snappedWay(
     NodePath base,
@@ -937,8 +934,7 @@ class PathEditor {
   }
 
   /// Whether there is something that can be moved or deleted.
-  bool get canEditNodes =>
-      _targets.isNotEmpty || _selection.handles.isNotEmpty;
+  bool get canEditNodes => _targets.isNotEmpty || _selection.handles.isNotEmpty;
 
   bool get canRound => _targets.any((ref) => path[ref].isCorner);
 
@@ -965,8 +961,7 @@ class PathEditor {
   }
 
   /// All points put on one, nothing visible would be left of it.
-  bool get canMerge =>
-      _targets.length > 1 && !path.merged(_targets).$1.isEmpty;
+  bool get canMerge => _targets.length > 1 && !path.merged(_targets).$1.isEmpty;
 
   void merge() {
     if (!canMerge) return;

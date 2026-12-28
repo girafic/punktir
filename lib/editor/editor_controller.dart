@@ -1173,10 +1173,11 @@ class EditorController extends ChangeNotifier {
       final heading = _headingFor(base, target);
       if (heading.isNotEmpty) {
         final place = _placeAt(base, target, pointer);
-        final into = landings.putIfAbsent(
-          (target.id, place.index, place.cell),
-          () => _glideInto(base, home, heading, target, place),
-        );
+        final into = landings.putIfAbsent((
+          target.id,
+          place.index,
+          place.cell,
+        ), () => _glideInto(base, home, heading, target, place));
         if (into == null) return null;
         glide = into;
         leaving.addAll([
@@ -2173,17 +2174,15 @@ class EditorController extends ChangeNotifier {
     });
     return switch (moved.detached) {
       0 => null,
-      1 =>
-        tr(
-          'One copy is now detached from its component, which does not exist '
-          'in this file.',
-        ),
-      final count =>
-        tr(
-          '{0} copies are now detached from their components, which do not '
-          'exist in this file.',
-          [count],
-        ),
+      1 => tr(
+        'One copy is now detached from its component, which does not exist '
+        'in this file.',
+      ),
+      final count => tr(
+        '{0} copies are now detached from their components, which do not '
+        'exist in this file.',
+        [count],
+      ),
     };
   }
 
@@ -2313,10 +2312,8 @@ class EditorController extends ChangeNotifier {
     final reason = current.ancestorsOf(old.id).any((a) => a.isCopy)
         ? tr('part of a component copy')
         : _deleteBlocker(current, old, _document!.referencedShapes);
-    if (reason != null) return tr(
-      '“{0}” was left as it is: {1}',
-      [old.name, reason],
-    );
+    if (reason != null)
+      return tr('“{0}” was left as it is: {1}', [old.name, reason]);
     final place = _pasteParent(
       current,
       home,
@@ -2722,8 +2719,11 @@ class EditorController extends ChangeNotifier {
     bool Function(PenpotPage page, List<Shape> shapes) test,
   ) {
     final base = _interactionBase;
-    if (_answers[what] case (:final page, :final selection, :final answer)
-        when identical(page, base) && identical(selection, _selection)) {
+    if (_answers[what] case (
+      :final page,
+      :final selection,
+      :final answer,
+    ) when identical(page, base) && identical(selection, _selection)) {
       return answer;
     }
     final current = base ?? page;
@@ -2759,13 +2759,14 @@ class EditorController extends ChangeNotifier {
     final from = _document!;
     var document = from;
     final mains = <String>{};
-    for (final ids in each
-        ? [
-            for (final shape in shapes) {shape.id},
-          ]
-        : [
-            {for (final shape in shapes) shape.id},
-          ]) {
+    for (final ids
+        in each
+            ? [
+                for (final shape in shapes) {shape.id},
+              ]
+            : [
+                {for (final shape in shapes) shape.id},
+              ]) {
       final made = createComponent(document, document.latest(current), ids);
       document = made.document;
       mains.add(made.mainId);
@@ -2839,11 +2840,9 @@ class EditorController extends ChangeNotifier {
     for (final copy in copies) {
       final reset = resetCopy(_document!.withPage(next), next, copy.id);
       if (reset == null) {
-        notice =
-            tr(
-              'The main component of “{0}” is missing in this file.',
-              [copy.name],
-            );
+        notice = tr('The main component of “{0}” is missing in this file.', [
+          copy.name,
+        ]);
       }
       next = reset ?? next;
     }
@@ -2971,10 +2970,9 @@ class EditorController extends ChangeNotifier {
     if (current == null) return null;
     final main = mainOf(item);
     if (main == null) {
-      return tr(
-        'The main component of “{0}” is missing in this file.',
-        [item.name],
-      );
+      return tr('The main component of “{0}” is missing in this file.', [
+        item.name,
+      ]);
     }
     _insertCopies(tr('Insert component'), main.page, [main.shape], at, visible);
     return null;
@@ -2997,7 +2995,8 @@ class EditorController extends ChangeNotifier {
 
   /// Component of the selected main component or the selected set.
   String? get _assetOfSelection {
-    final shape = selectedShapes.singleOrNull ?? variants.selectedSet?.container;
+    final shape =
+        selectedShapes.singleOrNull ?? variants.selectedSet?.container;
     final main = shape != null && shape.isVariantContainer
         ? variants.selectedSet?.variants.firstOrNull?.main
         : shape;
@@ -3146,10 +3145,10 @@ class EditorController extends ChangeNotifier {
     var skipped = notice;
     for (final shape in shapes) {
       final flat = flattenShape(next, shape.id);
-      if (flat == null) skipped = tr(
-        '“{0}” was left as it is: it has no outline',
-        [shape.name],
-      );
+      if (flat == null)
+        skipped = tr('“{0}” was left as it is: it has no outline', [
+          shape.name,
+        ]);
       next = flat ?? next;
     }
     if (shapes.any((shape) => current.subtreeOf(shape.id).any(losesEmoji))) {

@@ -162,9 +162,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   }, variant: everywhere);
 
-  testWidgets('accepts files that were there before the start', (
-    tester,
-  ) async {
+  testWidgets('accepts files that were there before the start', (tester) async {
     await start(
       tester,
       waiting: [
@@ -207,9 +205,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   }, variant: onMac);
 
-  testWidgets('asks about unsaved changes before quitting', (
-    tester,
-  ) async {
+  testWidgets('asks about unsaved changes before quitting', (tester) async {
     await start(tester, files: [file.path]);
     await settle(tester, () => controller.document != null);
     expect(await tester.binding.handleRequestAppExit(), AppExitResponse.exit);

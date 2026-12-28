@@ -136,15 +136,22 @@ void main() {
     expect(at(101, 100)[0], 255);
   });
 
-  test('what lies in front stays sharp and is missing in the background', () async {
-    dark();
-    pane();
-    make('In front', const ui.Rect.fromLTWH(120, 60, 20, 20), fill: '#ff0000');
-    final at = await draw(ground: white);
-    expect(at(121, 61), [255, 0, 0, 255]);
-    final [r, g, b, _] = at(119, 70);
-    expect((r - g).abs() + (g - b).abs(), 0);
-  });
+  test(
+    'what lies in front stays sharp and is missing in the background',
+    () async {
+      dark();
+      pane();
+      make(
+        'In front',
+        const ui.Rect.fromLTWH(120, 60, 20, 20),
+        fill: '#ff0000',
+      );
+      final at = await draw(ground: white);
+      expect(at(121, 61), [255, 0, 0, 255]);
+      final [r, g, b, _] = at(119, 70);
+      expect((r - g).abs() + (g - b).abs(), 0);
+    },
+  );
 
   test('the stroke belongs to the outline', () async {
     dark();
@@ -246,11 +253,7 @@ void main() {
   test('many panes on top of each other stay fast', () async {
     dark();
     for (var i = 0; i < 14; i++) {
-      make(
-        'Pane $i',
-        ui.Rect.fromLTWH(20.0 + i, 20.0 + i, 150, 150),
-        blur: 8,
-      );
+      make('Pane $i', ui.Rect.fromLTWH(20.0 + i, 20.0 + i, 150, 150), blur: 8);
     }
     final watch = Stopwatch()..start();
     final at = await draw(ground: white);

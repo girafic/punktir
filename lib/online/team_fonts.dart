@@ -102,9 +102,7 @@ class TeamFont {
           family: family,
           cuts: cuts[id]!..sort((a, b) => rank(a).compareTo(rank(b))),
         ),
-    ]..sort(
-      (a, b) => a.family.toLowerCase().compareTo(b.family.toLowerCase()),
-    );
+    ]..sort((a, b) => a.family.toLowerCase().compareTo(b.family.toLowerCase()));
   }
 }
 
@@ -220,12 +218,8 @@ class FontUpload {
   final List<String> fileNames;
   bool isUploading = false;
 
-  String get label => TeamFontCut(
-    id: '',
-    weight: weight,
-    italic: italic,
-    name: name,
-  ).label;
+  String get label =>
+      TeamFontCut(id: '', weight: weight, italic: italic, name: name).label;
 
   /// Adds the same style in another format.
   bool absorb(FontUpload other) {

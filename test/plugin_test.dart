@@ -116,14 +116,11 @@ void main() {
     });
 
     test('nothing works without a permission', () {
-      start(
-        '''
+      start('''
         try { penpot.createRectangle(); } catch (e) { console.log(e.message); }
         try { penpot.library; } catch (e) { console.log(e.message); }
         penpot.root.name = 'New';
-        ''',
-        manifest: _manifest(permissions: {'content:read'}),
-      );
+        ''', manifest: _manifest(permissions: {'content:read'}));
       expect(said(), [
         'Permission content:write is not granted',
         'Permission library:read is not granted',
@@ -142,7 +139,10 @@ void main() {
       ''';
       start(code);
       expect(said(), ['continue']);
-      expect(said('error').single, contains('Value not valid: 7. Code: :opacity'));
+      expect(
+        said('error').single,
+        contains('Value not valid: 7. Code: :opacity'),
+      );
       session.dispose();
       start(code, manifest: _manifest(version: 2));
       expect(said().single, contains('Value not valid: 7. Code: :opacity'));
@@ -160,7 +160,10 @@ void main() {
         setTimeout(() => { rect.name = 'New'; }, 30);
       ''');
       await Future<void>.delayed(const Duration(milliseconds: 150));
-      expect(said(), containsAll(['quiet', 'selected 1', 'done', 'changed New']));
+      expect(
+        said(),
+        containsAll(['quiet', 'selected 1', 'done', 'changed New']),
+      );
       expect(said('error'), isEmpty);
     });
 
@@ -177,7 +180,10 @@ void main() {
         penpot.ui.onMessage((m) => console.log(m.text, m.bytes.length, m.when instanceof Date));
         penpot.ui.sendMessage({ number: 1, list: [undefined, new Set([1])] });
       ''');
-      expect('${session.window!.url}', 'https://plugin.test/?theme=dark&page=1');
+      expect(
+        '${session.window!.url}',
+        'https://plugin.test/?theme=dark&page=1',
+      );
       session.receive({
         r'$o': {
           'text': 'Hello',
@@ -253,66 +259,70 @@ void main() {
       expect(page[page.root.children.single]!.json['pluginData'], {
         'plugin/${_manifest().id}': {'a': '1'},
       });
-      expect(
-        editor.document!.jsonOf('files/${page.fileId}/plugin-data.json'),
-        {
-          'shared/space': {'b': '2'},
-        },
-      );
+      expect(editor.document!.jsonOf('files/${page.fileId}/plugin-data.json'), {
+        'shared/space': {'b': '2'},
+      });
     });
   }, skip: !_hasEngine);
 
-  test("Penpot's own check", () async {
-    final editor = EditorController()
-      ..fonts = FontCatalog.parse(File('assets/gfonts.txt').readAsStringSync())
-      ..open(_blank());
-    final session = _session(editor);
-    final setup = '''
+  test(
+    "Penpot's own check",
+    () async {
+      final editor = EditorController()
+        ..fonts = FontCatalog.parse(
+          File('assets/gfonts.txt').readAsStringSync(),
+        )
+        ..open(_blank());
+      final session = _session(editor);
+      final setup = '''
       globalThis.__PLUGIN_SUITE_MOCKED__ = true;
       globalThis.penpotMgmt = {
         workspace: { status: 'ready', fileId: penpot.currentFile.id, teamId: 'team' },
         openFile: async () => {},
       };
     ''';
-    final error = session.start(
-      '$setup\n${File('test/plugins/suite.js').readAsStringSync()}',
-    );
-    expect(error, isNull, reason: '${session.log}');
+      final error = session.start(
+        '$setup\n${File('test/plugins/suite.js').readAsStringSync()}',
+      );
+      expect(error, isNull, reason: '${session.log}');
 
-    final failed = <String, String>{};
-    var passed = 0;
-    String? done;
-    final watch = Stopwatch()..start();
-    while (done == null && watch.elapsed < const Duration(minutes: 8)) {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      for (final line in session.log) {
-        final space = line.text.indexOf(' ');
-        if (space < 0) continue;
-        final body = line.text.substring(space + 1);
-        switch (line.text.substring(0, space)) {
-          case '__TEST_RESULT__':
-            final result = asJson(jsonDecode(body))!;
-            if (result['status'] == 'pass') {
-              passed++;
-            } else if (!_different.contains(result['id'])) {
-              failed['${result['id']}'] = '${result['error']}';
-            }
-          case '__TEST_DONE__' || '__TEST_FATAL__':
-            done = body;
+      final failed = <String, String>{};
+      var passed = 0;
+      String? done;
+      final watch = Stopwatch()..start();
+      while (done == null && watch.elapsed < const Duration(minutes: 8)) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        for (final line in session.log) {
+          final space = line.text.indexOf(' ');
+          if (space < 0) continue;
+          final body = line.text.substring(space + 1);
+          switch (line.text.substring(0, space)) {
+            case '__TEST_RESULT__':
+              final result = asJson(jsonDecode(body))!;
+              if (result['status'] == 'pass') {
+                passed++;
+              } else if (!_different.contains(result['id'])) {
+                failed['${result['id']}'] = '${result['error']}';
+              }
+            case '__TEST_DONE__' || '__TEST_FATAL__':
+              done = body;
+          }
         }
+        session.log.clear();
       }
-      session.log.clear();
-    }
-    session.dispose();
-    final report = [
-      'passed: $passed, failed: ${failed.length}, $done',
-      for (final MapEntry(:key, :value) in failed.entries)
-        '$key\n    ${value.split('\n').first}',
-    ].join('\n');
-    // For looking it up, the output of a test is quickly cut off.
-    File('plugin-suite.txt').writeAsStringSync(report);
-    editor.dispose();
-    expect(done, isNotNull, reason: report);
-    expect(failed.keys, isEmpty, reason: report);
-  }, skip: !_hasEngine, timeout: const Timeout(Duration(minutes: 10)));
+      session.dispose();
+      final report = [
+        'passed: $passed, failed: ${failed.length}, $done',
+        for (final MapEntry(:key, :value) in failed.entries)
+          '$key\n    ${value.split('\n').first}',
+      ].join('\n');
+      // For looking it up, the output of a test is quickly cut off.
+      File('plugin-suite.txt').writeAsStringSync(report);
+      editor.dispose();
+      expect(done, isNotNull, reason: report);
+      expect(failed.keys, isEmpty, reason: report);
+    },
+    skip: !_hasEngine,
+    timeout: const Timeout(Duration(minutes: 10)),
+  );
 }

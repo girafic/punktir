@@ -522,10 +522,7 @@ class _LibraryPanelState extends State<LibraryPanel> {
             MenuEntry(tr('Paste'), () => widget.onInsert(item)),
             MenuEntry(tr('Show main component'), () => widget.onShow(item)),
           ] else
-            MenuEntry(
-              tr('Apply to selection'),
-              () => _use(kind, item, source),
-            ),
+            MenuEntry(tr('Apply to selection'), () => _use(kind, item, source)),
         ]),
       );
     }
@@ -594,10 +591,7 @@ class _LibraryPanelState extends State<LibraryPanel> {
         if (name != null) _assets.renameGroup(kind, path, name);
       }),
       MenuEntry(tr('Ungroup'), () => _assets.ungroup(kind, path)),
-      MenuEntry(
-        tr('Delete group'),
-        () => unawaited(_deleteGroup(kind, path)),
-      ),
+      MenuEntry(tr('Delete group'), () => unawaited(_deleteGroup(kind, path))),
       if (kind == AssetKind.components &&
           _assets.canCombine(_assets.inGroup(kind, path)) == true)
         MenuEntry(
@@ -872,8 +866,7 @@ class _LibraryPanelState extends State<LibraryPanel> {
         final tint = hovered ? theme.colors.foregroundPrimary : null;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () =>
-              _toggle(_view.closed, (row.source, row.kind, row.path)),
+          onTap: () => _toggle(_view.closed, (row.source, row.kind, row.path)),
           onSecondaryTapUp: (details) => menu(details.globalPosition),
           onLongPressStart: (details) => menu(details.globalPosition),
           child: _folder(

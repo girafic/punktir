@@ -39,9 +39,7 @@ Future<HttpAnswer> sendOverNetwork(HttpAsk ask) async {
       ],
     );
   } on HandshakeException {
-    throw PenpotServerException(
-      tr("The server's certificate is not valid."),
-    );
+    throw PenpotServerException(tr("The server's certificate is not valid."));
   } on SocketException {
     throw ServerUnreachable();
   } on HttpException catch (error) {
@@ -83,9 +81,10 @@ class _SocketChannel implements LiveChannel {
   Future<void> close() async {
     // If the other side does not answer, `dart:io` waits for a long time
     // otherwise.
-    await _socket
-        .close()
-        .timeout(const Duration(seconds: 2), onTimeout: () => null);
+    await _socket.close().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () => null,
+    );
   }
 }
 
@@ -176,10 +175,7 @@ class FileLoginStore implements LoginStore {
     if (Platform.isMacOS || Platform.isLinux) {
       await Process.run('chmod', ['600', file.path]);
     }
-    await file.writeAsString(
-      jsonEncode(jsonOfLogins(logins)),
-      flush: true,
-    );
+    await file.writeAsString(jsonEncode(jsonOfLogins(logins)), flush: true);
   }
 }
 

@@ -63,9 +63,7 @@ void main() {
       ..startTextEditing(id)
       ..selectText(0, 3);
     final before = commonTextFills(editor.selectedContents.single)!;
-    editor.formatText('Fill', {
-      'fills': addingPaint(PaintKind.fill)(before),
-    });
+    editor.formatText('Fill', {'fills': addingPaint(PaintKind.fill)(before)});
     List<int> counts() => [
       for (final span in editor.page![id]!.text.paragraphs.first.spans)
         span.fills.length,
@@ -88,33 +86,43 @@ void main() {
       [_run('')],
     ]);
 
-    test('without a selected part for the whole text, on the paragraphs too', () {
-      final next = formatContent(content, {
-        'fontSize': '20',
-        'verticalAlign': 'center',
-      });
-      expect(_sizes(next), ['Hello Team:20', 'four:20| five:20', ':20']);
-      expect(_paragraphs(next).map((p) => p['fontSize']), ['20', '20', '20']);
-      expect(next['verticalAlign'], 'center');
-      expect(plainContent(next), plainContent(content));
-    });
+    test(
+      'without a selected part for the whole text, on the paragraphs too',
+      () {
+        final next = formatContent(content, {
+          'fontSize': '20',
+          'verticalAlign': 'center',
+        });
+        expect(_sizes(next), ['Hello Team:20', 'four:20| five:20', ':20']);
+        expect(_paragraphs(next).map((p) => p['fontSize']), ['20', '20', '20']);
+        expect(next['verticalAlign'], 'center');
+        expect(plainContent(next), plainContent(content));
+      },
+    );
 
-    test('with a selected part only for these characters, across paragraphs too', () {
-      final word = formatContent(
-        content,
-        {'fontSize': '20'},
-        range: (start: 6, end: 10),
-      );
-      expect(_sizes(word), ['Hello :14|Team:20', 'four:14| five:14', ':14']);
-      expect(_paragraphs(word).first['fontSize'], '14');
-      final across = formatContent(
-        content,
-        {'fontSize': '20'},
-        range: (start: 6, end: 15),
-      );
-      expect(_sizes(across), ['Hello :14|Team:20', 'four:20| five:14', ':14']);
-      expect(plainContent(across), plainContent(content));
-    });
+    test(
+      'with a selected part only for these characters, across paragraphs too',
+      () {
+        final word = formatContent(
+          content,
+          {'fontSize': '20'},
+          range: (start: 6, end: 10),
+        );
+        expect(_sizes(word), ['Hello :14|Team:20', 'four:14| five:14', ':14']);
+        expect(_paragraphs(word).first['fontSize'], '14');
+        final across = formatContent(
+          content,
+          {'fontSize': '20'},
+          range: (start: 6, end: 15),
+        );
+        expect(_sizes(across), [
+          'Hello :14|Team:20',
+          'four:20| five:14',
+          ':14',
+        ]);
+        expect(plainContent(across), plainContent(content));
+      },
+    );
 
     test('alignment applies to every paragraph touched', () {
       List<Object?> aligned(int start, int end) => [
@@ -133,44 +141,44 @@ void main() {
       expect(aligned(21, 21), [null, null, 'right']);
     });
 
-    test(
-      'null removes, and a new color replaces old notations too',
-      () {
-        final old = _content([
-          [
-            _run('a', {'fillColor': '#ff0000', 'typographyRefId': 'x'}),
-          ],
-        ]);
-        final next = formatContent(old, {
-          'typographyRefId': null,
-          'fills': [
-            {'fillColor': '#00ff00', 'fillOpacity': 1},
-          ],
-        });
-        final run = asJsonList(_paragraphs(next).single['children']).single;
-        expect(run.keys.toSet(), {'fontSize', 'text', 'fills'});
-      },
-    );
+    test('null removes, and a new color replaces old notations too', () {
+      final old = _content([
+        [
+          _run('a', {'fillColor': '#ff0000', 'typographyRefId': 'x'}),
+        ],
+      ]);
+      final next = formatContent(old, {
+        'typographyRefId': null,
+        'fills': [
+          {'fillColor': '#00ff00', 'fillOpacity': 1},
+        ],
+      });
+      final run = asJsonList(_paragraphs(next).single['children']).single;
+      expect(run.keys.toSet(), {'fontSize', 'text', 'fills'});
+    });
   });
 
-  test('common values: mixed ones are missing, missing ones count as the default', () {
-    final a = _content([
-      [
-        _run('a'),
-        _run('b', {'fontSize': '14.0', 'fontWeight': '700'}),
-      ],
-    ]);
-    final values = commonTextAttrs([a]);
-    expect(values['fontSize'], 14.0);
-    expect(values.containsKey('fontWeight'), isFalse);
-    expect(values['fontFamily'], 'sourcesanspro');
-    expect(values['textAlign'], 'left');
-    expect(values['lineHeight'], 1.2);
-    expect(commonTextAttrs([sliceContent(a, 1, 2)])['fontWeight'], '700');
-    // At a boundary the style to the left of the cursor applies, as when
-    // typing.
-    expect(commonTextAttrs([sliceContent(a, 1, 1)])['fontWeight'], '400');
-  });
+  test(
+    'common values: mixed ones are missing, missing ones count as the default',
+    () {
+      final a = _content([
+        [
+          _run('a'),
+          _run('b', {'fontSize': '14.0', 'fontWeight': '700'}),
+        ],
+      ]);
+      final values = commonTextAttrs([a]);
+      expect(values['fontSize'], 14.0);
+      expect(values.containsKey('fontWeight'), isFalse);
+      expect(values['fontFamily'], 'sourcesanspro');
+      expect(values['textAlign'], 'left');
+      expect(values['lineHeight'], 1.2);
+      expect(commonTextAttrs([sliceContent(a, 1, 2)])['fontWeight'], '700');
+      // At a boundary the style to the left of the cursor applies, as when
+      // typing.
+      expect(commonTextAttrs([sliceContent(a, 1, 1)])['fontWeight'], '400');
+    },
+  );
 
   test('only wraps between words, like the browser', () {
     double height(String text, double width, String grow) => TextLayout.measure(

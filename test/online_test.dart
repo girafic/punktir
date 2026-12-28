@@ -94,7 +94,10 @@ void main() {
         () => PenpotClient.parseServer('ftp://a.example'),
         _fails('not a server address'),
       );
-      expect(() => PenpotClient.parseServer('  '), _fails('not a server address'));
+      expect(
+        () => PenpotClient.parseServer('  '),
+        _fails('not a server address'),
+      );
     });
   });
 
@@ -150,25 +153,28 @@ void main() {
       ]);
     });
 
-    test('Cloudflare in front of the server has nothing to do with the token', () async {
-      final server = _FakeServer()
-        ..answers['get-profile'] = _answer(
-          '<!DOCTYPE html><title>Just a moment...</title>',
-          status: 403,
-        );
-      await expectLater(server.client.account(), _fails('Cloudflare'));
-      server.answers['get-profile'] = _answer('', status: 403);
-      await expectLater(server.client.account(), _fails('rejects'));
-      // Something missing is not an old server.
-      server
-        ..asks.clear()
-        ..answers['get-all-projects'] = _answer(
-          '{"type": "not-found"}',
-          status: 404,
-        );
-      await expectLater(server.client.projects(), _fails('Not found'));
-      expect(server.asks, hasLength(1));
-    });
+    test(
+      'Cloudflare in front of the server has nothing to do with the token',
+      () async {
+        final server = _FakeServer()
+          ..answers['get-profile'] = _answer(
+            '<!DOCTYPE html><title>Just a moment...</title>',
+            status: 403,
+          );
+        await expectLater(server.client.account(), _fails('Cloudflare'));
+        server.answers['get-profile'] = _answer('', status: 403);
+        await expectLater(server.client.account(), _fails('rejects'));
+        // Something missing is not an old server.
+        server
+          ..asks.clear()
+          ..answers['get-all-projects'] = _answer(
+            '{"type": "not-found"}',
+            status: 404,
+          );
+        await expectLater(server.client.projects(), _fails('Not found'));
+        expect(server.asks, hasLength(1));
+      },
+    );
 
     test('projects and files', () async {
       final server = _FakeServer()
@@ -205,34 +211,29 @@ void main() {
       });
     });
 
-    test(
-      'downloads a file, the token only goes to the entered server',
-      () async {
-        for (final data in [
-          r'"https:\/\/other.example\/assets\/by-id\/'
-              '$_object"',
-          '"https://other.example/assets/by-id/$_object"',
-          '["~#uri","https://other.example/assets/by-id/$_object"]',
-        ]) {
-          final server = _FakeServer()
-            ..answers['export-binfile'] = _answer(
-              'event: progress\ndata: {"section":"file"}\n\nevent: end\ndata: $data\n\n',
-            )
-            ..answers[_object] = HttpAnswer(
-              200,
-              Uint8List.fromList([80, 75, 3, 4]),
-            );
-          expect(await server.client.download('f1'), [80, 75, 3, 4]);
-          expect(
-            '${server.asks.last.uri}',
-            'https://penpot.example/assets/by-id/$_object',
+    test('downloads a file, the token only goes to the entered server', () async {
+      for (final data in [
+        r'"https:\/\/other.example\/assets\/by-id\/'
+            '$_object"',
+        '"https://other.example/assets/by-id/$_object"',
+        '["~#uri","https://other.example/assets/by-id/$_object"]',
+      ]) {
+        final server = _FakeServer()
+          ..answers['export-binfile'] = _answer(
+            'event: progress\ndata: {"section":"file"}\n\nevent: end\ndata: $data\n\n',
+          )
+          ..answers[_object] = HttpAnswer(
+            200,
+            Uint8List.fromList([80, 75, 3, 4]),
           );
-          expect(server.asks.map((a) => a.uri.host).toSet(), {
-            'penpot.example',
-          });
-        }
-      },
-    );
+        expect(await server.client.download('f1'), [80, 75, 3, 4]);
+        expect(
+          '${server.asks.last.uri}',
+          'https://penpot.example/assets/by-id/$_object',
+        );
+        expect(server.asks.map((a) => a.uri.host).toSet(), {'penpot.example'});
+      }
+    });
 
     test('errors in the event stream', () async {
       final server = _FakeServer()

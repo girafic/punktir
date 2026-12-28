@@ -362,12 +362,7 @@ class _InspectPanelState extends State<InspectPanel> {
 
 /// Collapsible box of a section, `style-box` in Penpot.
 class _StyleBox extends StatefulWidget {
-  const _StyleBox({
-    super.key,
-    required this.section,
-    this.tipOf,
-    this.image,
-  });
+  const _StyleBox({super.key, required this.section, this.tipOf, this.image});
 
   final SpecSection section;
 

@@ -674,7 +674,8 @@ class EditorTools {
         }
         final ids = {for (final spec in specs) _shape(spec['id']).id};
         _change(
-          ids.length == 1 ? tr('Edit “{0}”', [_shape(ids.single).name])
+          ids.length == 1
+              ? tr('Edit “{0}”', [_shape(ids.single).name])
               : tr('Edit'),
           () {
             for (final spec in specs) {

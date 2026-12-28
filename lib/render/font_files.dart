@@ -38,8 +38,7 @@ class OutlineFont {
   int? glyphOf(int rune) => metrics.glyphOf(rune);
 
   /// Whether [rune] works without the native code.
-  bool canPlace(int rune) =>
-      Shaper.isAvailable || !SimpleShaper.isJoined(rune);
+  bool canPlace(int rune) => Shaper.isAvailable || !SimpleShaper.isJoined(rune);
 
   /// Glyphs of [text] from left to right, 0 for what the font lacks. [text] has
   /// a single direction.
@@ -94,14 +93,13 @@ abstract final class FontFiles {
   static int _revision = 0;
 
   /// Reads the bundled fonts, by file name. Until then, text has no outline.
-  static Future<Map<String, Uint8List>> load() async =>
-      _bundled ??= {
-        for (final cuts in bundledFonts.values)
-          for (final name in cuts.values)
-            name: Uint8List.sublistView(
-              await rootBundle.load('assets/fonts/$name.ttf'),
-            ),
-      };
+  static Future<Map<String, Uint8List>> load() async => _bundled ??= {
+    for (final cuts in bundledFonts.values)
+      for (final name in cuts.values)
+        name: Uint8List.sublistView(
+          await rootBundle.load('assets/fonts/$name.ttf'),
+        ),
+  };
 
   /// The font of [span] and those that step in after it, a `null` among them
   /// stands for the emoji of the system. No list if the font comes from the
@@ -133,10 +131,10 @@ abstract final class FontFiles {
     final cut = closestCut(cuts, weight, italic: italic);
     final OutlineFont? font;
     if (loaded.isNotEmpty) {
-      font = _loadedFonts.putIfAbsent(
-        (family, cut),
-        () => OutlineFont.read(LoadedFonts.fileOf(family, cut)!.bytes),
-      );
+      font = _loadedFonts.putIfAbsent((
+        family,
+        cut,
+      ), () => OutlineFont.read(LoadedFonts.fileOf(family, cut)!.bytes));
     } else {
       final name = bundled![cut]!;
       final bytes = _bundled?[name];

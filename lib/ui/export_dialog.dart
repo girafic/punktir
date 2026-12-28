@@ -70,11 +70,10 @@ class _ExportDialogState extends State<ExportDialog> {
     if (items.isEmpty) {
       return PpDialog(
         title: widget.title,
-        text:
-            tr(
-              'There are no elements with export settings. You can add them '
-              'in the Design tab under “Export”.',
-            ),
+        text: tr(
+          'There are no elements with export settings. You can add them '
+          'in the Design tab under “Export”.',
+        ),
         actions: [PpButton(label: tr('Close'), onTap: _close)],
       );
     }
@@ -118,10 +117,10 @@ class _ExportDialogState extends State<ExportDialog> {
                     ),
                     Expanded(
                       child: Text(
-                        tr(
-                          '{0} of {1} elements selected',
-                          [_chosen.length, items.length],
-                        ),
+                        tr('{0} of {1} elements selected', [
+                          _chosen.length,
+                          items.length,
+                        ]),
                         style: type.bodySmall,
                       ),
                     ),

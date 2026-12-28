@@ -59,9 +59,9 @@ Future<void> main() async {
       for (final page in pages.take(3)) {
         edited = edited.withPage(await _TileCheck(document, page, say).run());
       }
-      File('$folder/written/$name').writeAsBytesSync(
-        await PenpotPackage.write(edited),
-      );
+      File(
+        '$folder/written/$name',
+      ).writeAsBytesSync(await PenpotPackage.write(edited));
     } on Object catch (error, stack) {
       say('  ABORTED $error\n$stack');
     }
@@ -93,10 +93,7 @@ class _TileCheck {
     if (all == null || largest == null) return page;
     // Tiles lie on whole pixels.
     Camera even(Camera camera) => Camera(
-      pan: Offset(
-        camera.pan.dx.roundToDouble(),
-        camera.pan.dy.roundToDouble(),
-      ),
+      pan: Offset(camera.pan.dx.roundToDouble(), camera.pan.dy.roundToDouble()),
       zoom: camera.zoom,
     );
     final whole = even(Camera.fit(all, _size));

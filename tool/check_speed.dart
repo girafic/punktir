@@ -160,16 +160,12 @@ class _SpeedCheck {
     }
     if (board == null) return;
     final middle = board.selrect.center;
-    Camera at(double zoom) => Camera(
-      zoom: zoom,
-      pan: const Offset(700, 400) - middle * zoom,
-    );
+    Camera at(double zoom) =>
+        Camera(zoom: zoom, pan: const Offset(700, 400) - middle * zoom);
     final near = math.max(1.0, all.zoom);
     await _phase('  zoom in', (i) {
       final part = i / 59;
-      controller.camera.value = at(
-        all.zoom * math.pow(near / all.zoom, part),
-      );
+      controller.camera.value = at(all.zoom * math.pow(near / all.zoom, part));
     });
     await _phase('  pan at 100 %', (i) {
       controller.camera.value = at(near).panned(Offset(0, -6.0 * i));

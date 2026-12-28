@@ -69,16 +69,13 @@ class SwapEditor {
         }
         final main = _mainIn(next, item);
         if (main == null) {
-          notice =
-              tr(
-                'The main component of “{0}” is missing in this file.',
-                [item.name],
-              );
+          notice = tr('The main component of “{0}” is missing in this file.', [
+            item.name,
+          ]);
           break;
         }
         if (swapLoops(page, copy, main.page, main.shape)) {
-          notice =
-              tr("Components can't be nested inside themselves.");
+          notice = tr("Components can't be nested inside themselves.");
           continue;
         }
         next = next.withPage(

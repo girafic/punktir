@@ -263,7 +263,11 @@ void main() {
     await tester.tap(find.text('ASSETS'));
     await tester.pumpAndSettle();
     await shoot(tester, '29-library-closed');
-    for (final section in ['TYPOGRAPHIES (2)', 'COLORS (6)', 'COMPONENTS (2)']) {
+    for (final section in [
+      'TYPOGRAPHIES (2)',
+      'COLORS (6)',
+      'COMPONENTS (2)',
+    ]) {
       await tester.tap(find.text(section));
       await tester.pumpAndSettle();
     }
@@ -279,9 +283,7 @@ void main() {
     await shoot(tester, '30-typography');
   });
 
-  testWidgets('crop an image, and fills of a text selection', (
-    tester,
-  ) async {
+  testWidgets('crop an image, and fills of a text selection', (tester) async {
     final controller = await start(tester, const Size(1440, 900), demo: false);
     controller.open(blankDocument('Cropping', newId));
     await tester.pumpAndSettle();
@@ -1769,9 +1771,7 @@ void main() {
 
     await tap(find.bySemanticsLabel('Select color').first);
     await tap(
-      find.byWidgetPredicate(
-        (w) => w is PpSelect && w.label == 'Color source',
-      ),
+      find.byWidgetPredicate((w) => w is PpSelect && w.label == 'Color source'),
     );
     await tap(find.text('Colors on this page').last);
     await shoot(tester, '66-color');
@@ -1783,9 +1783,7 @@ void main() {
     await tap(button('Grid view'));
     await tap(button('RGBA'));
     await tap(
-      find.byWidgetPredicate(
-        (w) => w is PpSelect && w.label == 'Color type',
-      ),
+      find.byWidgetPredicate((w) => w is PpSelect && w.label == 'Color type'),
     );
     await tap(find.text('Gradient').last);
     await tap(button('Add color stop'));

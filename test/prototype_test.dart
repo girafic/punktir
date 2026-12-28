@@ -70,7 +70,12 @@ void main() {
         const Rect.fromLTWH(20, 500, 100, 40),
         start,
       ),
-      make('close', EditorTool.rect, const Rect.fromLTWH(810, 10, 20, 20), menu),
+      make(
+        'close',
+        EditorTool.rect,
+        const Rect.fromLTWH(810, 10, 20, 20),
+        menu,
+      ),
       make(
         'free',
         EditorTool.rect,
@@ -308,7 +313,11 @@ void main() {
       final overlay = player.overlays.single;
       player.clickOutside(overlay);
       expect(overlay.closing!.direction, 'left');
-      expect(player.overlays, hasLength(1), reason: 'the movement is still running');
+      expect(
+        player.overlays,
+        hasLength(1),
+        reason: 'the movement is still running',
+      );
       player.closed(overlay);
       expect(player.overlays, isEmpty);
     });

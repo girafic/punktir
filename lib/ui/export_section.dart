@@ -76,10 +76,7 @@ class _ExportSectionState extends State<ExportSection> {
       ),
       children: [
         if (mixed)
-          MixedRow(
-            label: tr('Remove export'),
-            onRemove: () => _set(const []),
-          )
+          MixedRow(label: tr('Remove export'), onRemove: () => _set(const []))
         else
           for (final (index, spec) in specs.indexed) _row(specs, index, spec),
         if (specs.isNotEmpty || mixed)

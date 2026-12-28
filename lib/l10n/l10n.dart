@@ -73,9 +73,8 @@ class AppLanguage {
       final found =
           switch ((code, locale.scriptCode, region)) {
             // Taiwan, Hong Kong and Macau write traditional characters.
-            ('zh', 'Hant', _) || ('zh', null, 'tw' || 'hk' || 'mo') => of(
-              'zh_hant',
-            ),
+            ('zh', 'Hant', _) ||
+            ('zh', null, 'tw' || 'hk' || 'mo') => of('zh_hant'),
             ('zh', _, _) => of('zh_cn'),
             ('nb' || 'no' || 'nn', _, _) => of('nb_no'),
             ('pt', _, 'br') => of('pt_br'),
@@ -110,7 +109,11 @@ abstract final class L10n {
     _set(language, texts, dates);
   }
 
-  static void _set(AppLanguage language, Map<String, String> texts, Json dates) {
+  static void _set(
+    AppLanguage language,
+    Map<String, String> texts,
+    Json dates,
+  ) {
     _language = language;
     _texts = texts;
     _dates = dates;
@@ -122,9 +125,7 @@ abstract final class L10n {
     // `loadString` would use an isolate of its own for this much text, which
     // takes longer at startup than reading it.
     final bytes = await rootBundle.load('assets/l10n/${language.code}.json');
-    final json = asJson(
-      jsonDecode(utf8.decode(Uint8List.sublistView(bytes))),
-    )!;
+    final json = asJson(jsonDecode(utf8.decode(Uint8List.sublistView(bytes))))!;
     return (
       texts: (json['texts']! as Map).cast<String, String>(),
       dates: asJson(json['dates'])!,

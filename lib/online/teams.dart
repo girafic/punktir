@@ -120,12 +120,10 @@ extension TeamCommands on PenpotClient {
     ];
   }
 
-  Future<void> setRole(String teamId, String memberId, TeamRole role) =>
-      ask('update-team-member-role', {
-        'teamId': teamId,
-        'memberId': memberId,
-        'role': role.name,
-      });
+  Future<void> setRole(String teamId, String memberId, TeamRole role) => ask(
+    'update-team-member-role',
+    {'teamId': teamId, 'memberId': memberId, 'role': role.name},
+  );
 
   Future<void> removeMember(String teamId, String memberId) =>
       ask('delete-team-member', {'teamId': teamId, 'memberId': memberId});
@@ -150,15 +148,12 @@ extension TeamCommands on PenpotClient {
         ],
       });
 
-  Future<void> setInvitationRole(
-    String teamId,
-    String email,
-    TeamRole role,
-  ) => ask('update-team-invitation-role', {
-    'teamId': teamId,
-    'email': email,
-    'role': role.name,
-  });
+  Future<void> setInvitationRole(String teamId, String email, TeamRole role) =>
+      ask('update-team-invitation-role', {
+        'teamId': teamId,
+        'email': email,
+        'role': role.name,
+      });
 
   Future<void> withdrawInvitation(String teamId, String email) =>
       ask('delete-team-invitation', {'teamId': teamId, 'email': email});

@@ -58,9 +58,7 @@ class PluginShelf extends ChangeNotifier {
   Future<void> follow() async {
     try {
       await _saving;
-      final json = asJson(
-        jsonDecode(await (await _file()).readAsString()),
-      );
+      final json = asJson(jsonDecode(await (await _file()).readAsString()));
       if (json == null || _isDisposed) return;
       final before = jsonEncode([for (final it in _installed) it.toJson()]);
       if (jsonEncode(json['plugins']) == before) return;

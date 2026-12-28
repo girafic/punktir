@@ -303,10 +303,10 @@ class LibraryFiles {
       return tr('“{0}” is the open file itself.', [name]);
     }
     if (expected != null && id != expected) {
-      return tr(
-        '“{0}” is a different file than “{1}”.',
-        [name, document.fileName(expected)],
-      );
+      return tr('“{0}” is a different file than “{1}”.', [
+        name,
+        document.fileName(expected),
+      ]);
     }
     // The pages of a library can disappear when it is replaced.
     if (_editor.page!.fileId != document.mainFileId) _editor.selectPage(0);
@@ -359,10 +359,10 @@ class LibraryFiles {
             if (_uses(shape, id)) shape,
     ];
     if (uses.isNotEmpty) {
-      return tr(
-        '“{0}” is still in use, for example by “{1}”.',
-        [name, uses.first.name],
-      );
+      return tr('“{0}” is still in use, for example by “{1}”.', [
+        name,
+        uses.first.name,
+      ]);
     }
     if (document.pages.any(
       (page) =>

@@ -409,60 +409,48 @@ void main() {
       expect(content, contains('1 0 0 1 0 4 cm'));
     });
 
-    test(
-      'PDF: embedded SVG as shapes, with text in it as an image',
-      () async {
-        final rect = await create({
-          'type': 'rect',
-          'width': 1000,
-          'height': 600,
-        });
-        Shape raw(Map<String, Object?> node) => rect.patched({
-          'type': 'svg-raw',
-          'fills': const <Object>[],
-          'content': node,
-          'svgViewbox': const {'x': 0, 'y': 0, 'width': 500, 'height': 300},
-        });
-        Future<String> pdf(Shape shape) async {
-          final page = editor.page!.withShapes({shape.id: shape});
-          renderer.attach(editor.document!);
-          return _open(
-            await exportPdf(
-              editor.document!,
-              page,
-              [shape],
-              title: 'SVG',
-              renderer: renderer,
-            ),
-          );
-        }
-
-        final path = await pdf(
-          raw({
-            'tag': 'path',
-            'attrs': {'d': 'M10 10H60V40Z', 'fill': '#ff8000'},
-          }),
+    test('PDF: embedded SVG as shapes, with text in it as an image', () async {
+      final rect = await create({'type': 'rect', 'width': 1000, 'height': 600});
+      Shape raw(Map<String, Object?> node) => rect.patched({
+        'type': 'svg-raw',
+        'fills': const <Object>[],
+        'content': node,
+        'svgViewbox': const {'x': 0, 'y': 0, 'width': 500, 'height': 300},
+      });
+      Future<String> pdf(Shape shape) async {
+        final page = editor.page!.withShapes({shape.id: shape});
+        renderer.attach(editor.document!);
+        return _open(
+          await exportPdf(
+            editor.document!,
+            page,
+            [shape],
+            title: 'SVG',
+            renderer: renderer,
+          ),
         );
-        expect(path, isNot(contains('/Subtype /Image')));
-        expect(path, contains('1 0.502 0 rg'));
+      }
 
-        final text = await pdf(
-          raw({
-            'tag': 'text',
-            'attrs': {
-              'x': '20',
-              'y': '40',
-              'fill': '#000000',
-              'fontSize': '16',
-            },
-            'content': ['Word'],
-          }),
-        );
-        // Only the word, not the whole area.
-        final width = RegExp(r'/Subtype /Image /Width (\d+)').firstMatch(text)!;
-        expect(int.parse(width[1]!), lessThan(1000));
-      },
-    );
+      final path = await pdf(
+        raw({
+          'tag': 'path',
+          'attrs': {'d': 'M10 10H60V40Z', 'fill': '#ff8000'},
+        }),
+      );
+      expect(path, isNot(contains('/Subtype /Image')));
+      expect(path, contains('1 0.502 0 rg'));
+
+      final text = await pdf(
+        raw({
+          'tag': 'text',
+          'attrs': {'x': '20', 'y': '40', 'fill': '#000000', 'fontSize': '16'},
+          'content': ['Word'],
+        }),
+      );
+      // Only the word, not the whole area.
+      final width = RegExp(r'/Subtype /Image /Width (\d+)').firstMatch(text)!;
+      expect(int.parse(width[1]!), lessThan(1000));
+    });
 
     test('PDF: as an image, text keeps what sticks out of its box', () async {
       final text = await create({

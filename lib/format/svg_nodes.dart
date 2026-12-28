@@ -27,7 +27,10 @@ void writeSvgNode(Json node, StringBuffer out) {
   writeSvgContent(node, body);
   writeSvgTag(
     tag,
-    {...svgNodeAttrs(node), if (node['id'] is String) 'id': node['id'] as String},
+    {
+      ...svgNodeAttrs(node),
+      if (node['id'] is String) 'id': node['id'] as String,
+    },
     '$body',
     out,
   );

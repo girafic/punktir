@@ -180,8 +180,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   final GlobalKey<EditorViewportState> _viewport = GlobalKey();
   late final LayerSearch _search = LayerSearch(
     _controller,
-    onReveal: () =>
-        afterFrame(() => _viewport.currentState?.showSelection()),
+    onReveal: () => afterFrame(() => _viewport.currentState?.showSelection()),
   );
 
   McpServer? get _server => widget.server;
@@ -660,8 +659,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   Future<void> _goTo(TabStart start) async {
     if (_tabs.at(start.place) case final tab?) {
       _tabs.select(tab);
-      if (start is ViewStart ||
-          start is ServerFileStart && start.hasGoal) {
+      if (start is ViewStart || start is ServerFileStart && start.hasGoal) {
         tab.view?.begin(start);
       }
       return;
@@ -965,9 +963,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       );
     }
     if (now != path) await recent.remove(path);
-    await _goTo(
-      DeviceFileStart(OpenedFile(file.name, file.bytes, path: now)),
-    );
+    await _goTo(DeviceFileStart(OpenedFile(file.name, file.bytes, path: now)));
   });
 
   static const List<String> _graphicEndings = [
@@ -1020,9 +1016,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       return;
     }
     if (_controller.document == null) {
-      return _notify(
-        tr('Open a file first, then you can drop images.'),
-      );
+      return _notify(tr('Open a file first, then you can drop images.'));
     }
     unawaited(
       _guard(() async => _place(await FileGateway.graphicsAt(graphics), at)),
@@ -1277,10 +1271,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   /// Shows the dashboard in a tab of its own, with the files of a project if
   /// given.
   void _openProject(String? projectId) => _tabs.open(
-    DashboardStart(
-      teamId: _remoteFile?.file.teamId,
-      projectId: projectId,
-    ),
+    DashboardStart(teamId: _remoteFile?.file.teamId, projectId: projectId),
     from: widget.tab,
   );
 
@@ -1315,9 +1306,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     final image = images.single;
     // Penpot does not accept more in this place.
     if (!const {'image/png', 'image/jpeg'}.contains(image.mimeType)) {
-      throw PenpotFormatException(
-        tr('Only a PNG or JPEG image works here.'),
-      );
+      throw PenpotFormatException(tr('Only a PNG or JPEG image works here.'));
     }
     await use(image.bytes, image.mimeType);
   });
@@ -1355,9 +1344,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       final file = await _dash.createFile(project);
       if (file != null) await _goTo(_startOf(file));
     }),
-    import: (project) => _guard(
-      () async => _import(project, await FileGateway.openPackages()),
-    ),
+    import: (project) =>
+        _guard(() async => _import(project, await FileGateway.openPackages())),
     download: (files) => _guard(() async {
       for (final file in files) {
         _progress(tr('Loading “{0}”…', [file.name]));
@@ -1379,9 +1367,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       final path = await FileGateway.saveAs(file.name, file.bytes);
       if (path != null) _notify(tr('Saved: {0}', [FileGateway.shown(path)]));
     }),
-    choosePhoto: (team) => _choosePhoto(
-      (bytes, type) => _dash.setTeamPhoto(team, bytes, type),
-    ),
+    choosePhoto: (team) =>
+        _choosePhoto((bytes, type) => _dash.setTeamPhoto(team, bytes, type)),
     chooseAccountPhoto: () => _choosePhoto(_dash.setAccountPhoto),
     logIn: () => _guard(() => logIn(context, _online)),
     addAccount: () => _guard(() => addAccount(context, _online)),
@@ -1417,12 +1404,11 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     );
   }
 
-  ServerFileStart _startOf(DashFile file) =>
-      ServerFileStart(
-        file,
-        origin: _dash.nameOf(file.projectId),
-        account: _online.current?.id,
-      );
+  ServerFileStart _startOf(DashFile file) => ServerFileStart(
+    file,
+    origin: _dash.nameOf(file.projectId),
+    account: _online.current?.id,
+  );
 
   Future<void> _openShared(ServerFileStart start) async {
     final file = start.file;
@@ -1629,12 +1615,11 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     final agreed = await askToAgree(
       viewer ?? context,
       title: tr('Restore version'),
-      text:
-          tr(
-            'Do you want to restore “{0}”? This applies to everyone who works '
-            'on the file. Its current state is kept as an autosaved version.',
-            [version.title],
-          ),
+      text: tr(
+        'Do you want to restore “{0}”? This applies to everyone who works '
+        'on the file. Its current state is kept as an autosaved version.',
+        [version.title],
+      ),
       label: tr('Restore'),
     );
     if (!agreed || !mounted) return;
@@ -1651,22 +1636,23 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   Future<bool> _mayChange(Set<String> ids) async {
     final document = _controller.document;
     if (!mounted || document == null) return false;
-    final names = [for (final id in ids) tr('“{0}”', [document.fileName(id)])];
+    final names = [
+      for (final id in ids) tr('“{0}”', [document.fileName(id)]),
+    ];
     return askToAgree(
       context,
       title: ids.length == 1
           ? tr('Change shared library?')
           : tr('Change shared libraries?'),
-      text:
-          tr(
-            'You have also changed {0}. This may affect other files that use '
-            '{1}. Before that, the version “{2}” is created there.',
-            [
-              names.join(', '),
-              ids.length == 1 ? tr('this library') : tr('these libraries'),
-              RemoteDocument.versionLabel,
-            ],
-          ),
+      text: tr(
+        'You have also changed {0}. This may affect other files that use '
+        '{1}. Before that, the version “{2}” is created there.',
+        [
+          names.join(', '),
+          ids.length == 1 ? tr('this library') : tr('these libraries'),
+          RemoteDocument.versionLabel,
+        ],
+      ),
       label: tr('Save'),
     );
   }
@@ -1678,13 +1664,12 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     final choice = await askAboutRemote(
       context,
       title: tr('Changed on the server'),
-      text:
-          tr(
-            'Somebody else has saved “{0}” in the meantime. The editor can '
-            'take over these changes and save yours with them. If both of you '
-            'changed the same thing, your version applies.',
-            [_controller.document!.name],
-          ),
+      text: tr(
+        'Somebody else has saved “{0}” in the meantime. The editor can '
+        'take over these changes and save yours with them. If both of you '
+        'changed the same thing, your version applies.',
+        [_controller.document!.name],
+      ),
       update: tr('Merge'),
     );
     if (choice == null) return false;
@@ -1752,14 +1737,11 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     if (_isLeaving) return true;
     final follows = await _followUpload(client, project, document, ids);
     _notify(
-      tr(
-        '“{0}” is now in “{1}”.{2}',
-        [
-          document.name,
-          project.name,
-          follows ? tr(' From now on it is saved there.') : '',
-        ],
-      ),
+      tr('“{0}” is now in “{1}”.{2}', [
+        document.name,
+        project.name,
+        follows ? tr(' From now on it is saved there.') : '',
+      ]),
     );
     return true;
   }
@@ -2140,15 +2122,12 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       }
       final sets = read.library.sets.length;
       _notify(
-        tr(
-          '{0} {1} imported in {2} {3}.',
-          [
-            read.count,
-            read.count == 1 ? tr('token') : tr('tokens'),
-            sets,
-            sets == 1 ? tr('set') : tr('sets'),
-          ],
-        ),
+        tr('{0} {1} imported in {2} {3}.', [
+          read.count,
+          read.count == 1 ? tr('token') : tr('tokens'),
+          sets,
+          sets == 1 ? tr('set') : tr('sets'),
+        ]),
       );
       if (read.skipped.isNotEmpty && mounted) {
         await showSkippedTokens(context, read.skipped);
@@ -3156,8 +3135,9 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       final VoidCallback? action = switch (key) {
         LogicalKeyboardKey.keyH => () => paths.flip(horizontal: true),
         LogicalKeyboardKey.keyV => () => paths.flip(horizontal: false),
-        LogicalKeyboardKey.delete || LogicalKeyboardKey.backspace =>
-          () => _run(() => paths.deleteNodes(tears: true)),
+        LogicalKeyboardKey.delete || LogicalKeyboardKey.backspace => () => _run(
+          () => paths.deleteNodes(tears: true),
+        ),
         _ => null,
       };
       if (action == null) return false;
@@ -3220,8 +3200,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       LogicalKeyboardKey.keyA when !shift => _selectAll,
       LogicalKeyboardKey.keyJ when _controller.paths.isActive && !shift =>
         _controller.paths.merge,
-      LogicalKeyboardKey.quoteSingle ||
-      LogicalKeyboardKey.numberSign when _controller.paths.isActive && !shift =>
+      LogicalKeyboardKey.quoteSingle || LogicalKeyboardKey.numberSign
+          when _controller.paths.isActive && !shift =>
         _controller.paths.toggleSnapping,
       LogicalKeyboardKey.keyA when _controller.paths.isActive && shift =>
         () => _controller.paths.select(const {}),
@@ -3317,11 +3297,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     final isArea = grids.formsArea;
     return [
       if (grids.selection.length > 1)
-        MenuEntry(
-          tr('Merge cells'),
-          () => _run(grids.merge),
-          enabled: isArea,
-        )
+        MenuEntry(tr('Merge cells'), () => _run(grids.merge), enabled: isArea)
       else
         MenuEntry(tr('Create area'), () => _run(grids.createArea)),
       MenuEntry(
@@ -3375,10 +3351,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       _menuGrid = null;
     }
     if (_controller.isReadOnly) {
-      return [
-        _interfaceEntry(),
-        if (_controller.focus.isActive) _focusEntry(),
-      ];
+      return [_interfaceEntry(), if (_controller.focus.isActive) _focusEntry()];
     }
     if (_menuGuide case final guide?) {
       return [
@@ -3724,9 +3697,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       if (creates && _controller.selection.length > 1)
         MenuEntry(
           tr('Create multiple components'),
-          () => _run(
-            () => _controller.createComponentFromSelection(each: true),
-          ),
+          () =>
+              _run(() => _controller.createComponentFromSelection(each: true)),
         ),
       if (variants.canCreate)
         MenuEntry(tr('Create variant'), variants.create, keys: keys),
@@ -4150,12 +4122,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       (tr('Libraries & Templates'), 'https://penpot.app/libraries-templates'),
     ])
       MenuEntry(label, () => unawaited(openLink(address))),
-    MenuEntry(
-      tr('Keyboard shortcuts'),
-      _toggleShortcuts,
-      keys: '?',
-      gap: true,
-    ),
+    MenuEntry(tr('Keyboard shortcuts'), _toggleShortcuts, keys: '?', gap: true),
     MenuEntry(tr('Show demo'), _openDemo),
   ];
 
@@ -4219,8 +4186,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
                         _showRight &&
                         (!tiny ||
                             _asksForRight ||
-                            !isTouchDevice &&
-                                _controller.selection.isNotEmpty);
+                            !isTouchDevice && _controller.selection.isNotEmpty);
                     final leftWidth = !left || tiny
                         ? 0.0
                         : narrow
@@ -4363,7 +4329,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   /// beside it.
   bool _fillsWithBar(BuildContext context, {required bool left}) {
     final width = MediaQuery.sizeOf(context).width;
-    return _hasBarBelow && width - (left && width >= 640 ? kPanelWidth : 0) < 760;
+    return _hasBarBelow &&
+        width - (left && width >= 640 ? kPanelWidth : 0) < 760;
   }
 
   /// The canvas and what floats above it.
@@ -4808,12 +4775,10 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       ),
       if (_showsShortcuts)
         Expanded(
-          child: ShortcutPanel(
-            settings: _settings,
-            onClose: _toggleShortcuts,
-          ),
+          child: ShortcutPanel(settings: _settings, onClose: _toggleShortcuts),
         )
-      else ..._leftTabs(context),
+      else
+        ..._leftTabs(context),
     ],
   );
 

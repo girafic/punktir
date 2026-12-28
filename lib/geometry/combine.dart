@@ -331,9 +331,7 @@ class _Combiner {
     // horizontally or vertically, depending on what is closer.
     final normal = Offset(-along.dy, along.dx);
     final isLevel = normal.dx.abs() >= normal.dy.abs();
-    final ray = isLevel
-        ? Offset(normal.dx.sign, 0)
-        : Offset(0, normal.dy.sign);
+    final ray = isLevel ? Offset(normal.dx.sign, 0) : Offset(0, normal.dy.sign);
     final up = Offset(ray.dy, -ray.dx);
     final right = List.filled(shapes.length, 0);
     for (final other in isLevel ? rows.at(origin.dy) : columns.at(origin.dx)) {

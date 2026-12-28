@@ -49,10 +49,9 @@ class Webhook {
     'ssl-validation-error' => tr('Error on SSL validation.'),
     'timeout' => tr('Timeout'),
     'connection-error' => tr('Connection error, URL not reachable'),
-    _ when code.startsWith('unexpected-status') => tr(
-      'Unexpected status {0}',
-      [code.split(':').last.trim()],
-    ),
+    _ when code.startsWith('unexpected-status') => tr('Unexpected status {0}', [
+      code.split(':').last.trim(),
+    ]),
     _ when code.startsWith('blocked-request') => tr(
       'Connection error, URL not reachable',
     ),

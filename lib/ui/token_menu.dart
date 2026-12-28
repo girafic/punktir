@@ -37,10 +37,7 @@ class TokenMenu {
     ...MenuEntry.block([
       if (onEdit case final onEdit?) ...[
         MenuEntry(tr('Edit token'), onEdit),
-        MenuEntry(
-          tr('Duplicate token'),
-          () => _tell(_tokens.copy(_token)),
-        ),
+        MenuEntry(tr('Duplicate token'), () => _tell(_tokens.copy(_token))),
       ],
       MenuEntry(
         tr('Copy token path'),
@@ -107,10 +104,7 @@ class TokenMenu {
   }, hint: tr('Radius'));
 
   List<MenuEntry> get _sizing => _parts([
-    _allOrOne({
-      'width': tr('Width'),
-      'height': tr('Height'),
-    }, hint: tr('Size')),
+    _allOrOne({'width': tr('Width'), 'height': tr('Height')}, hint: tr('Size')),
     _allOrOne({
       'layoutItemMinW': tr('Min width'),
       'layoutItemMinH': tr('Min height'),
@@ -143,8 +137,7 @@ class TokenMenu {
   /// Only boards and rectangles have a width for every side.
   List<MenuEntry> get _strokes {
     final hasSides = _tokens.shapes.every(
-      (shape) =>
-          shape.type == ShapeType.rect || shape.type == ShapeType.frame,
+      (shape) => shape.type == ShapeType.rect || shape.type == ShapeType.frame,
     );
     if (hasSides) {
       return _allOrOne({
@@ -182,7 +175,10 @@ class TokenMenu {
   };
 
   /// All of them at once or one by one.
-  List<MenuEntry> _allOrOne(Map<String, String> places, {required String hint}) {
+  List<MenuEntry> _allOrOne(
+    Map<String, String> places, {
+    required String hint,
+  }) {
     final labels = _usable(places);
     if (labels.isEmpty) return const [];
     final attrs = labels.keys.toSet();

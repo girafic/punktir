@@ -320,9 +320,7 @@ class _ThemesDialogState extends State<ThemesDialog> {
   }
 
   void _toggle(Iterable<String> sets, bool active) => setState(
-    () => _sets = active
-        ? {..._sets, ...sets}
-        : _sets.difference(sets.toSet()),
+    () => _sets = active ? {..._sets, ...sets} : _sets.difference(sets.toSet()),
   );
 
   Widget _backButton(PpTheme theme) => Align(

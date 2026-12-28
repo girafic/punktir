@@ -178,9 +178,8 @@ class _FileCheck {
   Future<FontStore> _fonts(FontCatalog catalog) async {
     final own = Directory('$folder/fonts');
     if (!own.existsSync()) return FontStore()..start(Future.value(catalog));
-    final store = FontStore(
-      folder: () async => Directory('$folder/font-cache'),
-    )..start(Future.value(catalog));
+    final store = FontStore(folder: () async => Directory('$folder/font-cache'))
+      ..start(Future.value(catalog));
     for (final family in own.listSync().whereType<Directory>()) {
       await store.addOwn([
         for (final cut in family.listSync().whereType<File>())

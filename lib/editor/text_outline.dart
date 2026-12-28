@@ -96,7 +96,8 @@ PathData textStrokeAreaOf(Shape shape, StrokeSpec stroke) {
 
   return pathOfLoops([
     for (final group in touching([
-      for (final sign in signs) boxOf(Outline(lineOf(sign.form)))?.shift(sign.at),
+      for (final sign in signs)
+        boxOf(Outline(lineOf(sign.form)))?.shift(sign.at),
     ]))
       if ([for (final i in group) signs[i]] case final near)
         if (near case [final sign])

@@ -111,16 +111,16 @@ void main() {
       ['layer-effects-group'],
     );
     expect(
-      named('Corner radii').patched({'opacity': .5}, touch: 'x').json['touched'],
+      named(
+        'Corner radii',
+      ).patched({'opacity': .5}, touch: 'x').json['touched'],
       isNull,
     );
   });
 
   test('what is only shown as moved lies where it would be worked out', () {
     final other = EditorController()
-      ..open(
-        PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()),
-      )
+      ..open(PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()))
       ..glidesFrom = 1 << 30;
     addTearDown(other.dispose);
     editor.glidesFrom = 1;
@@ -184,9 +184,7 @@ void main() {
 
   test('what is only shown in another board is the same there too', () {
     final other = EditorController()
-      ..open(
-        PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()),
-      )
+      ..open(PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()))
       ..glidesFrom = 1 << 30;
     addTearDown(other.dispose);
     editor.glidesFrom = 1;
@@ -302,10 +300,7 @@ void main() {
     final board = named('Fills');
     editor.apply('Fill', {
       board.id: board.patched({
-        'shapes': [
-          ...board.children,
-          for (var i = 0; i < 400; i++) 'Dot $i',
-        ],
+        'shapes': [...board.children, for (var i = 0; i < 400; i++) 'Dot $i'],
       }),
       for (var i = 0; i < 400; i++)
         'Dot $i': Shape({
@@ -378,18 +373,21 @@ void main() {
     editor.cancelInteraction();
   });
 
-  test('a click selects the group, a double click the child, Cmd click directly', () {
-    final tester = PageHitTester(editor.page!, tolerance: 1);
-    final chain = tester.chainAt(const Offset(560, 360));
-    expect(chain.map((s) => s.name), ['Fills', 'Group 50 %', 'B']);
-    final group = tester.target(chain, selection: const {})!;
-    expect(group.name, 'Group 50 %');
-    expect(
-      tester.target(chain, selection: {group.id}, descend: true)!.name,
-      'B',
-    );
-    expect(tester.target(chain, selection: const {}, deep: true)!.name, 'B');
-  });
+  test(
+    'a click selects the group, a double click the child, Cmd click directly',
+    () {
+      final tester = PageHitTester(editor.page!, tolerance: 1);
+      final chain = tester.chainAt(const Offset(560, 360));
+      expect(chain.map((s) => s.name), ['Fills', 'Group 50 %', 'B']);
+      final group = tester.target(chain, selection: const {})!;
+      expect(group.name, 'Group 50 %');
+      expect(
+        tester.target(chain, selection: {group.id}, descend: true)!.name,
+        'B',
+      );
+      expect(tester.target(chain, selection: const {}, deep: true)!.name, 'B');
+    },
+  );
 
   test('without a fill only the stroke is hit', () {
     final page = editor.page!;
@@ -465,9 +463,7 @@ void main() {
 
   test('outside of mask and board clip there is no hit', () {
     final tester = PageHitTester(editor.page!, tolerance: 0);
-    expect(tester.chainAt(const Offset(33, 329)).map((s) => s.name), [
-      'Fills',
-    ]);
+    expect(tester.chainAt(const Offset(33, 329)).map((s) => s.name), ['Fills']);
     expect(tester.chainAt(const Offset(1010, 505)).last.name, 'Nested');
   });
 }

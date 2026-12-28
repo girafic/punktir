@@ -667,9 +667,7 @@ class _ServerCheck {
       if (_cases.keys.first == name) {
         final page = first.editor.page!;
         syncs.first.room!.movePointer(page, const Offset(12.5, -40), 2);
-        await _until(
-          () => syncs.last.room!.pointersOn(page.id).isNotEmpty,
-        );
+        await _until(() => syncs.last.room!.pointersOn(page.id).isNotEmpty);
         _expect(
           'cursor',
           isRight:
@@ -694,9 +692,7 @@ class _ServerCheck {
         final watch = Stopwatch()..start();
         await _until(() => !first.editor.isDirty && differences().isEmpty);
         waits.add(watch.elapsedMilliseconds);
-        found.addAll(
-          differences().map((line) => 'Step ${index + 1}: $line'),
-        );
+        found.addAll(differences().map((line) => 'Step ${index + 1}: $line'));
         if (found.isNotEmpty) break;
       }
       say(
@@ -847,7 +843,10 @@ class _ServerCheck {
     final shelf = await open(shelfFile);
     final app = await open(appFile);
     final id = shelfFile.id;
-    Shape named(_Window window, String name) => window.editor.page!.objects
+    Shape named(_Window window, String name) => window
+        .editor
+        .page!
+        .objects
         .values
         .firstWhere((shape) => shape.name == name);
     String fillOf(String name) =>
@@ -936,8 +935,7 @@ class _ServerCheck {
         isRight: app.editor.page!
             .subtreeOf(copy)
             .any(
-              (shape) =>
-                  shape.rawFills.any((f) => f['fillColor'] == '#ABCDEF'),
+              (shape) => shape.rawFills.any((f) => f['fillColor'] == '#ABCDEF'),
             ),
       );
       await _until(() => !app.editor.isDirty);
@@ -1010,10 +1008,7 @@ class _ServerCheck {
       );
       app.editor.undo();
       await _until(() => !colorsIn(shelf, 'Box').contains('#AA00AA'));
-      _expect(
-        'back too',
-        isRight: !colorsIn(shelf, 'Box').contains('#AA00AA'),
-      );
+      _expect('back too', isRight: !colorsIn(shelf, 'Box').contains('#AA00AA'));
       await _until(() => !app.editor.isDirty);
 
       await recolor('#00FF00', '#FFFF00');
@@ -1049,10 +1044,7 @@ class _ServerCheck {
         isRight:
             app.editor.libraries.linked.isEmpty &&
             fillOf('Fill') == '#0000FF' &&
-            !named(
-              app,
-              'Fill',
-            ).rawFills.last.containsKey('fillColorRefFile') &&
+            !named(app, 'Fill').rawFills.last.containsKey('fillColorRefFile') &&
             app.editor.page![copy] != null,
       );
       await shelf.desk.share(isShared: false);
@@ -1152,9 +1144,7 @@ class _ServerCheck {
       say('  loaded: ${here.loads} and ${there.loads} times');
       _expect('only loaded once', isRight: here.loads == 1);
       await desk.refresh();
-      say(
-        '  List: ${desk.versions!.map((v) => v.title).join(', ')}',
-      );
+      say('  List: ${desk.versions!.map((v) => v.title).join(', ')}');
       final backup = desk.versions!.where((v) => !v.isPinned).firstOrNull;
       _expect('state before kept', isRight: backup != null);
       if (backup != null) {
@@ -1168,9 +1158,7 @@ class _ServerCheck {
         await desk.pin(backup);
         _expect(
           'pinned',
-          isRight: desk.versions!
-              .firstWhere((v) => v.id == backup.id)
-              .isPinned,
+          isRight: desk.versions!.firstWhere((v) => v.id == backup.id).isPinned,
         );
         await desk.delete(backup);
         _expect(
@@ -1317,9 +1305,7 @@ class _ServerCheck {
         named(desk.filesIn(drafts.id), demoName)!;
     say('  uploaded as “${source.name}”');
     await desk.renameFile(source, 'Check tile');
-    await desk.duplicateFiles([
-      named(desk.filesIn(drafts.id), 'Check tile')!,
-    ]);
+    await desk.duplicateFiles([named(desk.filesIn(drafts.id), 'Check tile')!]);
     final copy = named(desk.filesIn(drafts.id), 'Check tile (copy)');
     _expect('renamed and duplicated', isRight: copy != null);
     final watch = Stopwatch()..start();
@@ -1423,7 +1409,8 @@ class _ServerCheck {
     await visit(DashSection.deleted);
     _expect(
       'in the trash',
-      isRight: (desk.deleted?.length ?? 0) >= 4 &&
+      isRight:
+          (desk.deleted?.length ?? 0) >= 4 &&
           desk.deleted!.every((file) => file.deletedFrom != null),
     );
     final lost = named(desk.deleted, 'Check tile')!;
@@ -1495,10 +1482,7 @@ class _ServerCheck {
           FontFile.parse(single.bytes).family == 'Work Sans',
     );
     await desk.renameFont(sans, 'House font check');
-    _expect(
-      'renamed',
-      isRight: named('House font check')?.cuts.length == 2,
-    );
+    _expect('renamed', isRight: named('House font check')?.cuts.length == 2);
     // A second file of the same family joins the same font.
     desk.addFonts([await asset('WorkSans-500')]);
     await desk.uploadFonts(desk.uploads);
@@ -1685,10 +1669,7 @@ class _ServerCheck {
       mailsInvitations: false,
     );
     await desk.setNotifications(wish);
-    _expect(
-      'Notifications',
-      isRight: desk.profile!.notifications == wish,
-    );
+    _expect('Notifications', isRight: desk.profile!.notifications == wish);
 
     // A new access token has to be valid, a deleted one no longer.
     desk.go(DashSection.accessKeys);
@@ -1704,7 +1685,10 @@ class _ServerCheck {
           key.expires!.difference(DateTime.now()).inDays >= 29,
     );
     final guest = PenpotClient(server: server, token: token!, send: _send);
-    _expect('token is valid', isRight: await guest.account() == 'Check account');
+    _expect(
+      'token is valid',
+      isRight: await guest.account() == 'Check account',
+    );
     await desk.deleteAccessKey(key);
     var isGone = false;
     try {
@@ -1729,10 +1713,7 @@ class _ServerCheck {
     );
     _expect(
       'password changed',
-      isRight: await desk.changePassword(
-        old: _login.password,
-        password: next,
-      ),
+      isRight: await desk.changePassword(old: _login.password, password: next),
     );
     final other = await PenpotClient.login(
       server: server,
@@ -1861,7 +1842,9 @@ class _ServerCheck {
     _expect('deleted', isRight: comments.visible.isEmpty);
     // Stays for trying it out in the interface.
     comments.startDraft(at + const Offset(100, 50));
-    await comments.submitDraft('Something is still missing here, @[${me.name}](${me.id})');
+    await comments.submitDraft(
+      'Something is still missing here, @[${me.name}](${me.id})',
+    );
     await comments.reply(comments.open!, 'See https://penpot.app');
     comments.startDraft(const Offset(5000, 5000));
     await comments.submitDraft('Beside the boards');
@@ -2347,10 +2330,7 @@ class _Comparison {
     }
     Json themes(TokenLibrary library) => {
       for (final theme in library.themes)
-        theme.id: {
-          'path': theme.path,
-          'sets': theme.sets.toList()..sort(),
-        },
+        theme.id: {'path': theme.path, 'sets': theme.sets.toList()..sort()},
     };
     _map('Theme', themes(p), themes(q), const {});
     Json status(TokenLibrary library) => {

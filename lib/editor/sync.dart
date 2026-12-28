@@ -164,11 +164,7 @@ PenpotDocument syncLibraries(
 
 /// Syncs all copies in the file [fileId] completely with the main components of
 /// the library [source], even if it is not known what has changed there.
-PenpotDocument syncFrom(
-  PenpotDocument document,
-  String fileId,
-  String source,
-) {
+PenpotDocument syncFrom(PenpotDocument document, String fileId, String source) {
   final links = _Links(document);
   final next = _syncComponents(
     document,

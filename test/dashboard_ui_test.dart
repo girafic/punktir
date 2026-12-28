@@ -328,10 +328,7 @@ void main() {
   }, variant: _onDesktop);
 
   testWidgets('a double click opens, the header leads back', (tester) async {
-    server.addFile(
-      'Home page',
-      id: PenpotPackage.decode(demo).mainFileId,
-    );
+    server.addFile('Home page', id: PenpotPackage.decode(demo).mainFileId);
     await start(tester);
     await tester.tap(tile('Home page'));
     await tester.pump(const Duration(milliseconds: 50));
@@ -452,10 +449,7 @@ void main() {
   }, variant: _onDesktop);
 
   testWidgets('shows that a file is on its way', (tester) async {
-    server.addFile(
-      'Home page',
-      id: PenpotPackage.decode(demo).mainFileId,
-    );
+    server.addFile('Home page', id: PenpotPackage.decode(demo).mainFileId);
     await start(tester);
     Future<void> open() async {
       await tester.tap(tile('Home page'));
@@ -612,9 +606,7 @@ void main() {
     expect(server.fonts, hasLength(4));
     expect(find.text('WorkSans-600.ttf'), findsNothing);
 
-    await tester.tap(
-      find.bySemanticsLabel('Options for “Bureau font”'),
-    );
+    await tester.tap(find.bySemanticsLabel('Options for “Bureau font”'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
@@ -625,9 +617,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   }, variant: _onDesktop);
 
-  testWidgets('team: members, invitations and settings', (
-    tester,
-  ) async {
+  testWidgets('team: members, invitations and settings', (tester) async {
     server
       ..addMember('me', 'Anna Sample', role: 'owner')
       ..addMember('ben', 'Ben Sample')
@@ -878,10 +868,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_caps('Continue'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('1 file has been imported successfully.'),
-      findsOneWidget,
-    );
+    expect(find.text('1 file has been imported successfully.'), findsOneWidget);
     expect(
       find.text('1 library was automatically linked by name.'),
       findsOneWidget,

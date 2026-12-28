@@ -33,8 +33,8 @@ class TileFit {
   factory TileFit.of(double available, {double? item}) {
     final size = item ?? (available >= 1030 ? 280 : 230);
     final perRow = (available / size).floor().clamp(1, 10);
-    final width =
-        ((available - 32 - (perRow - 1) * Sp.xxl) / perRow - Sp.m).floor();
+    final width = ((available - 32 - (perRow - 1) * Sp.xxl) / perRow - Sp.m)
+        .floor();
     return TileFit._(perRow, math.max(100, width - width % 2).toDouble());
   }
 
@@ -175,9 +175,7 @@ class _DashTileState extends State<DashTile> {
       label: tr('Options for “{0}”', [_file.name]),
       onTap: () {
         final button = anchor.findRenderObject()! as RenderBox;
-        _openMenu(
-          button.localToGlobal(Offset(0, button.size.height + Sp.xs)),
-        );
+        _openMenu(button.localToGlobal(Offset(0, button.size.height + Sp.xs)));
       },
     ),
   );
@@ -247,10 +245,9 @@ class _DashTileState extends State<DashTile> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.isLibrary)
-            Expanded(child: _framed(
-                colors,
-                _LibraryContent(desk: _desk, file: _file),
-              ))
+            Expanded(
+              child: _framed(colors, _LibraryContent(desk: _desk, file: _file)),
+            )
           else
             SizedBox(
               height: fit.height,
@@ -400,11 +397,7 @@ class _LibraryBadge extends StatelessWidget {
 
 /// Hangs on the pointer while dragging.
 class _Dragged extends StatelessWidget {
-  const _Dragged({
-    required this.desk,
-    required this.file,
-    required this.count,
-  });
+  const _Dragged({required this.desk, required this.file, required this.count});
 
   final DashboardDesk desk;
   final DashFile file;

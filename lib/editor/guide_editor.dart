@@ -58,9 +58,7 @@ class GuideEditor {
 
   /// Whether guides can be grabbed and created.
   bool get canEdit =>
-      areShown &&
-      !_editor.isReadOnly &&
-      !_editor.shows(ViewFlag.lockedGuides);
+      areShown && !_editor.isReadOnly && !_editor.shows(ViewFlag.lockedGuides);
 
   /// Drags a new guide out of the ruler at position [at].
   void create(Offset at, {required bool vertical}) {

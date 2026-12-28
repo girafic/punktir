@@ -322,9 +322,7 @@ class _NativeMenuState extends State<NativeMenu> {
     }
     // With Cmd still down, it was a key. Unlike macOS, iPadOS asks the menu bar
     // first, and text fields would never see their own shortcuts.
-    if (key != null &&
-        HardwareKeyboard.instance.isMetaPressed &&
-        _offer(key)) {
+    if (key != null && HardwareKeyboard.instance.isMetaPressed && _offer(key)) {
       return;
     }
     _run(isWindow ? widget.window() : widget.entries(), path, entry.label);

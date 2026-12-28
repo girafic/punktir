@@ -60,15 +60,13 @@ void main() {
 
   setUp(() async {
     shelf = EditorController()..open(blankDocument('Blocks', newId));
-    box = _add(
-      shelf,
-      'Box',
-      const Rect.fromLTWH(0, 0, 100, 60),
-      '#112233',
-    ).id;
+    box = _add(shelf, 'Box', const Rect.fromLTWH(0, 0, 100, 60), '#112233').id;
     shelf.select([box]);
     expect(shelf.createComponentFromSelection(), isNull);
-    shelf.assets.addColor(const {'color': '#FF0000', 'opacity': 1}, name: 'Red');
+    shelf.assets.addColor(const {
+      'color': '#FF0000',
+      'opacity': 1,
+    }, name: 'Red');
 
     final page = EditorController()..open(blankDocument('Page', newId));
     _add(page, 'Fill', const Rect.fromLTWH(0, 300, 50, 50), '#000000');
@@ -124,10 +122,7 @@ void main() {
     final library = editor.libraryOf(server.libraryId);
     editor
       ..select([named('Fill').id])
-      ..applyPaletteColor(
-        item: library.colors.single,
-        fileId: server.libraryId,
-      )
+      ..applyPaletteColor(item: library.colors.single, fileId: server.libraryId)
       ..select(const []);
     expect(
       editor.insertComponent(library.components.single, visible: _visible),
@@ -219,10 +214,7 @@ void main() {
     await later();
     expect(server.commands, contains('update-file-library-sync-status'));
     final there = server.document.pages.first;
-    expect(
-      there[named('Fill').id]!.rawFills.last['fillColor'],
-      '#0000FF',
-    );
+    expect(there[named('Fill').id]!.rawFills.last['fillColor'], '#0000FF');
     await desk.check();
     expect(desk.updates, isEmpty);
     editor.undo();
@@ -248,10 +240,10 @@ void main() {
     // New things after that do.
     await settle(20);
     changeShelf(
-      () => shelf.assets.updateColor(
-        shelf.assets.of(AssetKind.colors).single,
-        {'color': '#00FF00', 'opacity': 1},
-      ),
+      () => shelf.assets.updateColor(shelf.assets.of(AssetKind.colors).single, {
+        'color': '#00FF00',
+        'opacity': 1,
+      }),
     );
     await later();
     expect(desk.updates.single.colors, hasLength(1));
@@ -269,8 +261,9 @@ void main() {
     expect(editor.page![copy.id]!.json['componentFile'], server.libraryId);
     await later();
     expect(
-      server.document.pages.first[named('Fill').id]!.rawFills.last
-          .containsKey('fillColorRefId'),
+      server.document.pages.first[named('Fill').id]!.rawFills.last.containsKey(
+        'fillColorRefId',
+      ),
       isFalse,
     );
   });
@@ -378,8 +371,9 @@ void main() {
         ..updateSelected('Opacity', (s) => s.patched({'opacity': 0.5})),
     );
     await later();
-    Shape boxHere() => editor.document!.pages
-        .singleWhere((page) => page.fileId == server.libraryId)[box]!;
+    Shape boxHere() => editor.document!.pages.singleWhere(
+      (page) => page.fileId == server.libraryId,
+    )[box]!;
     expect(boxHere().rawFills.single['fillColor'], '#ABCDEF');
     expect(boxHere().json['opacity'], 0.5);
     expect(remote.librariesIn(editor.document!), {server.libraryId});

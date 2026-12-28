@@ -160,10 +160,7 @@ List<(String icon, String text)> _wishesOf(PluginManifest plugin) => [
   else if (plugin.may('library:read'))
     ('oauth-3', tr('Read your libraries and assets.')),
   if (plugin.may('comment:write'))
-    (
-      'oauth-1',
-      tr('Read and modify your comments and reply on your behalf.'),
-    )
+    ('oauth-1', tr('Read and modify your comments and reply on your behalf.'))
   else if (plugin.may('comment:read'))
     ('oauth-1', tr('Read your comments and replies.')),
   if (plugin.may('allow:downloads'))
@@ -521,7 +518,10 @@ class PluginIcon extends StatelessWidget {
   }
 
   static bool _isSvg(Uint8List bytes) => utf8
-      .decode(bytes.sublist(0, math.min(bytes.length, 1024)), allowMalformed: true)
+      .decode(
+        bytes.sublist(0, math.min(bytes.length, 1024)),
+        allowMalformed: true,
+      )
       .contains('<svg');
 }
 

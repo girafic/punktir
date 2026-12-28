@@ -302,15 +302,16 @@ extension _Text on _Builder {
                   point.dx - box.left - (right - left) / 2,
                   point.dy - box.top - TextLayout.build(shape).baseline,
                 )
-                .rotated(math.atan2(way.dy, way.dx) * 180 / math.pi % 360, point),
+                .rotated(
+                  math.atan2(way.dy, way.dx) * 180 / math.pi % 360,
+                  point,
+                ),
             group,
           ),
         );
       }
     }
-    return letters.isEmpty
-        ? null
-        : _group(group, line.name, parentId, letters);
+    return letters.isEmpty ? null : _group(group, line.name, parentId, letters);
   }
 
   Json _textStyle(_Values values, double scale) {

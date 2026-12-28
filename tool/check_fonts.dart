@@ -56,7 +56,8 @@ Future<void> main() async {
         final font = TrueTypeFont(file.bytes);
         final outlines = GlyphOutlines(font);
         final segments = [
-          for (final char in 'Ag8'.runes) outlines[font.glyphOf(char) ?? 0].length,
+          for (final char in 'Ag8'.runes)
+            outlines[font.glyphOf(char) ?? 0].length,
         ];
         _tell('    ${font.glyphCount} glyphs, A g 8 have $segments segments');
       } on Object catch (error) {

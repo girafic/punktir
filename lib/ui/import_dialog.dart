@@ -232,11 +232,7 @@ class _ImportDialogState extends State<_ImportDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Sp.xs,
       children: [
-        Text(
-          title.toUpperCase(),
-          semanticsLabel: title,
-          style: type.bodyLarge,
-        ),
+        Text(title.toUpperCase(), semanticsLabel: title, style: type.bodyLarge),
         Text(
           text,
           style: type.bodyMedium.copyWith(color: colors.foregroundSecondary),
@@ -262,12 +258,10 @@ class _ImportDialogState extends State<_ImportDialog> {
               _entry(context, package, file, isFirst: index == 0),
           for (final package in _packages)
             if (package.files.isEmpty)
-              _entry(
-                context,
-                package,
-                (name: package.name, isShared: false),
-                isFirst: true,
-              ),
+              _entry(context, package, (
+                name: package.name,
+                isShared: false,
+              ), isFirst: true),
         ],
       ),
     ),
@@ -360,17 +354,13 @@ class _ImportDialogState extends State<_ImportDialog> {
         PpNote(
           linked == 1
               ? tr('1 library was automatically linked by name.')
-              : tr(
-                  '{0} libraries were automatically linked by name.',
-                  [linked],
-                ),
+              : tr('{0} libraries were automatically linked by name.', [
+                  linked,
+                ]),
           kind: PpNoteKind.info,
         ),
       if (broken.isNotEmpty) ...[
-        PpNote(
-          tr('Not all files have been imported'),
-          kind: PpNoteKind.error,
-        ),
+        PpNote(tr('Not all files have been imported'), kind: PpNoteKind.error),
         Text(tr('The following files have errors:'), style: muted),
         for (final package in broken)
           Column(

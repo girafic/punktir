@@ -75,10 +75,9 @@ class LibraryApi extends ApiPart {
             })
               libraryRef(id),
           ],
-          'tokensSource' => libraryRef(TokenStore(
-            api.document,
-            _ownFile,
-          ).sourceId),
+          'tokensSource' => libraryRef(
+            TokenStore(api.document, _ownFile).sourceId,
+          ),
           _ => ApiPart.unknown(ref, name),
         };
       case 'library':
@@ -517,10 +516,7 @@ class LibraryApi extends ApiPart {
     void Function() action,
   ) {
     if (!identical(main.page, api.openPage)) {
-      throw NotValid(
-        code,
-        'Cannot modify a page that is not currently active',
-      );
+      throw NotValid(code, 'Cannot modify a page that is not currently active');
     }
     api.change(() => editor.withSelection([main.shape.id], action));
   }
@@ -562,10 +558,7 @@ class LibraryApi extends ApiPart {
     );
   }
 
-  PluginRef? _duplicate(
-    PluginRef ref,
-    ({PenpotPage page, Shape shape}) main,
-  ) {
+  PluginRef? _duplicate(PluginRef ref, ({PenpotPage page, Shape shape}) main) {
     final copy = cloneShapes(
       main.page,
       source: main.page,
@@ -669,7 +662,9 @@ class LibraryApi extends ApiPart {
         final at = position();
         final title = second is String ? second.trim() : '';
         if (title.isEmpty || title.length > 60) throw NotValid('name', second);
-        edit((document, set) => renameVariantProperty(document, set, at, title));
+        edit(
+          (document, set) => renameVariantProperty(document, set, at, title),
+        );
       default:
         ApiPart.unknown(ref, name);
     }

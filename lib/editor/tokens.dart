@@ -31,8 +31,7 @@ PenpotPage detachTokens(PenpotPage before, PenpotPage after) {
     final next = withoutTokens(shape, stale);
     // One for all sides of the stroke until now: the others keep it.
     final sides = {
-      if (stale.contains('strokeWidth') &&
-          !strokeSides.any(tokens.containsKey))
+      if (stale.contains('strokeWidth') && !strokeSides.any(tokens.containsKey))
         for (final side in strokeSides)
           if (!touched.contains(side)) side: tokens['strokeWidth'],
     };

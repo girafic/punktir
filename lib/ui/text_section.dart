@@ -406,9 +406,8 @@ class _TextSectionState extends State<TextSection> {
                       icon: 'menu',
                       label: tr('Open'),
                       active: _showsTypography,
-                      onTap: () => setState(
-                        () => _showsTypography = !_showsTypography,
-                      ),
+                      onTap: () =>
+                          setState(() => _showsTypography = !_showsTypography),
                     ),
                   ],
                 ],

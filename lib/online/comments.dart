@@ -209,9 +209,8 @@ abstract final class CommentText {
   }
 
   /// Identifiers of everyone mentioned.
-  static List<String> mentionsIn(String content) => {
-    for (final match in _mention.allMatches(content)) match[2]!,
-  }.toList();
+  static List<String> mentionsIn(String content) =>
+      {for (final match in _mention.allMatches(content)) match[2]!}.toList();
 
   /// For editing, mentions appear as `@Name`. Plus whom they mean.
   static (String, Map<String, String>) editable(String content) {
@@ -226,12 +225,10 @@ abstract final class CommentText {
   /// Counterpart of [editable], [people] are names → identifiers.
   static String encoded(String text, Map<String, String> people) {
     if (people.isEmpty) return text.trim();
-    return text
-        .trim()
-        .replaceAllMapped(
-          mentionsOf(people.keys),
-          (match) => '@[${match[1]}](${people[match[1]]})',
-        );
+    return text.trim().replaceAllMapped(
+      mentionsOf(people.keys),
+      (match) => '@[${match[1]}](${people[match[1]]})',
+    );
   }
 
   /// Finds `@Name` for [names], longer ones first.

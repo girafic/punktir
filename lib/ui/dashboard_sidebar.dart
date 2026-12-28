@@ -156,7 +156,9 @@ class DashSidebar extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: colors.backgroundTertiary,
-              border: Border(top: BorderSide(color: colors.backgroundQuaternary)),
+              border: Border(
+                top: BorderSide(color: colors.backgroundQuaternary),
+              ),
             ),
             child: desk.isConnected
                 ? _Account(desk: desk, menus: menus)
@@ -283,8 +285,7 @@ class DashNameField extends StatelessWidget {
   Widget build(BuildContext context) => PpTextField(
     value: project.name,
     autofocus: true,
-    onSubmitted: (text) =>
-        unawaited(desk.renameProject(project, text.trim())),
+    onSubmitted: (text) => unawaited(desk.renameProject(project, text.trim())),
     onDone: () => desk.editing = null,
   );
 }
@@ -633,11 +634,8 @@ class _Account extends StatelessWidget {
     unawaited(
       showPpPopover<void>(
         anchor,
-        builder: (context) => _News(
-          desk: desk,
-          bottom: bottom,
-          onOpen: menus.actions.openThread,
-        ),
+        builder: (context) =>
+            _News(desk: desk, bottom: bottom, onOpen: menus.actions.openThread),
       ),
     );
   }
@@ -733,11 +731,7 @@ class _Account extends StatelessWidget {
 /// Threads of the team that have something new, `comments.cljs` of the
 /// dashboard.
 class _News extends StatelessWidget {
-  const _News({
-    required this.desk,
-    required this.bottom,
-    required this.onOpen,
-  });
+  const _News({required this.desk, required this.bottom, required this.onOpen});
 
   final DashboardDesk desk;
 
@@ -881,11 +875,10 @@ class _Photos implements PersonPhotos {
   final DashboardDesk desk;
 
   @override
-  Future<Uint8List?> photoOf(CommentPerson person) =>
-      switch (person.photoId) {
-        final id? => desk.photoOf(id),
-        null => Future.value(),
-      };
+  Future<Uint8List?> photoOf(CommentPerson person) => switch (person.photoId) {
+    final id? => desk.photoOf(id),
+    null => Future.value(),
+  };
 }
 
 // --- Entries -----------------------------------------------------------------

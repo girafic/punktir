@@ -463,10 +463,7 @@ class _PagesListState extends State<PagesList> {
 
   void _onPointerDown(PointerDownEvent _) {
     final keyboard = HeldKeys.instance;
-    _keys = (
-      range: keyboard.isShiftPressed,
-      adds: keyboard.isCommandPressed,
-    );
+    _keys = (range: keyboard.isShiftPressed, adds: keyboard.isCommandPressed);
   }
 
   void _onTap(int index) {
@@ -510,8 +507,7 @@ class _PagesListState extends State<PagesList> {
     unawaited(
       showPpMenu(context, at, [
         // The last page has to stay.
-        if (_pages.length > 1)
-          MenuEntry(tr('Delete'), () => _delete(page.id)),
+        if (_pages.length > 1) MenuEntry(tr('Delete'), () => _delete(page.id)),
         MenuEntry(tr('Rename'), () => setState(() => _renaming = page.id)),
         MenuEntry(tr('Duplicate'), () => _controller.duplicatePage(index)),
         // With the mouse, dragging does this.
@@ -533,11 +529,9 @@ class _PagesListState extends State<PagesList> {
     final agreed = await askToDelete(
       context,
       title: tr('Delete pages'),
-      text:
-          tr(
-            'Are you sure you want to delete the {0} selected pages?',
-            [_chosen.length],
-          ),
+      text: tr('Are you sure you want to delete the {0} selected pages?', [
+        _chosen.length,
+      ]),
     );
     if (!agreed || !mounted) return;
     _controller.deletePages({
@@ -613,7 +607,8 @@ class _PagesListState extends State<PagesList> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => _onTap(index),
-            onDoubleTap: canEdit && (isDivider || index == _controller.pageIndex)
+            onDoubleTap:
+                canEdit && (isDivider || index == _controller.pageIndex)
                 ? () => setState(() => _renaming = page.id)
                 : null,
             onSecondaryTapUp: (details) =>
@@ -1052,12 +1047,9 @@ class _LayerRowState extends State<_LayerRow> {
       }
     }
     final keyboard = HeldKeys.instance;
-    widget.controller.select(
-      [widget.row.shape.id],
-      toggle:
-          keyboard.isShiftPressed ||
-          keyboard.isCommandPressed,
-    );
+    widget.controller.select([
+      widget.row.shape.id,
+    ], toggle: keyboard.isShiftPressed || keyboard.isCommandPressed);
   }
 
   void _openMenu(TapUpDetails details) {

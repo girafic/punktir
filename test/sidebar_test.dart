@@ -152,10 +152,7 @@ void main() {
 
   test('move and resize several, each to the same value', () {
     final controller = _demo();
-    final ids = [
-      _idOf(controller, 'Corner radii'),
-      _idOf(controller, 'Star'),
-    ];
+    final ids = [_idOf(controller, 'Corner radii'), _idOf(controller, 'Star')];
     controller
       ..select(ids)
       ..moveEachTo(x: 40);
@@ -255,13 +252,17 @@ void main() {
     ];
     expect(mains, hasLength(2));
     expect(mains.first.id, isNot(mains.last.id));
-    expect(mains.first.json['componentId'], isNot(mains.last.json['componentId']));
+    expect(
+      mains.first.json['componentId'],
+      isNot(mains.last.json['componentId']),
+    );
     controller.undo();
 
     await menu('Delete');
-    expect([for (final i in assets.of(AssetKind.components)) i.name], [
-      'Corner radii',
-    ]);
+    expect(
+      [for (final i in assets.of(AssetKind.components)) i.name],
+      ['Corner radii'],
+    );
     expect(
       controller.page!.objects.values.where((s) => s.name == 'Star'),
       isEmpty,

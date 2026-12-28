@@ -291,7 +291,12 @@ class _Outlines {
     ..addByte(value & 0xFF);
 
   /// A glyph made of others.
-  void _writeParts(List<int> box, _Input parts, _Input glyphs, _Input programs) {
+  void _writeParts(
+    List<int> box,
+    _Input parts,
+    _Input glyphs,
+    _Input programs,
+  ) {
     _write16(-1);
     box.forEach(_write16);
     var hasProgram = false;

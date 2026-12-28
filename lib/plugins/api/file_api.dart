@@ -34,7 +34,8 @@ class FileApi extends ApiPart {
       'id' => ref.file,
       'name' => document.fileName(ref.file),
       'revn' =>
-        api.host.remote?.file.revision.revn ?? doubleOr(json?['revn'], 0).toInt(),
+        api.host.remote?.file.revision.revn ??
+            doubleOr(json?['revn'], 0).toInt(),
       'features' => asStringList(json?['features'])..sort(),
       'pages' => [
         for (final page in document.pages)
@@ -179,7 +180,8 @@ class FileApi extends ApiPart {
     final versions = await remote.client.versions(remote.file.id);
     return [
       for (final version in versions)
-        if (user == null || version.authorId == user['id']) _versionRef(version),
+        if (user == null || version.authorId == user['id'])
+          _versionRef(version),
     ];
   }
 

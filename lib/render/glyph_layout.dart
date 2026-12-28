@@ -166,13 +166,8 @@ class _ParagraphGlyphs {
     required bool ligatures,
   }) {
     if (faces.isEmpty) return _gap(from, to);
-    void rest(int from, int to) => _resolve(
-      from,
-      to,
-      faces.sublist(1),
-      rtl: rtl,
-      ligatures: ligatures,
-    );
+    void rest(int from, int to) =>
+        _resolve(from, to, faces.sublist(1), rtl: rtl, ligatures: ligatures);
     final face = faces.first;
     if (face == null) {
       var start = from;
@@ -215,11 +210,7 @@ class _ParagraphGlyphs {
     for (var i = 0; i < glyphs.length;) {
       final letter = letterAt(glyphs[i].cluster);
       final group = [
-        for (
-          ;
-          i < glyphs.length && letterAt(glyphs[i].cluster) == letter;
-          i++
-        )
+        for (; i < glyphs.length && letterAt(glyphs[i].cluster) == letter; i++)
           glyphs[i],
       ];
       final clusters = group.map((glyph) => glyph.cluster);

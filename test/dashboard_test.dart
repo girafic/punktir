@@ -92,16 +92,16 @@ void main() {
       await signIn();
       expect(desk.section, DashSection.projects);
       expect(desk.account, 'Anna Sample');
-      expect([for (final team in desk.teams) team.title], [
-        'Personal Projects',
-        'Studio',
-      ]);
+      expect(
+        [for (final team in desk.teams) team.title],
+        ['Personal Projects', 'Studio'],
+      );
       expect(desk.team?.isDefault, isTrue);
       // The latest first.
-      expect([for (final p in desk.visibleProjects) p.title], [
-        'Shop',
-        'Drafts',
-      ]);
+      expect(
+        [for (final p in desk.visibleProjects) p.title],
+        ['Shop', 'Drafts'],
+      );
     });
 
     test('without a remembered one it stays with the device', () async {
@@ -179,10 +179,10 @@ void main() {
 
       await desk.deleteProject(desk.pinned.single);
       expect(desk.pinned, isEmpty);
-      expect([for (final p in desk.visibleProjects) p.title], [
-        'New Project 1',
-        'Drafts',
-      ]);
+      expect(
+        [for (final p in desk.visibleProjects) p.title],
+        ['New Project 1', 'Drafts'],
+      );
       expect(notices.last, contains('deleted'));
     });
 
@@ -203,9 +203,10 @@ void main() {
       await desk.duplicateProject(desk.visibleProjects.first);
       expect(desk.section, DashSection.project);
       expect(desk.project?.name, 'Shop (copy)');
-      expect([for (final f in desk.filesIn(desk.project!.id)!) f.name], [
-        'Start',
-      ]);
+      expect(
+        [for (final f in desk.filesIn(desk.project!.id)!) f.name],
+        ['Start'],
+      );
     });
 
     test('move to another team', () async {
@@ -216,10 +217,10 @@ void main() {
       await _settle();
       expect(desk.team?.name, 'Studio');
       expect(desk.section, DashSection.projects);
-      expect([for (final p in desk.visibleProjects) p.title], [
-        'Shop',
-        'Drafts',
-      ]);
+      expect(
+        [for (final p in desk.visibleProjects) p.title],
+        ['Shop', 'Drafts'],
+      );
     });
   });
 
@@ -244,9 +245,8 @@ void main() {
       await signIn();
       desk.go(DashSection.project, projectId: 'drafts');
       await _settle();
-      DashFile named(String name) => desk
-          .filesIn('drafts')!
-          .firstWhere((file) => file.name == name);
+      DashFile named(String name) =>
+          desk.filesIn('drafts')!.firstWhere((file) => file.name == name);
       await desk.duplicateFiles([named('Start')]);
       await desk.duplicateFiles([named('Start')]);
       expect(server.namesIn('drafts'), [
@@ -323,10 +323,9 @@ void main() {
         ..addThread(file, 'First')
         ..addThread(file, 'Second', number: 2);
       await signIn();
-      expect(
-        [for (final thread in desk.news) (thread.fileName, thread.number)],
-        unorderedEquals([('Start', 1), ('Start', 2)]),
-      );
+      expect([
+        for (final thread in desk.news) (thread.fileName, thread.number),
+      ], unorderedEquals([('Start', 1), ('Start', 2)]));
       expect(desk.news.first.fileId, file['id']);
       await desk.readAll();
       expect(desk.news, isEmpty);
@@ -415,11 +414,10 @@ void main() {
       await openStudio(DashSection.members);
       expect(desk.me, 'me');
       // The owner comes first, then by the date of joining.
-      expect([for (final member in desk.members!) member.id], [
-        'me',
-        'zoe',
-        'ben',
-      ]);
+      expect(
+        [for (final member in desk.members!) member.id],
+        ['me', 'zoe', 'ben'],
+      );
       await desk.setRole(desk.members!.last, TeamRole.admin);
       expect(desk.members!.last.role, TeamRole.admin);
       await desk.removeMember(desk.members![1]);
@@ -451,11 +449,14 @@ void main() {
         isTrue,
       );
       expect(notices.last, '2 invitations have been sent.');
-      expect([for (final open in desk.invitations!) open.email], [
-        'cleo@example.com',
-        'dan@example.com',
-      ]);
-      expect(await desk.invite({'ben@penpot.example'}, TeamRole.admin), isFalse);
+      expect(
+        [for (final open in desk.invitations!) open.email],
+        ['cleo@example.com', 'dan@example.com'],
+      );
+      expect(
+        await desk.invite({'ben@penpot.example'}, TeamRole.admin),
+        isFalse,
+      );
       await desk.setInvitationRole(desk.invitations!.first, TeamRole.admin);
       expect(desk.invitations!.first.role, TeamRole.admin);
       expect(
@@ -506,9 +507,10 @@ void main() {
       desk.chooseTeam(desk.teams.last);
       await _settle();
       await desk.leaveTeam(desk.team!, heir: 'ben');
-      expect(server.asks.map((ask) => ask.$2), contains(
-        equals({'id': DashServer.studio, 'reassignTo': 'ben'}),
-      ));
+      expect(
+        server.asks.map((ask) => ask.$2),
+        contains(equals({'id': DashServer.studio, 'reassignTo': 'ben'})),
+      );
       expect(desk.teams, hasLength(1));
     });
 
@@ -615,11 +617,16 @@ void main() {
         mailsInvitations: false,
       );
       await desk.setNotifications(wish);
-      expect(server.asks.map((ask) => ask.$2), contains(equals({
-        'dashboardComments': 'partial',
-        'emailComments': 'none',
-        'emailInvites': 'none',
-      })));
+      expect(
+        server.asks.map((ask) => ask.$2),
+        contains(
+          equals({
+            'dashboardComments': 'partial',
+            'emailComments': 'none',
+            'emailInvites': 'none',
+          }),
+        ),
+      );
       expect(desk.profile!.notifications, wish);
     });
 
@@ -677,13 +684,15 @@ void main() {
         ..addFont('Bureau', 950)
         ..addFont('Foreign', 400, team: DashServer.studio);
       await signIn();
-      expect([for (final font in desk.fonts!) font.family], ['Bureau', 'House']);
+      expect(
+        [for (final font in desk.fonts!) font.family],
+        ['Bureau', 'House'],
+      );
       final house = desk.fonts!.last;
-      expect([for (final cut in house.cuts) cut.label], [
-        'Book',
-        'Regular Italic',
-        'Bold',
-      ]);
+      expect(
+        [for (final cut in house.cuts) cut.label],
+        ['Book', 'Regular Italic', 'Bold'],
+      );
       expect(house.asFamily.id, 'custom-house');
       final client = desk.client!;
       final file = await client.teamFontFile(house);
@@ -691,11 +700,10 @@ void main() {
       expect(utf8.decode(file.bytes), 'download-font-family');
       final single = await client.teamFontFile(desk.fonts!.first);
       expect(utf8.decode(single.bytes), 'download-font');
-      expect([for (final v in house.asFamily.variants) v.id], [
-        'normal-400',
-        'italic-400',
-        'normal-700',
-      ]);
+      expect(
+        [for (final v in house.asFamily.variants) v.id],
+        ['normal-400', 'italic-400', 'normal-700'],
+      );
     });
 
     test('upload, rename and delete', () async {
@@ -722,10 +730,7 @@ void main() {
       // Both belong to the same font.
       final font = desk.fonts!.single;
       expect(font.cuts, hasLength(2));
-      expect(
-        server.assets[font.cuts.last.fileId],
-        asset('sourcesanspro-bold'),
-      );
+      expect(server.assets[font.cuts.last.fileId], asset('sourcesanspro-bold'));
 
       await desk.renameFont(font, 'House font');
       expect(desk.fonts!.single.family, 'House font');
@@ -837,10 +842,7 @@ void main() {
 
     test('or only the chosen board', () {
       final board = demo.pages.first.root.children.first;
-      final source = readThumbnail(
-        answer(boardId: board),
-        demo.mainFileId,
-      )!;
+      final source = readThumbnail(answer(boardId: board), demo.mainFileId)!;
       expect(source.page.root.children, [board]);
       final bounds = demo.pages.first[board]!.bounds;
       expect(source.area.center.dx, closeTo(bounds.center.dx, 1e-6));

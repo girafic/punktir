@@ -40,11 +40,8 @@ class LayoutSection extends StatelessWidget {
     if (notice != null) onNotice(notice);
   }
 
-  NumberTokens _tokens(Set<String> attrs) => NumberTokens(
-    editor: controller.tokens,
-    attrs: attrs,
-    onNotice: onNotice,
-  );
+  NumberTokens _tokens(Set<String> attrs) =>
+      NumberTokens(editor: controller.tokens, attrs: attrs, onNotice: onNotice);
 
   /// Common value of the selection, otherwise `null`.
   Object? _shared(String key, {String? part, Object? fallback}) {
@@ -410,11 +407,9 @@ class LayoutSection extends StatelessWidget {
           text: 'Z',
           empty: '--',
           value: _shared('layoutItemZIndex') as double?,
-          onChanged: (value, {required continuous}) => _set(
-            'z-index',
-            {'layoutItemZIndex': value.round()},
-            mergeKey: continuous ? 'layoutItemZIndex' : null,
-          ),
+          onChanged: (value, {required continuous}) => _set('z-index', {
+            'layoutItemZIndex': value.round(),
+          }, mergeKey: continuous ? 'layoutItemZIndex' : null),
           onCleared: () => _set('z-index', {'layoutItemZIndex': null}),
         ),
       ),

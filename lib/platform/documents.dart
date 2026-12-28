@@ -100,11 +100,7 @@ abstract final class Documents {
   /// Offers a file to other apps, to the photos or to devices nearby. `false`
   /// when canceled.
   static Future<bool> share(String name, Uint8List bytes) async =>
-      await _invoke<bool>('share', {
-        'name': name,
-        'bytes': bytes,
-        ..._place,
-      }) ??
+      await _invoke<bool>('share', {'name': name, 'bytes': bytes, ..._place}) ??
       false;
 
   static Future<Uint8List> read(String path) async =>

@@ -34,10 +34,12 @@ class SetNode {
         continue;
       }
       final group = name.substring(0, cut);
-      groups.putIfAbsent(group, () {
-        here.add((group, true));
-        return [];
-      }).add(name);
+      groups
+          .putIfAbsent(group, () {
+            here.add((group, true));
+            return [];
+          })
+          .add(name);
     }
     return [
       for (final (path, isGroup) in here)

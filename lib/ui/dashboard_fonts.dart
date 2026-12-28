@@ -98,9 +98,7 @@ class _DashFontsState extends State<DashFonts> {
                 'a single font family. You can upload fonts with the following '
                 'formats: TTF, OTF and WOFF (only one will be needed).',
               ),
-              style: type.bodyLarge.copyWith(
-                color: colors.foregroundSecondary,
-              ),
+              style: type.bodyLarge.copyWith(color: colors.foregroundSecondary),
             ),
             PpButton(
               label: tr('Add custom font'),
@@ -213,10 +211,8 @@ class _DashFontsState extends State<DashFonts> {
                       : _desk.canEdit
                       ? tr('Custom fonts you upload will appear here.')
                       : '${tr('No custom fonts yet.')}\n'
-                            '${tr(
-                              'Once a project member uploads a custom font, it '
-                              'will be displayed here.',
-                            )}',
+                            '${tr('Once a project member uploads a custom font, it '
+                            'will be displayed here.')}',
                   textAlign: TextAlign.center,
                   style: type.bodyMedium.copyWith(
                     color: colors.foregroundSecondary,
@@ -296,16 +292,8 @@ class _DashFontsState extends State<DashFonts> {
       ),
     ),
     if (_desk.editing == font.id) ...[
-      PpButton(
-        label: tr('Save'),
-        primary: true,
-        onTap: () => _rename(font),
-      ),
-      PpIconButton(
-        icon: 'close',
-        label: tr('Cancel'),
-        onTap: _stopEditing,
-      ),
+      PpButton(label: tr('Save'), primary: true, onTap: () => _rename(font)),
+      PpIconButton(icon: 'close', label: tr('Cancel'), onTap: _stopEditing),
     ] else if (_desk.canEdit)
       DashMenuButton(
         label: tr('Options for “{0}”', [font.family]),

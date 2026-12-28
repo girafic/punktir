@@ -196,8 +196,7 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
     final threads = await remote.client.commentThreads(remote.file.id);
     final openId = _openId;
     final open = threads.where((thread) => thread.id == openId).firstOrNull;
-    final hasNews =
-        open != null && open.modified != _threads[openId]?.modified;
+    final hasNews = open != null && open.modified != _threads[openId]?.modified;
     if (hasNews) {
       _comments = {
         ..._comments,

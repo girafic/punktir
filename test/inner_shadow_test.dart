@@ -205,24 +205,21 @@ void main() {
       return group;
     }
 
-    test(
-      'every part gets its edge, a translucent one too',
-      () async {
-        final at = await paint(pair());
-        // The outline lies 10 further to the right and 20 further down.
-        for (final left in const [40, 100]) {
-          expect(at(left + 5, 100), red);
-          expect(at(left + 20, 50), red);
-          expect(at(left + 20, 65) >> 24, 0);
-        }
-        expect(at(60, 100), blue);
-        expect(at(120, 100) & 0xFF, closeTo(128, 1));
-        // There is nothing between and beside them.
-        expect(at(90, 100), clear);
-        expect(at(35, 100), clear);
-        expect(at(145, 100), clear);
-      },
-    );
+    test('every part gets its edge, a translucent one too', () async {
+      final at = await paint(pair());
+      // The outline lies 10 further to the right and 20 further down.
+      for (final left in const [40, 100]) {
+        expect(at(left + 5, 100), red);
+        expect(at(left + 20, 50), red);
+        expect(at(left + 20, 65) >> 24, 0);
+      }
+      expect(at(60, 100), blue);
+      expect(at(120, 100) & 0xFF, closeTo(128, 1));
+      // There is nothing between and beside them.
+      expect(at(90, 100), clear);
+      expect(at(35, 100), clear);
+      expect(at(145, 100), clear);
+    });
 
     test('in a mask, what is visible of it counts', () async {
       final group = pair(masked: true);

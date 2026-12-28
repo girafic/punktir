@@ -140,8 +140,7 @@ void main() {
     controller.camera.value = const Camera(pan: Offset(150, 160), zoom: 0.25);
     await tester.pumpAndSettle();
     final origin = tester.getTopLeft(find.byType(EditorViewport));
-    Offset at(Offset point) =>
-        origin + controller.camera.value.toScreen(point);
+    Offset at(Offset point) => origin + controller.camera.value.toScreen(point);
     final fills = controller.page![idOf('Fills')]!.bounds;
     final strokes = controller.page![idOf('Strokes')]!.bounds;
     Future<void> drag(Offset from, Offset to) async {
@@ -149,10 +148,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await drag(
-      const Offset(-80, -80),
-      fills.bottomRight + const Offset(9, 9),
-    );
+    await drag(const Offset(-80, -80), fills.bottomRight + const Offset(9, 9));
     expect(controller.selection, {idOf('Fills')});
     HeldKeys.instance.toggle(HeldKey.shift);
     // Not from a corner beside the selection, a finger rotates it there.
@@ -420,7 +416,9 @@ void main() {
       calls = [];
       saveTo = null;
       picked = const [];
-      recent = RecentFiles(file: () async => File('${folder.path}/recent.json'));
+      recent = RecentFiles(
+        file: () async => File('${folder.path}/recent.json'),
+      );
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(Documents.channel, (call) async {
             calls.add(call);
@@ -483,7 +481,10 @@ void main() {
         await FileGateway.save('Logo', Uint8List(2), kind: FileKind.png),
         'Logo.png',
       );
-      expect([for (final call in calls) call.method], ['save', 'save', 'share']);
+      expect(
+        [for (final call in calls) call.method],
+        ['save', 'save', 'share'],
+      );
     });
 
     test('can still be reached after a restart', () async {
@@ -606,16 +607,7 @@ void main() {
       await open(tester);
       expect(
         [for (final menu in menus()) menu['label']],
-        [
-          kAppName,
-          'File',
-          'Edit',
-          'Object',
-          'Text',
-          'View',
-          'Window',
-          'Help',
-        ],
+        [kAppName, 'File', 'Edit', 'Object', 'Text', 'View', 'Window', 'Help'],
       );
       expect(
         [menus().first['kind'], menus()[6]['kind'], menus().last['kind']],
@@ -697,10 +689,7 @@ void main() {
           (calls.firstWhere((call) => call.method == 'newWindow').arguments
                   as Map<Object?, Object?>)['tab']!
               as String;
-      expect(
-        await tester.runAsync(() => TabPack.take(folder)),
-        isA<TabPack>(),
-      );
+      expect(await tester.runAsync(() => TabPack.take(folder)), isA<TabPack>());
     }, variant: _onPad);
 
     testWidgets('closing the last tab closes the window', (tester) async {
@@ -730,10 +719,8 @@ void main() {
       expect(calls.map((call) => call.method), contains('front'));
     }, variant: _onPad);
 
-    Finder chip(String title) => find.descendant(
-      of: find.byType(TabStrip),
-      matching: find.text(title),
-    );
+    Finder chip(String title) =>
+        find.descendant(of: find.byType(TabStrip), matching: find.text(title));
 
     testWidgets('iPadOS drags the tabs', (tester) async {
       await open(tester);

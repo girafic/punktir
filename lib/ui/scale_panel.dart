@@ -196,7 +196,9 @@ class _AnchorGrid extends StatelessWidget {
                     color: onChanged == null
                         ? (picked
                               ? colors.accentPrimaryMuted
-                              : colors.foregroundSecondary.withValues(alpha: 0.4))
+                              : colors.foregroundSecondary.withValues(
+                                  alpha: 0.4,
+                                ))
                         : picked
                         ? colors.accentPrimary
                         : hovered

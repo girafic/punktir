@@ -73,6 +73,8 @@ The second line lets the editor use fonts that other apps have installed. Leave 
 
 ## Contributing
 
+Punktir is made and maintained by [girafic](https://github.com/girafic).
+
 Bug reports, translations and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how it works, and why Penpot comes first.
 
 ## Known limits

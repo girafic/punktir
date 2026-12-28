@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../editor/svg_import.dart';
 import '../format/document_edit.dart';
@@ -64,12 +63,11 @@ abstract final class FileGateway {
       final paths = await Documents.pick(const [Documents.penpotType]);
       return paths.isEmpty ? null : openAt(paths.first);
     }
-    // Android does not know the extension .penpot and would gray out every file
-    // with a filter. The reader checks the content anyway.
-    final group = _isMobile
-        ? const XTypeGroup(label: 'Penpot')
-        : const XTypeGroup(label: 'Penpot', extensions: ['penpot']);
-    final file = await openFile(acceptedTypeGroups: [group]);
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'Penpot', extensions: ['penpot']),
+      ],
+    );
     return file == null ? null : _read(file);
   }
 
@@ -84,13 +82,8 @@ abstract final class FileGateway {
     }
     return [
       for (final file in await openFiles(
-        acceptedTypeGroups: [
-          _isMobile
-              ? const XTypeGroup(label: 'Penpot')
-              : const XTypeGroup(
-                  label: 'Penpot',
-                  extensions: ['penpot', 'zip'],
-                ),
+        acceptedTypeGroups: const [
+          XTypeGroup(label: 'Penpot', extensions: ['penpot', 'zip']),
         ],
       ))
         await _read(file),
@@ -102,11 +95,10 @@ abstract final class FileGateway {
       ? OpenedFile(shown(path), await Documents.read(path), path: path)
       : await _read(XFile(path));
 
-  // On Android the path is only a copy in the cache.
   static Future<OpenedFile> _read(XFile file) async => OpenedFile(
     file.name,
     await file.readAsBytes(),
-    path: kIsWeb || _isMobile || file.path.isEmpty ? null : file.path,
+    path: kIsWeb || file.path.isEmpty ? null : file.path,
   );
 
   /// Overwrites the file at [path].
@@ -160,7 +152,7 @@ abstract final class FileGateway {
     XTypeGroup group, {
     bool multiple = true,
   }) async {
-    if (Documents.isSupported) {
+    if (Documents.canShare) {
       // Pictures are among the photos there, and those are not files.
       final paths = await Documents.pickImages(
         group.uniformTypeIdentifiers ?? const [],
@@ -270,10 +262,9 @@ abstract final class FileGateway {
 
   /// Location for saving, or `null` when canceled.
   ///
-  /// `getSaveLocation` only exists on the desktop. The iPad has dialogs of its
-  /// own, one for the location of Penpot files and one for handing on
-  /// everything else. On Android the file ends up in the documents folder of the
-  /// app.
+  /// `getSaveLocation` only exists on the desktop. Tablets have dialogs of their
+  /// own. The iPad only asks for the location of Penpot files, everything else
+  /// is handed on to other apps.
   static Future<String?> save(
     String name,
     Uint8List bytes, {
@@ -303,16 +294,11 @@ abstract final class FileGateway {
       return fileName;
     }
     if (Documents.isSupported) {
-      if (fileName.endsWith('.${FileKind.penpot.extension}')) {
+      if (!Documents.canShare ||
+          fileName.endsWith('.${FileKind.penpot.extension}')) {
         return Documents.save(fileName, bytes);
       }
       return await Documents.share(fileName, bytes) ? fileName : null;
-    }
-    if (_isMobile) {
-      final directory = await getApplicationDocumentsDirectory();
-      final path = '${directory.path}/$fileName';
-      await file.saveTo(path);
-      return path;
     }
     final location = await getSaveLocation(
       suggestedName: fileName,

@@ -129,7 +129,7 @@ class _EditorTabsState extends State<EditorTabs>
         )
       : null;
 
-  /// Recently used files. On Android none keeps its location.
+  /// Recently used files.
   late final RecentFiles? _recent = FileGateway.keepsPlaces
       ? widget.recent ?? RecentFiles()
       : null;

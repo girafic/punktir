@@ -402,7 +402,7 @@ void main() {
     expect(controller.selectedShapes.single.selrect.width, width);
   }, variant: _onPad);
 
-  group('files of the iPad', () {
+  group('files of tablets', () {
     late Map<String, Uint8List> files;
     late List<MethodCall> calls;
     late RecentFiles recent;
@@ -486,6 +486,34 @@ void main() {
         [for (final call in calls) call.method],
         ['save', 'save', 'share'],
       );
+    });
+
+    test('on Android, their address ends in the name', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      const work = 'content://files/document/33#/Work/Home.penpot';
+      const other = 'content://files/document/primary%3AHome.penpot#';
+      files[work] = _demo;
+      picked = [work];
+      final file = (await FileGateway.open())!;
+      expect(file.name, 'Home.penpot');
+      expect(file.path, work);
+      expect(FileGateway.keepsPlaces, isTrue);
+
+      // The system asks for the location of exports too.
+      saveTo = 'content://files/document/34#/Work/Logo.png';
+      final saved = await FileGateway.save(
+        'Logo',
+        Uint8List(2),
+        kind: FileKind.png,
+      );
+      expect(FileGateway.shown(saved!), 'Logo.png');
+      expect([for (final call in calls) call.method], ['pick', 'read', 'save']);
+
+      await recent.add(work);
+      expect(recent.labelOf(work), 'Home.penpot');
+      await recent.add('$other/Home.penpot');
+      expect(recent.labelOf(work), 'Home.penpot – Work');
+      expect(recent.labelOf('$other/Home.penpot'), 'Home.penpot');
     });
 
     test('can still be reached after a restart', () async {
@@ -860,21 +888,24 @@ void main() {
   ) async {
     await start(tester);
     addTearDown(() => Documents.buttonsAbove.value = 0);
-    // The recent files are read first, and that takes real time.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
     await tester.pumpAndSettle();
     final menu = find.bySemanticsLabel('Main menu');
     final before = tester.getTopLeft(menu);
     final messenger = tester.binding.defaultBinaryMessenger;
-    await messenger.handlePlatformMessage(
-      Documents.channel.name,
-      Documents.channel.codec.encodeMethodCall(
-        const MethodCall('buttons', 34.0),
-      ),
-      (_) {},
-    );
+    // What was open last time is read first, and that takes real time.
+    for (var i = 0; i < 50 && Documents.buttonsAbove.value == 0; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+      await messenger.handlePlatformMessage(
+        Documents.channel.name,
+        Documents.channel.codec.encodeMethodCall(
+          const MethodCall('buttons', 34.0),
+        ),
+        (_) {},
+      );
+    }
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(menu), before + const Offset(0, 34));
   }, variant: _onPad);

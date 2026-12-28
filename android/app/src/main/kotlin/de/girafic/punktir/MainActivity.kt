@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
@@ -18,6 +19,8 @@ import java.io.FileNotFoundException
 import java.io.IOException
 
 class MainActivity : FlutterActivity() {
+    private val documents = DocumentBridge(this)
+
     private val clipboard
         get() = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
@@ -32,6 +35,21 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/documents")
+            .setMethodCallHandler(documents)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!documents.onResult(requestCode, resultCode, data)) {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    override fun onDestroy() {
+        documents.close()
+        super.onDestroy()
     }
 
     /** Android's clipboard only takes references. Other programs get the image from [ClipImages]. */

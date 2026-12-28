@@ -36,8 +36,10 @@ class RecentFiles extends ChangeNotifier {
     final twins = paths.where(
       (p) => p.split(RegExp(r'[/\\]')).last == parts.last,
     );
-    return twins.length > 1 && parts.length > 1
-        ? '${parts.last} – ${parts[parts.length - 2]}'
+    final folder = parts.length > 1 ? parts[parts.length - 2] : '';
+    // On Android the address of the file is in front, it says nothing.
+    return twins.length > 1 && folder.isNotEmpty && !folder.endsWith('#')
+        ? '${parts.last} – $folder'
         : parts.last;
   }
 

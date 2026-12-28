@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Files on the iPad, from “Files” and from other apps. They stay where they
-/// are, for example in iCloud Drive, so saving writes there too.
+/// Files on tablets, from the app “Files” and from other apps. They stay where
+/// they are, for example in a cloud storage, so saving writes there too.
 ///
-/// The counterpart is `ios/Runner/DocumentBridge.swift`.
+/// The counterparts are `ios/Runner/DocumentBridge.swift` and, for the dialogs
+/// to open and save, `DocumentBridge.kt` on Android. There a location is an
+/// address that ends in the name of the file.
 abstract final class Documents {
   static const MethodChannel channel = MethodChannel('punktir/documents');
 
@@ -16,7 +18,14 @@ abstract final class Documents {
   static const String zipType = 'public.zip-archive';
 
   static bool get isSupported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+
+  /// Whether the system can hand a file to other apps, and choose images from
+  /// the photos. Android has everything in the dialogs for files.
+  static bool get canShare =>
+      isSupported && defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Height of the strip in which the buttons of the window lie, 0 as long as
   /// the app fills the screen.

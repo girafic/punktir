@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+// Team and permissions of whoever builds the app, see README.md.
+#include? "Signing.xcconfig"

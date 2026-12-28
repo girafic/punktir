@@ -1,0 +1,65 @@
+name: Build
+
+# Only runs on request: by hand or with [build] in the commit message.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [ci-result, ci-builds]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android
+            os: ubuntu-latest
+            command: flutter build apk --release
+            output: build/app/outputs/flutter-apk/app-release.apk
+          - target: linux
+            os: ubuntu-latest
+            command: flutter build linux --release && tar czf punktir-linux.tar.gz -C build/linux/x64/release bundle
+            output: punktir-linux.tar.gz
+          - target: windows
+            os: windows-latest
+            command: flutter build windows --release
+            output: build/windows/x64/runner/Release
+          # Counts tenfold for private repositories. iOS is only compiled, there
+          # is no signature to install it.
+          - target: macos
+            os: macos-latest
+            command: >-
+              flutter build macos --release
+              && ditto -c -k --keepParent build/macos/Build/Products/Release/Punktir.app punktir-macos.zip
+              && flutter build ios --release --no-codesign
+            output: punktir-macos.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Packages for Linux
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: punktir-${{ matrix.target }}
+          path: ${{ matrix.output }}
+          retention-days: 5

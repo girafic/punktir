@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100"><defs><g id="p"><rect width="30" height="30" fill="red"/><rect x="15" y="15" width="30" height="30" fill="blue"/></g></defs><use xlink:href="#p" x="5" y="5" opacity=".5"/><use xlink:href="#p" transform="translate(50 50) scale(.8)"/></svg>

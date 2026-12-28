@@ -1,0 +1,79 @@
+name: punktir
+description: Native editor for .penpot files.
+publish_to: none
+version: 0.49.0+55
+
+environment:
+  sdk: ^3.8.0
+  # `ReorderableList.onReorderItem`
+  flutter: '>=3.44.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  archive: ^4.0.0
+  file_selector: ^1.0.3
+  flutter_svg: ^2.0.10
+  image: ^4.14.0
+  path_provider: ^2.1.4
+  url_launcher: ^6.3.0
+  xml: ^7.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/demo.penpot
+    - assets/gfonts.txt
+    - assets/icons/
+    - assets/l10n/
+    - assets/plugins/
+  fonts:
+    - family: Work Sans
+      fonts:
+        - asset: assets/fonts/WorkSans-400.ttf
+        - asset: assets/fonts/WorkSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/WorkSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/WorkSans-700.ttf
+          weight: 700
+    - family: Roboto Mono
+      fonts:
+        - asset: assets/fonts/RobotoMono-400.ttf
+    # Penpot's default font, it is in the files under this name.
+    - family: sourcesanspro
+      fonts:
+        - asset: assets/fonts/sourcesanspro-regular.ttf
+        - asset: assets/fonts/sourcesanspro-italic.ttf
+          style: italic
+        - asset: assets/fonts/sourcesanspro-extralight.ttf
+          weight: 200
+        - asset: assets/fonts/sourcesanspro-extralightitalic.ttf
+          weight: 200
+          style: italic
+        - asset: assets/fonts/sourcesanspro-light.ttf
+          weight: 300
+        - asset: assets/fonts/sourcesanspro-lightitalic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/sourcesanspro-semibold.ttf
+          weight: 600
+        - asset: assets/fonts/sourcesanspro-semibolditalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/sourcesanspro-bold.ttf
+          weight: 700
+        - asset: assets/fonts/sourcesanspro-bolditalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/sourcesanspro-black.ttf
+          weight: 900
+        - asset: assets/fonts/sourcesanspro-blackitalic.ttf
+          weight: 900
+          style: italic

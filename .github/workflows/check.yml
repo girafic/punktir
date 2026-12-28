@@ -1,0 +1,76 @@
+name: Check
+
+on:
+  push:
+    branches-ignore: [ci-result]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    # A pull request from a branch of this repository was already checked when
+    # it was pushed.
+    if: >-
+      ${{ !contains(github.event.head_commit.message || '', '[penpot]') &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Version
+        run: flutter --version
+      - name: Create platform folders
+        if: hashFiles('android/settings.gradle*') == ''
+        run: |
+          flutter create --platforms=macos,windows,linux,ios,android --org de.girafic --project-name punktir .
+          rm -f test/widget_test.dart.orig
+          git checkout -- README.md pubspec.yaml analysis_options.yaml .gitignore lib test
+          dart run tool/setup.dart
+      - run: flutter pub get
+      - name: Tidy up and format
+        run: |
+          dart fix --apply || true
+          dart format . || true
+      - name: Analyze
+        id: analyze
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          flutter analyze 2>&1 | tee /tmp/analyze.txt
+      - name: Tests
+        id: test
+        continue-on-error: true
+        env:
+          # Asks the real server with [google] in the commit message.
+          GOOGLE_FONTS: ${{ contains(github.event.head_commit.message, '[google]') && '1' || '0' }}
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded --timeout 90s 2>&1 | tee /tmp/test.txt
+      - name: Store the result
+        # Pull requests from outside may not write here.
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || git commit -qm "Platform folders and formatting"
+          mkdir -p .ci && cp /tmp/analyze.txt /tmp/test.txt .ci/ 2>/dev/null || true
+          cp build/demo.png build/shots/* .ci/ 2>/dev/null || true
+          echo "$GITHUB_SHA analyze=${{ steps.analyze.outcome }} test=${{ steps.test.outcome }}" > .ci/status.txt
+          git add -f .ci && git commit -qm "Result for $GITHUB_SHA"
+          git push -f origin HEAD:refs/heads/ci-result
+      - name: Verdict
+        if: steps.analyze.outcome == 'failure' || steps.test.outcome == 'failure'
+        run: exit 1

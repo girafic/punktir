@@ -1,0 +1,27 @@
+name: Idea
+description: Something is missing
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want to do?
+      description: The task behind it, not only the button
+    validations:
+      required: true
+  - type: dropdown
+    id: penpot
+    attributes:
+      label: Does Penpot have it?
+      description: What Penpot already has comes first here.
+      options:
+        - "Yes"
+        - "No"
+        - I am not sure
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Pictures, links, how you manage without it today

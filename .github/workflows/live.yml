@@ -1,0 +1,157 @@
+name: Live run
+
+# Starts the app on real machines, operates it and puts pictures on the branch
+# ci-live-<system>. Only on request, macOS costs a multiple in private
+# repositories: [live linux], [live windows] or [live macos] in the commit
+# message. With [app only] the long test is skipped and only the finished app
+# starts. With [clipboard] only the clipboard test runs.
+on:
+  push:
+    branches-ignore: [ci-result]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    if: contains(github.event.head_commit.message, '[live linux]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { TARGET: linux }
+    defaults: { run: { shell: bash } }
+    steps: &steps
+      - uses: actions/checkout@v4
+      - name: Packages for Linux
+        if: env.TARGET == 'linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri imagemagick openbox wmctrl xdotool
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Operate and draw
+        id: test
+        if: ${{ !contains(github.event.head_commit.message, '[app only]') }}
+        continue-on-error: true
+        env: { SHORT: "${{ contains(github.event.head_commit.message, '[clipboard]') }}" }
+        run: |
+          mkdir -p build/live
+          set -o pipefail
+          folder="$PWD"
+          case "$TARGET" in
+            linux) start="xvfb-run -a -s '-screen 0 1440x1000x24'" ;;
+            windows) start=""; folder="$(cygpath -m "$PWD")" ;;
+            # Inside the sandbox the app may not read the project folder.
+            macos) start=""; /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" macos/Runner/DebugProfile.entitlements ;;
+          esac
+          flutter pub get
+          case "$SHORT" in
+            true) eval $start flutter test integration_test/clipboard_test.dart -d $TARGET 2>&1 | tee build/live/test.txt ;;
+            *) eval $start flutter test integration_test/live_test.dart -d $TARGET \
+              --dart-define=PROJECT="$folder" --dart-define=TARGET="$folder/build/live" 2>&1 | tee build/live/test.txt ;;
+          esac
+      - name: Start the finished app
+        id: start
+        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') }}
+        continue-on-error: true
+        run: |
+          mkdir -p build/live
+          git checkout -q -- macos
+          flutter build $TARGET --release 2>&1 | tail -20 | tee build/live/build.txt
+          # Open a file of our own, draw on it, save, draw again and close: the
+          # app has to ask then.
+          cp assets/demo.penpot build/live/Draft.penpot
+          file="$PWD/build/live/Draft.penpot"
+          before=$(cksum < "$file")
+          say() { echo "$1" | tee -a build/live/start.txt; }
+          saved() { [ "$(cksum < "$file")" != "$before" ] && say "saved" || say "NOT saved"; }
+          case "$TARGET" in
+            linux)
+              Xvfb :77 -screen 0 1600x1000x24 & sleep 2
+              export DISPLAY=:77
+              openbox & sleep 1
+              ./build/linux/x64/release/bundle/punktir "$file" > build/live/output.txt 2>&1 & app=$!
+              sleep 10
+              shot() { import -window root "build/live/$1.png" || true; }
+              drag() { xdotool key r sleep 0.3 mousemove "$1" "$2" mousedown 1 mousemove_relative 40 30 sleep 0.2 mousemove_relative 40 30 sleep 0.2 mouseup 1 sleep 1; }
+              wmctrl -l | tee -a build/live/start.txt
+              shot 5-opened
+              drag 700 760
+              xdotool key ctrl+s sleep 2
+              shot 6-saved; saved
+              drag 900 760
+              wmctrl -c Editor; sleep 2
+              shot 7-closing
+              kill -0 $app && say "still running"
+              kill $app ;;
+            windows)
+              ./build/windows/x64/runner/Release/punktir.exe "$(cygpath -w "$file")" > build/live/output.txt 2>&1 & app=$!
+              sleep 12
+              powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.SystemInformation]::VirtualScreen; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(\$b.Left,\$b.Top,0,0,\$i.Size); \$i.Save('build/live/5-opened.png')" || true
+              powershell -Command "Get-Process punktir | Select-Object MainWindowTitle | Format-List" | tee -a build/live/start.txt
+              taskkill //IM punktir.exe //F || true ;;
+            macos)
+              brew install -q cliclick > /dev/null 2>&1 || true
+              app=build/macos/Build/Products/Release/Punktir.app
+              shot() { screencapture -x "build/live/$1.png" || true; }
+              window_info() { osascript -e 'tell application "System Events" to tell process "Punktir" to get {name, position, size} of window 1' 2>&1; }
+              open -a "$PWD/$app" "$file"; sleep 10
+              say "$(window_info)"
+              shot 5-opened
+              menu() { osascript -e "tell application \"System Events\" to tell process \"Punktir\" to $1" 2>&1 | tee -a build/live/start.txt || true; }
+              menu 'get name of every menu bar item of menu bar 1'
+              for i in 2 3 4 5 6 7 8 9; do menu "get name of every menu item of menu 1 of menu bar item $i of menu bar 1"; done
+              # Middle of the window, the canvas is there.
+              read -r x y < <(window_info | tr -d '{}' | awk -F', ' '{print int($(NF-3)+$(NF-1)/2), int($(NF-2)+$NF*0.75)}')
+              say "Middle: $x $y"
+              drag() { cliclick -w 80 "c:$1,$2"; osascript -e 'tell application "System Events" to keystroke "r"'; sleep 0.5; cliclick -w 80 "dd:$1,$2" "dm:$(($1+30)),$(($2+20))" "dm:$(($1+60)),$(($2+40))" "du:$(($1+60)),$(($2+40))"; sleep 1; }
+              drag $x $y
+              menu 'click menu item "Duplicate" of menu 1 of menu bar item "Edit" of menu bar 1'; sleep 1
+              for name in File Object Help; do
+                osascript -e "tell application \"System Events\" to tell process \"Punktir\" to click menu bar item \"$name\" of menu bar 1" > /dev/null 2>&1 & sleep 1.5
+                shot "8-menu-$name"
+                osascript -e 'tell application "System Events" to key code 53' || true; sleep 1
+              done
+              osascript -e 'tell application "System Events" to keystroke "s" using command down'; sleep 2
+              shot 6-saved; saved
+              drag $((x+90)) $y
+              osascript -e 'tell application "System Events" to tell process "Punktir" to click button 1 of window 1' 2>&1 | tee -a build/live/start.txt
+              sleep 2
+              shot 7-closing
+              pgrep -l Punktir && say "still running"
+              ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i punktir >> build/live/start.txt || true
+              pkill Punktir || true; sleep 2
+              # After a restart the sandbox has to hand out the file again.
+              open -a "$PWD/$app" || true; sleep 6
+              shot 9-restart
+              menu 'click menu item 1 of menu 1 of menu item "Recent files" of menu 1 of menu bar item "File" of menu bar 1'; sleep 5
+              say "$(window_info)"
+              shot 10-recent
+              pkill Punktir || true ;;
+          esac
+      - name: Store the result
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          echo "$GITHUB_SHA test=${{ steps.test.outcome }} start=${{ steps.start.outcome }}" > build/live/status.txt
+          git checkout -q --orphan live && git rm -rfq --cached .
+          git add -f build/live && git commit -qm "Live run $TARGET for $GITHUB_SHA"
+          git push -f origin HEAD:refs/heads/ci-live-$TARGET
+
+  windows:
+    if: contains(github.event.head_commit.message, '[live windows]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env: { TARGET: windows }
+    defaults: { run: { shell: bash } }
+    steps: *steps
+
+  macos:
+    if: contains(github.event.head_commit.message, '[live macos]')
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env: { TARGET: macos }
+    defaults: { run: { shell: bash } }
+    steps: *steps

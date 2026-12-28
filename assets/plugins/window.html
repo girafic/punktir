@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+<body></body>
+<script>
+  // Keeps the page of the plugin in a frame, as in Penpot. This way it can write
+  // with `parent.postMessage` without hearing itself.
+  const options = {{options}};
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', options.sandbox);
+  frame.setAttribute('allow', options.allow);
+  frame.src = options.url;
+
+  const send = (message) => window.webkit.messageHandlers.plugin.postMessage(JSON.stringify(message));
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== frame.contentWindow) return;
+    try {
+      send({ t: 'message', v: serialize(event.data) });
+    } catch (error) {
+      console.error(error);
+    }
+  });
+  frame.addEventListener('load', () => send({ t: 'load' }));
+  document.body.appendChild(frame);
+
+  function tint(color) {
+    document.documentElement.style.background = color;
+  }
+  tint(options.background);
+
+  function receive(value) {
+    frame.contentWindow.postMessage(deserialize(value), '*');
+  }
+
+  // The same short forms as in `penpot.js`, only for everything that the browser
+  // has already copied itself.
+  function encode(bytes) {
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(text);
+  }
+
+  function decode(text) {
+    return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  }
+
+  function serialize(value, seen = new Map()) {
+    if (value === undefined) return { $u: 1 };
+    if (typeof value === 'number') {
+      if (Object.is(value, -0)) return { $n: '-0' };
+      return Number.isFinite(value) ? value : { $n: String(value) };
+    }
+    if (typeof value === 'bigint') return { $i: String(value) };
+    if (value === null || typeof value !== 'object') return value;
+    if (seen.has(value)) return { $r: seen.get(value) };
+    seen.set(value, seen.size);
+    if (value instanceof Date) return { $d: value.getTime() };
+    if (value instanceof RegExp) return { $x: [value.source, value.flags] };
+    if (value instanceof ArrayBuffer) return { $b: encode(new Uint8Array(value)), t: 'ArrayBuffer' };
+    if (ArrayBuffer.isView(value)) {
+      return {
+        $b: encode(new Uint8Array(value.buffer, value.byteOffset, value.byteLength)),
+        t: value.constructor.name,
+      };
+    }
+    if (value instanceof Map) {
+      return { $m: [...value].map(([k, v]) => [serialize(k, seen), serialize(v, seen)]) };
+    }
+    if (value instanceof Set) return { $e: [...value].map((v) => serialize(v, seen)) };
+    if (value instanceof Error) return { $err: [value.name, value.message, value.stack ?? ''] };
+    if (Array.isArray(value)) return { $a: Array.from(value, (v) => serialize(v, seen)) };
+    const result = {};
+    for (const key of Object.keys(value)) result[key] = serialize(value[key], seen);
+    return { $o: result };
+  }
+
+  function deserialize(value, seen = []) {
+    if (value === null || typeof value !== 'object') return value;
+    if ('$r' in value) return seen[value.$r];
+    if ('$u' in value) return undefined;
+    if ('$n' in value) return Number(value.$n);
+    if ('$i' in value) return BigInt(value.$i);
+    const keep = (made) => (seen.push(made), made);
+    if ('$d' in value) return keep(new Date(value.$d));
+    if ('$x' in value) return keep(new RegExp(...value.$x));
+    if ('$b' in value) {
+      const bytes = decode(value.$b);
+      if (value.t === 'ArrayBuffer') return keep(bytes.buffer);
+      const kinds = [
+        Int8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array,
+        Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array,
+        DataView,
+      ];
+      const kind = kinds.find((kind) => kind.name === value.t);
+      return keep(kind ? new kind(bytes.buffer) : bytes);
+    }
+    if ('$m' in value) {
+      const map = keep(new Map());
+      for (const [k, v] of value.$m) map.set(deserialize(k, seen), deserialize(v, seen));
+      return map;
+    }
+    if ('$e' in value) {
+      const set = keep(new Set());
+      for (const v of value.$e) set.add(deserialize(v, seen));
+      return set;
+    }
+    if ('$err' in value) {
+      const error = keep(new Error(value.$err[1]));
+      error.name = value.$err[0];
+      return error;
+    }
+    if ('$a' in value) {
+      const list = keep([]);
+      for (const v of value.$a) list.push(deserialize(v, seen));
+      return list;
+    }
+    const result = keep({});
+    for (const key of Object.keys(value.$o)) result[key] = deserialize(value.$o[key], seen);
+    return result;
+  }
+</script>

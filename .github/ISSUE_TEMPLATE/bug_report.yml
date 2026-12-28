@@ -1,0 +1,70 @@
+name: Bug report
+description: Something looks wrong, does not work or damages a file
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please do not attach files that belong to a client or an employer.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead? A picture helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: From opening the file to the problem
+      placeholder: |
+        1. Open the attached file
+        2. Select …
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: penpot
+    attributes:
+      label: Is it right in Penpot?
+      description: Open the same file at design.penpot.app or on your own server.
+      options:
+        - Yes, Penpot gets it right
+        - No, Penpot does the same
+        - I have not tried
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - iPad
+        - Android
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Punktir
+      description: Next to the name on the page “On this device”. If you built it yourself, the commit too
+      placeholder: "0.49.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the file?
+      options:
+        - On this device
+        - On design.penpot.app
+        - On my own Penpot server
+  - type: textarea
+    id: file
+    attributes:
+      label: File
+      description: GitHub does not accept `.penpot` files directly. Put it into a ZIP archive and drop that here.

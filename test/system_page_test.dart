@@ -96,12 +96,14 @@ void main() {
     expect(calls.last.method, 'keyboard');
 
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    navigator.push(
-      RawDialogRoute<void>(
-        transitionDuration: Duration.zero,
-        pageBuilder: (_, _, _) => const Text('Menu'),
-      ),
-    ).ignore();
+    navigator
+        .push(
+          RawDialogRoute<void>(
+            transitionDuration: Duration.zero,
+            pageBuilder: (_, _, _) => const Text('Menu'),
+          ),
+        )
+        .ignore();
     await tester.pump();
     // Until the picture is there, the page stays.
     expect(place()['visible'], isTrue);

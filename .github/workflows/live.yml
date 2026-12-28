@@ -1,13 +1,13 @@
 name: Live run
 
 # Starts the app on real machines, operates it and puts pictures on the branch
-# ci-live-<system>. Only on request: [live linux], [live windows] or
-# [live macos] in the commit message. With [app only] the long test is skipped
-# and only the finished app starts. With [clipboard] only the clipboard test
-# runs.
+# ci-live-<system>. Only on request: [live linux], [live windows],
+# [live macos] or [live android] in the commit message. With [app only] the long
+# test is skipped and only the finished app starts. With [clipboard] or
+# [plugins] only that test runs.
 on:
   push:
-    branches-ignore: [ci-result]
+    branches-ignore: [ci-result, 'ci-live-*']
 
 permissions:
   contents: write
@@ -26,6 +26,9 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri imagemagick openbox wmctrl xdotool
+          # For plugins. What it recommends would answer for a desktop that is
+          # not there, and the app would wait for that.
+          sudo apt-get install -yq --no-install-recommends libwebkit2gtk-4.1-0
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -34,7 +37,7 @@ jobs:
         id: test
         if: ${{ !contains(github.event.head_commit.message, '[app only]') }}
         continue-on-error: true
-        env: { SHORT: "${{ contains(github.event.head_commit.message, '[clipboard]') }}" }
+        env: { MESSAGE: "${{ github.event.head_commit.message }}" }
         run: |
           mkdir -p build/live
           set -o pipefail
@@ -46,14 +49,24 @@ jobs:
             macos) start=""; /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" macos/Runner/DebugProfile.entitlements ;;
           esac
           flutter pub get
-          case "$SHORT" in
-            true) eval $start flutter test integration_test/clipboard_test.dart -d $TARGET 2>&1 | tee build/live/test.txt ;;
-            *) eval $start flutter test integration_test/live_test.dart -d $TARGET \
-              --dart-define=PROJECT="$folder" --dart-define=TARGET="$folder/build/live" 2>&1 | tee build/live/test.txt ;;
+          failed=0
+          run() {
+            eval $start flutter test "integration_test/$1_test.dart" -d $TARGET \
+              --dart-define=PROJECT="$folder" --dart-define=TARGET="$folder/build/live" 2>&1 | tee "build/live/$2.txt" || failed=1
+          }
+          case "$MESSAGE" in
+            *"[clipboard]"*) run clipboard test ;;
+            *"[plugins]"*) run plugin test ;;
+            *) run live test; run plugin plugin ;;
           esac
+          if [ "$TARGET" = windows ]; then
+            find build/windows -name webview2.zip -exec sha256sum {} + > build/live/webview2.txt || true
+            find build/windows -path '*webview2-src/LICENSE.txt' -exec cat {} + >> build/live/webview2.txt || true
+          fi
+          exit $failed
       - name: Start the finished app
         id: start
-        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') }}
         continue-on-error: true
         run: |
           mkdir -p build/live
@@ -155,3 +168,51 @@ jobs:
     env: { TARGET: macos }
     defaults: { run: { shell: bash } }
     steps: *steps
+
+  # A tablet in the emulator.
+  android:
+    if: contains(github.event.head_commit.message, '[live android]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { TARGET: android }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build
+        run: |
+          mkdir -p build/live
+          flutter pub get
+          set -o pipefail
+          flutter build apk --release --target-platform android-x64 2>&1 | tee build/live/build.txt
+      - name: Operate
+        id: start
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 tool/live/android.py build/app/outputs/flutter-apk/app-release.apk
+      - name: Store the result
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          echo "$GITHUB_SHA start=${{ steps.start.outcome }}" > build/live/status.txt
+          git checkout -q --orphan live && git rm -rfq --cached .
+          git add -f build/live && git commit -qm "Live run $TARGET for $GITHUB_SHA"
+          git push -f origin HEAD:refs/heads/ci-live-$TARGET

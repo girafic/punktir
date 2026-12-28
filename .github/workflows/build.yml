@@ -1,10 +1,16 @@
 name: Build
 
-# Only runs on request: by hand or with [build] in the commit message.
+# Only runs on request: by hand, with [build] in the commit message, or for a
+# release (release.yml).
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: true
   push:
-    branches-ignore: [ci-result, ci-builds]
+    branches-ignore: [ci-result, 'ci-live-*']
 
 permissions:
   contents: read
@@ -12,33 +18,24 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.target }}
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+    if: inputs.release || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: android
             os: ubuntu-latest
-            command: flutter build apk --release
-            output: build/app/outputs/flutter-apk/app-release.apk
+          # The oldest one there is, a program does not run on systems that are
+          # older than the one it was built on.
           - target: linux
-            os: ubuntu-latest
-            command: flutter build linux --release && tar czf punktir-linux.tar.gz -C build/linux/x64/release bundle
-            output: punktir-linux.tar.gz
+            os: ubuntu-22.04
           - target: windows
             os: windows-latest
-            command: flutter build windows --release
-            output: build/windows/x64/runner/Release
-          # iOS is only compiled, there is no signature to install it.
           - target: macos
             os: macos-latest
-            command: >-
-              flutter build macos --release
-              && ditto -c -k --keepParent build/macos/Build/Products/Release/Punktir.app punktir-macos.zip
-              && flutter build ios --release --no-codesign
-            output: punktir-macos.zip
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -50,15 +47,68 @@ jobs:
         if: matrix.target == 'linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev libgl1-mesa-dri xvfb
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: ${{ matrix.command }}
+      - name: Build
+        run: |
+          case "${{ matrix.target }}" in
+            android) flutter build apk --release ;;
+            *) flutter build ${{ matrix.target }} --release ;;
+          esac
+      - name: Pack
+        run: |
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          mkdir -p out
+          notices() { gzip -dc < "$1/flutter_assets/NOTICES.Z" > "$2/LICENSES.txt"; }
+          case "${{ matrix.target }}" in
+            android)
+              cp build/app/outputs/flutter-apk/app-release.apk "out/punktir-$version-android.apk" ;;
+            linux)
+              cp -r build/linux/x64/release/bundle punktir
+              notices punktir/data punktir
+              tar czf "out/punktir-$version-linux-x64.tar.gz" punktir ;;
+            windows)
+              cp -r build/windows/x64/runner/Release Punktir
+              notices Punktir/data Punktir
+              7z a -bso0 "out/punktir-$version-windows-x64.zip" Punktir ;;
+            macos)
+              app=build/macos/Build/Products/Release/Punktir.app
+              codesign --verify --deep --strict "$app"
+              ditto -c -k --keepParent "$app" "out/punktir-$version-macos.zip" ;;
+          esac
+          ls -l out
+      - name: Start what was packed
+        if: matrix.target != 'android'
+        run: |
+          mkdir -p try && cd try
+          case "${{ matrix.target }}" in
+            linux)
+              tar xzf ../out/*.tar.gz
+              xvfb-run -a punktir/punktir > output.txt 2>&1 &
+              sleep 12; pgrep -x punktir ;;
+            windows)
+              7z x -bso0 ../out/*.zip
+              # Without it, the app only starts where Visual C++ is installed.
+              ls Punktir/vcruntime140.dll Punktir/msvcp140.dll
+              ./Punktir/punktir.exe > output.txt 2>&1 &
+              sleep 12; tasklist | grep -i punktir.exe ;;
+            macos)
+              ditto -x -k ../out/*.zip .
+              lipo -archs Punktir.app/Contents/MacOS/Punktir | tee archs.txt
+              grep -q arm64 archs.txt && grep -q x86_64 archs.txt
+              open Punktir.app; sleep 12; pgrep -x Punktir ;;
+          esac
+          cat output.txt 2>/dev/null || true
+      # iOS is only compiled, there is no signature to install it.
+      - name: Build for iOS
+        if: matrix.target == 'macos' && !inputs.release
+        run: flutter build ios --release --no-codesign
       - uses: actions/upload-artifact@v4
         with:
           name: punktir-${{ matrix.target }}
-          path: ${{ matrix.output }}
+          path: out
           retention-days: 5

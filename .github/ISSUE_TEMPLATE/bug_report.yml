@@ -52,7 +52,7 @@ body:
     attributes:
       label: Version of Punktir
       description: Next to the name on the page “On this device”. If you built it yourself, the commit too
-      placeholder: "0.49.1"
+      placeholder: "0.50.0"
     validations:
       required: true
   - type: dropdown

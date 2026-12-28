@@ -14,12 +14,12 @@ This is an independent project. It is not made or endorsed by the Penpot team.
 |---|---|
 | ![Three boards connected by links, with the prototype tab open](docs/images/prototype.png) | ![The editor on an iPad with the touch bar below the canvas](docs/images/ipad.png) |
 
-**Status: 0.49.1.** The editor is usable, but young. macOS gets the most testing, the iPad version has only run in the simulator so far. Keep a backup of files that matter to you.
+**Status: 0.50.0.** The editor is usable, but young. macOS gets the most testing, the versions for the iPad and Android have only run in simulators so far. Keep a backup of files that matter to you.
 
 ## What it does
 
 - **Files:** open, edit and save `.penpot` files on your device, or work directly on a Penpot server with its dashboard, teams, projects, versions, share links and comments, also with several accounts at once
-- **Tablets:** a bar with the keys that a keyboard would have, gestures for undo and redo, pen support, and on the iPad files that stay in their place in Files or iCloud Drive
+- **Tablets:** a bar with the keys that a keyboard would have, gestures for undo and redo, pen support, and files that stay in their place, on the device or in a cloud storage
 - **Tabs and windows:** several files, the dashboard and the viewer side by side, on the desktop and the iPad also in windows of their own
 - **Live collaboration:** see who has the file open, their cursors and their changes, and merge edits that happened at the same time
 - **Drawing:** shapes, boards, text, images, paths with full node editing, boolean operations, masks, strokes and text converted to paths
@@ -28,11 +28,15 @@ This is an independent project. It is not made or endorsed by the Penpot team.
 - **Prototypes:** flows, interactions and transitions with a built-in viewer
 - **Hand-off:** measurements, CSS and HTML, export to PNG, JPEG, WebP, SVG and PDF
 - **Exchange:** copy and paste to and from Penpot in the browser, import SVG as editable shapes
-- **Plugins:** runs Penpot plugins (macOS only for now)
+- **Plugins:** runs Penpot plugins (macOS, Windows and Linux)
 - **AI tools:** an optional local MCP server lets tools such as Claude Code work on the open document
 - **Languages:** the interface comes in 38 languages, based on Penpot's own translations
 
 Everything except the server features works offline.
+
+## Download
+
+Apps for macOS, Windows, Linux and Android tablets are under [Releases](https://github.com/girafic/punktir/releases), with a note on how to install them. For the iPad you have to build it yourself. [CHANGELOG.md](CHANGELOG.md) says what is new.
 
 ## Getting started
 
@@ -84,7 +88,7 @@ Bug reports, translations and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.m
 - HTML: a border takes up space in CSS, but not in Penpot. In a layout with a border, the content moves inwards by its width.
 
 **Plugins**
-- They only run on macOS so far. Windows, Linux and tablets still need their own window for web pages.
+- Tablets have no window for the pages of plugins yet, so plugins only run on the desktop. On Linux, the window needs WebKitGTK, on Windows WebView2, which most computers have already.
 - Plugins that ask for more than one file (`allow:global`, `manage:…`) are refused.
 - Text inside an SVG arrives as a text layer, in Penpot as `svg-raw`.
 
@@ -101,7 +105,7 @@ Bug reports, translations and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.m
 
 **Files**
 - The compact binfile layout (manifest versions 2 and 3) and the old binfile-v1 are refused with a message.
-- Android saves to the app folder. There is no share dialog yet.
+- Android: `.penpot` files cannot be opened from other apps yet, only with “Open file”.
 
 ## License
 
@@ -112,10 +116,11 @@ This project is licensed under the [Mozilla Public License 2.0](LICENSE), the sa
 This notice applies to every file in this repository, except for the third-party parts listed here.
 
 - **Penpot** (MPL-2.0, © KALEIDOS SUBSIDIARY SL): `assets/icons/` except `app.svg`, `command.svg`, `option.svg`, `orphan.svg`, `redo.svg`, `scale.svg`, `shift.svg`, `turn-bar.svg` and `undo.svg`, `assets/gfonts.txt`, `lib/ui/tokens.g.dart`, `lib/ui/board_presets.g.dart`, `test/plugins/suite.js`, and the translations in `assets/l10n/`
-- **Unicode CLDR** (Unicode License v3): names of months and days in `assets/l10n/`
+- **Unicode CLDR** (Unicode License v3): names of months and days in `assets/l10n/`, see `assets/licenses/cldr.txt`
 - **QuickJS-ng** (MIT): `native/quickjs/`, see the `LICENSE` file there
-- **Brotli** (MIT): the data in `lib/format/brotli_data.g.dart`, the license is at the top of the file
+- **Brotli** (MIT): the data in `lib/format/brotli_data.g.dart`, see `assets/licenses/brotli.txt`
 - **HarfBuzz** 15.2.0 (Old MIT): `native/harfbuzz/`, only the files it needs, see the `COPYING` file there
+- **WebView2 SDK** (BSD-3-Clause, © Microsoft): not in this repository, the build for Windows downloads it, see `assets/licenses/webview2.txt`
 - **Flutter** (BSD-3-Clause, © The Flutter Authors): the parts of `android/`, `ios/`, `linux/`, `macos/` and `windows/` that come from Flutter's app templates
 - **Work Sans, Roboto Mono, Source Sans Pro** (SIL OFL 1.1): `assets/fonts/`
 - **Inter and Noto Sans** (SIL OFL 1.1): small excerpts for the tests in `test/fonts/`

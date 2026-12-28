@@ -1,0 +1,61 @@
+name: Release
+
+# Builds all apps and prepares a release with them, as a draft that only the
+# maintainers see. It gets public by hand, under “Releases”, and only then the
+# tag is created. Runs on request: by hand or with [release] in the commit
+# message. Running it again updates the draft.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [ci-result, 'ci-live-*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
+    uses: ./.github/workflows/build.yml
+    with:
+      release: true
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Prepare the draft
+        run: |
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          tag="v$version"
+          # An empty commit only starts the build, the tag goes to the one before.
+          target="$GITHUB_SHA"
+          if git diff --quiet HEAD^ HEAD; then target=$(git rev-parse HEAD^); fi
+          # What is new, then how to install it.
+          awk -v v="$version" '/^## /{on=($2==v); next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md says nothing about $version"; exit 1; }
+          sed "s/VERSION/$version/g" .github/install.md >> notes.md
+          tar xzOf out/*-linux-x64.tar.gz punktir/LICENSES.txt > out/LICENSES.txt
+          ls -l out
+          if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+            echo "::error::$tag is public already, raise the version"; exit 1
+          fi
+          # There is one draft at most, also after the version has gone up.
+          draft=$(gh release list --json tagName,isDraft --jq '[.[] | select(.isDraft)][0].tagName // empty')
+          if [ -n "$draft" ]; then
+            gh release view "$draft" --json assets --jq '.assets[].name' |
+              while read -r name; do gh release delete-asset "$draft" "$name" --yes; done
+            gh release edit "$draft" --draft --tag "$tag" --target "$target" --title "Punktir $version" --notes-file notes.md
+            gh release upload "$tag" out/*
+          else
+            gh release create "$tag" out/* --draft --target "$target" --title "Punktir $version" --notes-file notes.md
+          fi

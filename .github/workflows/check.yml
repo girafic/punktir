@@ -2,7 +2,7 @@ name: Check
 
 on:
   push:
-    branches-ignore: [ci-result]
+    branches-ignore: [ci-result, 'ci-live-*']
   pull_request:
   workflow_dispatch:
 

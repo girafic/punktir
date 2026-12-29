@@ -129,7 +129,8 @@ class KeptTabs {
         }
       });
 
-  File _lockOf(Directory all, String window) => File('${all.path}/$window.lock');
+  File _lockOf(Directory all, String window) =>
+      File('${all.path}/$window.lock');
 
   /// `null` if someone else has it.
   static Future<RandomAccessFile?> _take(File file) async {

@@ -110,19 +110,19 @@ jobs:
             windows)
               ./build/windows/x64/runner/Release/punktir.exe "$(cygpath -w "$file")" > build/live/output.txt 2>&1 & app=$!
               sleep 12
-              shot() { powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.SystemInformation]::VirtualScreen; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(\$b.Left,\$b.Top,0,0,\$i.Size); \$i.Save('build/live/$1.png')" || true; }
-              titles() { powershell -Command "Get-Process punktir | Select-Object MainWindowTitle | Format-List" | tee -a build/live/start.txt; }
-              press() { powershell -Command "\$w=New-Object -ComObject WScript.Shell; \$w.AppActivate((Get-Process punktir)[0].Id); Start-Sleep 1; \$w.SendKeys('$1')" || true; sleep 1; }
+              do_() { powershell -NoProfile -ExecutionPolicy Bypass -File tool/live/windows.ps1 "$@" || true; }
+              shot() { do_ shot "build/live/$1.png"; }
+              titles() { do_ titles | tee -a build/live/start.txt; }
               shot 5-opened; titles
               # It crashes with unsaved changes. They have to be there again.
-              press '^a'; press '^d'; sleep 8
+              do_ click 525 610; do_ keys '^a'; do_ keys '^d'; sleep 8
               shot 6-changed
               taskkill //IM punktir.exe //F || true
               sleep 2
               ./build/windows/x64/runner/Release/punktir.exe >> build/live/output.txt 2>&1 & app=$!
               sleep 12
               shot 8-rescued; titles
-              press '^s'; sleep 2
+              do_ click 525 610; do_ keys '^s'; sleep 2
               shot 9-saved; saved
               taskkill //IM punktir.exe //F || true ;;
             macos)

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -234,6 +233,10 @@ void main() {
     expect(find.byType(TabStrip), findsOneWidget);
 
     // The app ends before it could note that everything is fine.
+    await tester.pumpWidget(const SizedBox());
+    File(
+      '${folder.path}/kept-tabs/2-b.rescued-0/opening',
+    ).createSync();
     await open('3-c');
     await run(() => shows('Open unsaved changes?'));
     await tester.tap(find.text('Discard'));

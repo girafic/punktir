@@ -44,10 +44,9 @@ void main() {
     expect(found, isNotNull);
     final pixels = (await Pixels.decode(found!))!;
     expect((pixels.width, pixels.height), (4, 3));
-    expect(pixels.rgba.sublist(0, 16), [
-      255, 0, 0, 255, 255, 0, 0, 255, //
-      0, 0, 255, 255, 0, 0, 0, 0,
-    ]);
+    expect(pixels.rgba, (await Pixels.decode(png))!.rgba);
+    // Some virtual machines cannot draw, then the image was empty before.
+    debugPrint('Pixels: ${pixels.rgba.sublist(0, 16)}');
   });
 
   testWidgets('finds no image beside text', (tester) async {

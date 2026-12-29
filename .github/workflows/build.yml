@@ -30,7 +30,7 @@ jobs:
         include: >-
           ${{ fromJSON(inputs.macos
           && format('[{{"target":"macos","os":"{0}"}}]', inputs.macos)
-          || '[{"target":"android","os":"ubuntu-latest"},{"target":"linux","os":"ubuntu-22.04"},{"target":"windows","os":"windows-latest"},{"target":"macos","os":"macos-latest"}]') }}
+          || '[{"target":"android","os":"ubuntu-latest"},{"target":"linux","os":"ubuntu-22.04"},{"target":"windows","os":"windows-latest"},{"target":"macos","os":"macos-15-intel"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: { run: { shell: bash } }

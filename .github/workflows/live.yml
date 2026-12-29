@@ -110,19 +110,19 @@ jobs:
             windows)
               ./build/windows/x64/runner/Release/punktir.exe "$(cygpath -w "$file")" > build/live/output.txt 2>&1 & app=$!
               sleep 12
-              do_() { powershell -NoProfile -ExecutionPolicy Bypass -File tool/live/windows.ps1 "$@" || true; }
-              shot() { do_ shot "build/live/$1.png"; }
-              titles() { do_ titles | tee -a build/live/start.txt; }
+              win() { powershell -NoProfile -ExecutionPolicy Bypass -File tool/live/windows.ps1 "$@" || true; }
+              shot() { win shot "build/live/$1.png"; }
+              titles() { win titles | tee -a build/live/start.txt; }
               shot 5-opened; titles
               # It crashes with unsaved changes. They have to be there again.
-              do_ click 525 610; do_ keys '^a'; do_ keys '^d'; sleep 8
+              win click 525 610; win ctrl a; win ctrl d; sleep 8
               shot 6-changed
               taskkill //IM punktir.exe //F || true
               sleep 2
               ./build/windows/x64/runner/Release/punktir.exe >> build/live/output.txt 2>&1 & app=$!
               sleep 12
               shot 8-rescued; titles
-              do_ click 525 610; do_ keys '^s'; sleep 2
+              win click 525 610; win ctrl s; sleep 2
               shot 9-saved; saved
               taskkill //IM punktir.exe //F || true ;;
             macos)

@@ -146,7 +146,11 @@ const FontFamily sourceSans = FontFamily(
 
 /// All fonts that Penpot offers out of the box.
 class FontCatalog {
-  const FontCatalog([this.fonts = const [sourceSans], this.team = const []]);
+  const FontCatalog([
+    this.fonts = const [sourceSans],
+    this.team = const [],
+    this.teamId,
+  ]);
 
   /// Reads `assets/gfonts.txt`: per line the name and the styles as a bit mask,
   /// the lower nine bits for 100 to 900, the upper ones for the italics.
@@ -163,11 +167,18 @@ class FontCatalog {
   /// well.
   final List<FontFamily> team;
 
-  FontCatalog withTeam(List<FontFamily> team) => FontCatalog([
-    for (final font in fonts)
-      if (!this.team.contains(font)) font,
-    ...team,
-  ], team);
+  /// That team. A file on this device has none.
+  final String? teamId;
+
+  FontCatalog withTeam(String? id, List<FontFamily> team) => FontCatalog(
+    [
+      for (final font in fonts)
+        if (!this.team.contains(font)) font,
+      ...team,
+    ],
+    team,
+    id,
+  );
 
   static FontFamily _google(String family, String bits) {
     final mask = int.parse(bits, radix: 16);

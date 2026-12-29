@@ -94,10 +94,35 @@ enum ImageClipboard {
         result(png != nil)
       case "read":
         result(read().map { FlutterStandardTypedData(bytes: $0) })
+      case "writeText":
+        let values = call.arguments as? [String: Any]
+        result(write(values?["text"] as? String, html: values?["html"] as? String))
+      case "readText":
+        result(readText())
       default:
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+
+  private static func write(_ text: String?, html: String?) -> Bool {
+    guard let text = text, let html = html else { return false }
+    UIPasteboard.general.setItems([
+      ["public.utf8-plain-text": text, "public.html": Data(html.utf8)]
+    ])
+    return true
+  }
+
+  private static func readText() -> [String: Any] {
+    let board = UIPasteboard.general
+    // This does not ask for permission, reading it does.
+    if !board.hasStrings { return [:] }
+    var found: [String: Any] = [:]
+    if let text = board.string { found["text"] = text }
+    if let html = board.data(forPasteboardType: "public.html") {
+      found["html"] = FlutterStandardTypedData(bytes: html)
+    }
+    return found
   }
 
   private static func read() -> Data? {

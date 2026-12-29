@@ -6,11 +6,13 @@ import 'package:flutter/widgets.dart';
 import '../editor/editor_controller.dart';
 import '../editor/shape_factory.dart';
 import '../editor/text_edit.dart';
+import '../format/html_text.dart';
 import '../format/json_utils.dart';
 import '../model/matrix2d.dart';
 import '../model/shape.dart';
 import '../model/text_content.dart';
 import '../platform/key_map.dart';
+import '../platform/text_clipboard.dart';
 import '../render/camera.dart';
 import '../render/text_layout.dart';
 import '../render/text_style.dart';
@@ -90,6 +92,14 @@ class StyledTextController extends TextEditingController {
     }
     return TextSpan(style: style, children: children);
   }
+}
+
+/// Pastes only the words. Text on the canvas is the only place where that makes
+/// a difference.
+class PastePlainIntent extends Intent {
+  const PastePlainIntent(this.cause);
+
+  final SelectionChangedCause cause;
 }
 
 /// Text editor directly on the canvas, rotated and scaled like the shape.
@@ -203,20 +213,93 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
     widget.onLeave();
   }
 
-  /// Only the words of copied layers arrive. The text gets the style of the
-  /// place where it ends up.
-  Future<void> _paste(SelectionChangedCause cause) async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final words = widget.controller.wordsIn(data?.text ?? '');
-    final field = editableTextKey.currentState;
+  /// Text trees since the last change of a style, by their words. This is how
+  /// undo and redo of the input bring the styles back.
+  final Map<String, Json> _states = {};
+  static const int _mostStates = 100;
+  Json? _last;
+  bool _isStepping = false;
+
+  void _setText(String text, {Json? styled}) {
+    final before = _content();
+    if (!identical(before, _last)) {
+      _states
+        ..clear()
+        ..[plainContent(before)] = before;
+    }
+    widget.controller.setText(
+      widget.shapeId,
+      text,
+      styled: styled ?? (_isStepping ? _states[text] : null),
+    );
+    _states[text] = _last = _content();
+    if (_states.length > _mostStates) _states.remove(_states.keys.first);
+  }
+
+  /// Undoes or redoes a part of the input.
+  void _step(VoidCallback action) {
+    _isStepping = true;
+    action();
+    _isStepping = false;
+  }
+
+  /// Puts the selected text on the clipboard with its styles. If [cuts], it
+  /// disappears, but not before it is there.
+  Future<void> _copy(SelectionChangedCause cause, {required bool cuts}) async {
     final value = _text.value;
-    if (field == null || words.isEmpty || !value.selection.isValid) return;
+    final selection = value.selection;
+    final copied = selection.isValid
+        ? widget.controller.copyText(
+            widget.shapeId,
+            selection.start,
+            selection.end,
+          )
+        : null;
+    if (copied == null) return;
+    await TextClipboard.write(copied.text, html: copied.html);
+    if (cuts && mounted && _text.text == value.text) {
+      _replace(selection, '', cause);
+    }
+  }
+
+  /// Text from Penpot or from here keeps its styles, all other text takes those
+  /// of the place where it ends up. With [plain] every text does. Of copied
+  /// layers only the texts arrive.
+  Future<void> _paste(SelectionChangedCause cause, {bool plain = false}) async {
+    final controller = widget.controller;
+    final (:text, :html) = await TextClipboard.read();
+    final selection = _text.selection;
+    if (!mounted || !selection.isValid) return;
+    final styled = plain
+        ? null
+        : controller.styledTextIn(text: text, html: html);
+    final words = styled != null
+        ? plainContent(styled)
+        : ((plain ? null : textOfHtml(html)) ?? controller.wordsIn(text))
+              .replaceAll(RegExp('\r\n?'), '\n');
+    if (words.isEmpty) return;
+    if (styled != null) {
+      final next = pasteContent(
+        _content(),
+        selection.start,
+        selection.end,
+        styled,
+      );
+      _setText(plainContent(next), styled: next);
+    }
+    _replace(selection, words, cause);
+  }
+
+  void _replace(TextRange range, String words, SelectionChangedCause cause) {
+    final field = editableTextKey.currentState;
+    if (field == null) return;
+    final value = _text.value;
     field.userUpdateTextEditingValue(
       value
           .copyWith(
-            selection: TextSelection.collapsed(offset: value.selection.end),
+            selection: TextSelection.collapsed(offset: range.end),
           )
-          .replaced(value.selection, words),
+          .replaced(range, words),
       cause,
     );
     if (cause == SelectionChangedCause.toolbar) field.hideToolbar();
@@ -225,7 +308,7 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
   /// First the input goes back step by step, then the history of the document.
   void _undo() {
     if (_history.value.canUndo) {
-      _history.undo();
+      _step(_history.undo);
     } else {
       widget.onLeave();
       widget.controller.undo();
@@ -308,10 +391,10 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
                     const SingleActivator(LogicalKeyboardKey.escape): _leave,
                     commandKey(LogicalKeyboardKey.enter): _leave,
                     commandKey(LogicalKeyboardKey.keyZ): _undo,
-                    commandKey(LogicalKeyboardKey.keyZ, shift: true):
-                        _history.redo,
+                    commandKey(LogicalKeyboardKey.keyZ, shift: true): () =>
+                        _step(_history.redo),
                     commandKey(LogicalKeyboardKey.keyV, shift: true): () =>
-                        _paste(SelectionChangedCause.keyboard),
+                        _paste(SelectionChangedCause.keyboard, plain: true),
                   },
                   child: Focus(
                     canRequestFocus: false,
@@ -332,6 +415,17 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
                           PasteTextIntent: CallbackAction<PasteTextIntent>(
                             onInvoke: (intent) => _paste(intent.cause),
                           ),
+                          PastePlainIntent: CallbackAction<PastePlainIntent>(
+                            onInvoke: (intent) =>
+                                _paste(intent.cause, plain: true),
+                          ),
+                          CopySelectionTextIntent:
+                              CallbackAction<CopySelectionTextIntent>(
+                                onInvoke: (intent) => _copy(
+                                  intent.cause,
+                                  cuts: intent.collapseSelection,
+                                ),
+                              ),
                         },
                         child: EditableText(
                           key: editableTextKey,
@@ -366,6 +460,10 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
                           contextMenuBuilder: (context, field) => ppTextMenu(
                             context,
                             field,
+                            onCopy: ({required cuts}) => _copy(
+                              SelectionChangedCause.toolbar,
+                              cuts: cuts,
+                            ),
                             onPaste: () =>
                                 _paste(SelectionChangedCause.toolbar),
                           ),
@@ -375,8 +473,7 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
                           enableSuggestions: false,
                           smartDashesType: SmartDashesType.disabled,
                           smartQuotesType: SmartQuotesType.disabled,
-                          onChanged: (text) =>
-                              widget.controller.setText(widget.shapeId, text),
+                          onChanged: _setText,
                           // The canvas decides what a click beside it does.
                           onTapOutside: (_) {},
                         ),

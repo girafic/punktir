@@ -4,6 +4,8 @@
 
 #include <cstdint>
 #include <cstring>
+#include <cwchar>
+#include <string>
 #include <vector>
 
 namespace {
@@ -13,6 +15,12 @@ using Bytes = std::vector<uint8_t>;
 // Browsers and Office exchange PNG under this name.
 UINT PngFormat() {
   static const UINT format = ::RegisterClipboardFormatW(L"PNG");
+  return format;
+}
+
+// Browsers and Office exchange HTML under this name.
+UINT HtmlFormat() {
+  static const UINT format = ::RegisterClipboardFormatW(L"HTML Format");
   return format;
 }
 
@@ -61,20 +69,21 @@ Bytes Get(UINT format) {
   return bytes;
 }
 
-const Bytes* Find(const flutter::EncodableValue* arguments, const char* key) {
+template <typename T>
+const T* Find(const flutter::EncodableValue* arguments, const char* key) {
   const auto* values = std::get_if<flutter::EncodableMap>(arguments);
   if (values == nullptr) return nullptr;
   const auto found = values->find(flutter::EncodableValue(key));
-  return found == values->end() ? nullptr : std::get_if<Bytes>(&found->second);
+  return found == values->end() ? nullptr : std::get_if<T>(&found->second);
 }
 
 bool Write(HWND window, const flutter::EncodableValue* arguments) {
-  const Bytes* png = Find(arguments, "png");
+  const Bytes* png = Find<Bytes>(arguments, "png");
   if (png == nullptr || png->empty()) return false;
   OpenedClipboard clipboard(window);
   if (!clipboard.open() || !::EmptyClipboard()) return false;
   const bool done = Put(PngFormat(), *png);
-  const Bytes* dib = Find(arguments, "dib");
+  const Bytes* dib = Find<Bytes>(arguments, "dib");
   return (dib != nullptr && Put(CF_DIBV5, *dib)) || done;
 }
 
@@ -85,6 +94,49 @@ Bytes Read(HWND window) {
   if (!clipboard.open()) return {};
   Bytes bytes = Get(PngFormat());
   return bytes.empty() ? Get(CF_DIB) : bytes;
+}
+
+bool WriteText(HWND window, const flutter::EncodableValue* arguments) {
+  const auto* text = Find<std::string>(arguments, "text");
+  const auto* html = Find<Bytes>(arguments, "format");
+  if (text == nullptr || html == nullptr) return false;
+  const int size = static_cast<int>(text->size());
+  const int length =
+      ::MultiByteToWideChar(CP_UTF8, 0, text->data(), size, nullptr, 0);
+  // With the zero at the end.
+  Bytes wide((static_cast<size_t>(length) + 1) * sizeof(wchar_t));
+  ::MultiByteToWideChar(CP_UTF8, 0, text->data(), size,
+                        reinterpret_cast<wchar_t*>(wide.data()), length);
+  OpenedClipboard clipboard(window);
+  if (!clipboard.open() || !::EmptyClipboard()) return false;
+  return Put(CF_UNICODETEXT, wide) && Put(HtmlFormat(), *html);
+}
+
+std::string TextOf(const Bytes& bytes) {
+  const auto* wide = reinterpret_cast<const wchar_t*>(bytes.data());
+  const size_t most = bytes.size() / sizeof(wchar_t);
+  const int length =
+      most == 0 ? 0 : static_cast<int>(::wcsnlen(wide, most));
+  if (length == 0) return {};
+  std::string text(
+      ::WideCharToMultiByte(CP_UTF8, 0, wide, length, nullptr, 0, nullptr,
+                            nullptr),
+      '\0');
+  ::WideCharToMultiByte(CP_UTF8, 0, wide, length, text.data(),
+                        static_cast<int>(text.size()), nullptr, nullptr);
+  return text;
+}
+
+// Nothing if another program has the clipboard.
+flutter::EncodableValue ReadText(HWND window) {
+  OpenedClipboard clipboard(window);
+  if (!clipboard.open()) return flutter::EncodableValue();
+  return flutter::EncodableValue(flutter::EncodableMap{
+      {flutter::EncodableValue("text"),
+       flutter::EncodableValue(TextOf(Get(CF_UNICODETEXT)))},
+      {flutter::EncodableValue("html"),
+       flutter::EncodableValue(Get(HtmlFormat()))},
+  });
 }
 
 }  // namespace
@@ -109,6 +161,11 @@ CreateImageClipboard(flutter::BinaryMessenger* messenger, HWND window) {
           } else {
             result->Success(flutter::EncodableValue(std::move(bytes)));
           }
+        } else if (call.method_name() == "writeText") {
+          result->Success(
+              flutter::EncodableValue(WriteText(window, call.arguments())));
+        } else if (call.method_name() == "readText") {
+          result->Success(ReadText(window));
         } else {
           result->NotImplemented();
         }

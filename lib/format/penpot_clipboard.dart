@@ -8,6 +8,7 @@ import '../model/document.dart';
 import '../model/path_data.dart';
 import '../model/shape.dart';
 import 'document_edit.dart';
+import 'html_text.dart';
 import 'json_utils.dart';
 import 'penpot_package.dart';
 import 'transit.dart';
@@ -144,6 +145,52 @@ readPenpotClipboard(String text) {
     page: page,
     id: id,
   );
+}
+
+/// Text with its styles, and where it comes from.
+typedef PenpotText = ({Json content, String fileId, String? teamId});
+
+/// Text copied inside a text, in Penpot or here. It is hidden in [html]. `null`
+/// if there is none.
+PenpotText? readPenpotText(String html) {
+  if (html.length >= maxClipboardHtml) return null;
+  final hidden = _hidden.firstMatch(html)?[1];
+  if (hidden == null) return null;
+  try {
+    final json = jsonDecode(utf8.decode(base64Decode(hidden)));
+    final data = asJson(
+      // Penpot uses the short notation here.
+      transitValue(json is List ? expandTransit(jsonEncode(json)) : json),
+    )!;
+    final content = asJson(data['content'])!;
+    if (data['type'] != 'copied-text' || !_isText(content)) return null;
+    return (
+      content: content,
+      fileId: data['fileId'] as String,
+      teamId: data['teamId'] as String?,
+    );
+  } on Object {
+    // Any program can write there.
+    return null;
+  }
+}
+
+final RegExp _hidden = RegExp('data-penpot-text="([A-Za-z0-9+/=]*)"');
+
+/// Whether [content] is a text tree with at least one paragraph.
+bool _isText(Json content) {
+  final sets = asJsonList(content['children']);
+  final paragraphs = [for (final set in sets) ...asJsonList(set['children'])];
+  return content['type'] == 'root' &&
+      paragraphs.isNotEmpty &&
+      paragraphs.every(
+        (paragraph) => asJsonList(paragraph['children']).every(
+          (leaf) => switch (leaf['text']) {
+            final String text => !text.contains('\n'),
+            _ => false,
+          },
+        ),
+      );
 }
 
 Json _read(String text) {

@@ -9,6 +9,7 @@ import 'canvas_menu.dart';
 Widget ppTextMenu(
   BuildContext context,
   EditableTextState field, {
+  void Function({required bool cuts})? onCopy,
   VoidCallback? onPaste,
 }) {
   const command = MenuEntry.command;
@@ -17,14 +18,26 @@ Widget ppTextMenu(
       .where((item) => item.type == type)
       .firstOrNull
       ?.onPressed;
+  VoidCallback? copy(ContextMenuButtonType type, {required bool cuts}) {
+    final action = of(type);
+    return action == null || onCopy == null ? action : () => onCopy(cuts: cuts);
+  }
   MenuEntry entry(String label, String keys, VoidCallback? action) =>
       MenuEntry(label, action ?? () {}, keys: keys, enabled: action != null);
   final hasText = field.textEditingValue.text.isNotEmpty;
   return CanvasMenu(
     at: anchors.secondaryAnchor ?? anchors.primaryAnchor,
     entries: [
-      entry(tr('Cut'), command('X'), of(ContextMenuButtonType.cut)),
-      entry(tr('Copy'), command('C'), of(ContextMenuButtonType.copy)),
+      entry(
+        tr('Cut'),
+        command('X'),
+        copy(ContextMenuButtonType.cut, cuts: true),
+      ),
+      entry(
+        tr('Copy'),
+        command('C'),
+        copy(ContextMenuButtonType.copy, cuts: false),
+      ),
       entry(
         tr('Paste'),
         command('V'),

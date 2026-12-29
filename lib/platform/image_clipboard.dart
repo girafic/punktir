@@ -22,12 +22,12 @@ abstract final class ImageClipboard {
       final pixels = await Pixels.decode(png, longest: kMaxPngSide.toInt());
       if (pixels != null) values['dib'] = dibOf(pixels);
     }
-    return await _invoke<bool>('write', values) ?? false;
+    return await invoke<bool>('write', values) ?? false;
   }
 
   /// The image from there in a format that Penpot accepts, otherwise `null`.
   static Future<Uint8List?> read() async {
-    final bytes = await _invoke<Uint8List>('read');
+    final bytes = await invoke<Uint8List>('read');
     if (bytes == null || bytes.isEmpty) return null;
     if (ImageAsset.formatOf(bytes) != null) return bytes;
     try {
@@ -44,7 +44,8 @@ abstract final class ImageClipboard {
     }
   }
 
-  static Future<T?> _invoke<T>(String method, [Object? values]) async {
+  /// `null` if the system does not know [method], or if it did not work.
+  static Future<T?> invoke<T>(String method, [Object? values]) async {
     try {
       return await channel.invokeMethod<T>(method, values);
     } on MissingPluginException {

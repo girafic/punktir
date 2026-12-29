@@ -124,6 +124,8 @@ Penpot 2.20.0 is the reference for everything below. File names ending in `.cljs
 
 **The clipboard works like in the browser.** Penpot stores copied shapes as Transit text, a notation from the Clojure world. `penpot_clipboard.dart` reads it, `penpot_clipboard_writer.dart` writes it: from the JSON of the file, where almost everything is text, it makes IDs, keywords, points and outlines again. Old values that Penpot would refuse are brought into today's form. Checked with `check-shape` from Penpot's own package `@penpot/library`: all 13,827 shapes from 85 pages of public files are valid there. `shape_props.dart` transfers properties like `extract-props` and `patch-props`.
 
+**Copied text carries its styles in HTML.** Penpot hides the text tree as Transit in the attribute `data-penpot-text` of an empty span, because browsers keep that. `writePenpotText` and `readPenpotText` do the same, and `editor/styled_text.dart` leaves out what the open file cannot reach. `platform/text_clipboard.dart` puts words and HTML on the clipboard through the launchers, as Flutter only knows plain text. `format/html_text.dart` reads the words and paragraphs of other programs.
+
 ## Code and export
 
 **Code from the design.** `spec/css.dart` follows `style_css*.cljs`, `spec/html.dart` adds the skeleton. What CSS cannot draw, such as paths, masks or outer strokes, is in the HTML as SVG. `spec/svg_export.dart` goes through the same order as `ShapePainter`. Compared with the picture of the canvas in Chromium. Unlike in Penpot, the selected element is part of the page flow instead of sitting at its place on the canvas, and defaults that apply in CSS anyway are left out.

@@ -93,6 +93,28 @@ Json replaceInContent(Json content, RegExp pattern, String replacement) {
   return next;
 }
 
+/// Puts [pasted], a text tree with its own styles, in the place of the
+/// characters from [start] to [end].
+///
+/// As in Penpot, the first paragraph keeps the attributes of the one it goes
+/// into. The others bring their own.
+Json pasteContent(Json content, int start, int end, Json pasted) {
+  final old = _paragraphsOf(content);
+  return _build(
+    content,
+    _join(
+      _join(_slice(old, 0, start), _paragraphsOf(pasted)),
+      _slice(old, end, _plain(old).length),
+    ),
+    _styleAt(old, start),
+  );
+}
+
+/// Several text trees below each other, in the first one.
+Json joinContents(List<Json> contents) => _build(contents.first, [
+  for (final content in contents) ..._paragraphsOf(content),
+], defaultTextAttrs);
+
 /// Name of a text layer as long as nobody gives it one of its own.
 String layerNameOf(String text) =>
     text.length > 280 ? text.substring(0, 280) : text;

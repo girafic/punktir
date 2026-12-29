@@ -2,14 +2,16 @@
 #
 #   powershell -File tool/live/windows.ps1 shot build/live/1.png
 #   powershell -File tool/live/windows.ps1 click 500 500
-#   powershell -File tool/live/windows.ps1 keys '^a'
+#   powershell -File tool/live/windows.ps1 ctrl a
 #   powershell -File tool/live/windows.ps1 titles
 param([string]$action, [string]$a, [string]$b)
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -Namespace Punktir -Name Mouse -MemberDefinition @'
+Add-Type -Namespace Punktir -Name Input -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, int extra);
+[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, int extra);
+[DllImport("user32.dll")] public static extern uint MapVirtualKey(uint key, uint type);
 '@
 
 switch ($action) {
@@ -20,15 +22,24 @@ switch ($action) {
     $image.Save((Join-Path (Get-Location) $a))
   }
   'click' {
-    [void][Punktir.Mouse]::SetCursorPos([int]$a, [int]$b)
+    [void][Punktir.Input]::SetCursorPos([int]$a, [int]$b)
     Start-Sleep -Milliseconds 200
-    [Punktir.Mouse]::mouse_event(2, 0, 0, 0, 0)
+    [Punktir.Input]::mouse_event(2, 0, 0, 0, 0)
     Start-Sleep -Milliseconds 80
-    [Punktir.Mouse]::mouse_event(4, 0, 0, 0, 0)
+    [Punktir.Input]::mouse_event(4, 0, 0, 0, 0)
     Start-Sleep -Milliseconds 500
   }
-  'keys' {
-    [System.Windows.Forms.SendKeys]::SendWait($a)
+  'ctrl' {
+    # SendKeys leaves out the scan codes, and Flutter does not see Ctrl then.
+    $keys = 0x11, [int][char]$a.ToUpper()
+    foreach ($key in $keys) {
+      [Punktir.Input]::keybd_event($key, [Punktir.Input]::MapVirtualKey($key, 0), 0, 0)
+      Start-Sleep -Milliseconds 50
+    }
+    foreach ($key in $keys[1], $keys[0]) {
+      [Punktir.Input]::keybd_event($key, [Punktir.Input]::MapVirtualKey($key, 0), 2, 0)
+      Start-Sleep -Milliseconds 50
+    }
     Start-Sleep -Seconds 1
   }
   'titles' {

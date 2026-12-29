@@ -5,9 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:punktir/platform/image_clipboard.dart';
+import 'package:punktir/platform/text_clipboard.dart';
 import 'package:punktir/render/png_export.dart';
 
-/// Images through the real clipboard, see `[clipboard]` in
+/// Images and text through the real clipboard, see `[clipboard]` in
 /// `.github/workflows/live.yml`:
 ///
 /// ```
@@ -53,5 +54,26 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await Clipboard.setData(const ClipboardData(text: 'Hello'));
     expect(await ImageClipboard.read(), isNull);
+  });
+
+  testWidgets('writes and reads text with its HTML', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    const text = 'Größe 5 €\n<second> 🙂';
+    const html =
+        '<meta charset="utf-8"><span data-penpot-text="YQ=="></span>'
+        'Größe 5 €<br>&lt;second&gt; 🙂';
+    await TextClipboard.write(text, html: html);
+    final found = await TextClipboard.read();
+    expect(found.text, text);
+    expect(found.html, contains(html));
+    // Everyone else sees the words.
+    final plain = await Clipboard.getData(Clipboard.kTextPlain);
+    expect(plain?.text, text);
+    expect(await ImageClipboard.read(), isNull);
+
+    await Clipboard.setData(const ClipboardData(text: 'Hello'));
+    final next = await TextClipboard.read();
+    expect(next.text, 'Hello');
+    expect(next.html, isEmpty);
   });
 }

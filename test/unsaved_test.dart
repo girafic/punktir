@@ -200,10 +200,9 @@ void main() {
       () => messenger.setMockMethodCallHandler(DesktopWindow.channel, null),
     );
     await tester.runAsync(
-      () => window('1-a').put(
-        'tab-0',
-        TabPack(title: 'Home', bytes: demo, isEdited: true),
-      ),
+      () => window(
+        '1-a',
+      ).put('tab-0', TabPack(title: 'Home', bytes: demo, isEdited: true)),
     );
 
     Future<void> run(bool Function() isDone) async {
@@ -213,7 +212,15 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 20));
       }
-      expect(isDone(), isTrue);
+      expect(
+        isDone(),
+        isTrue,
+        reason: [
+          ...left(),
+          for (final text in find.byType(Text).evaluate())
+            (text.widget as Text).data,
+        ].join('\n'),
+      );
     }
 
     Future<void> open(String name) async {
@@ -234,9 +241,7 @@ void main() {
 
     // The app ends before it could note that everything is fine.
     await tester.pumpWidget(const SizedBox());
-    File(
-      '${folder.path}/kept-tabs/2-b.rescued-0/opening',
-    ).createSync();
+    File('${folder.path}/kept-tabs/2-b.rescued-0/opening').createSync();
     await open('3-c');
     await run(() => shows('Open unsaved changes?'));
     await tester.tap(find.text('Discard'));

@@ -611,6 +611,13 @@ enum ImageClipboard {
         result(write((values?["png"] as? FlutterStandardTypedData)?.data))
       case "read":
         result(read().map { FlutterStandardTypedData(bytes: $0) })
+      case "writeText":
+        let values = call.arguments as? [String: Any]
+        result(write(values?["text"] as? String, html: values?["html"] as? String))
+      case "readText":
+        let board = NSPasteboard.general
+        let found = ["text": board.string(forType: .string), "html": board.string(forType: .html)]
+        result(found.compactMapValues { $0 })
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -622,6 +629,13 @@ enum ImageClipboard {
     let board = NSPasteboard.general
     board.clearContents()
     return board.setData(png, forType: .png)
+  }
+
+  private static func write(_ text: String?, html: String?) -> Bool {
+    guard let text = text, let html = html else { return false }
+    let board = NSPasteboard.general
+    board.clearContents()
+    return board.setString(text, forType: .string) && board.setString(html, forType: .html)
   }
 
   private static func read() -> Data? {

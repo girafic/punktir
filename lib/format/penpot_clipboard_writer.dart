@@ -81,6 +81,30 @@ String writePenpotNodes(PathData path) => jsonEncode({
   '~:content': {'~#penpot/path-data': transitBytes(pathToBytes(path))},
 });
 
+/// Writes [text], and [content] with its styles the way Penpot does when copying
+/// inside a text: hidden in the HTML, in an attribute that every browser keeps.
+/// [fileId] and [teamId] tell where it comes from.
+String writePenpotText(
+  String text,
+  Json content, {
+  required String fileId,
+  String? teamId,
+}) {
+  final payload = jsonEncode({
+    '~:type': '~:copied-text',
+    '~:version': 1,
+    '~:file-id': '~u$fileId',
+    if (teamId != null) '~:team-id': '~u$teamId',
+    '~:content': _ShapeWriter()._text(content),
+  });
+  final words = const HtmlEscape(
+    HtmlEscapeMode.element,
+  ).convert(text).replaceAll('\n', '<br>');
+  return '<meta charset="utf-8">'
+      '<span data-penpot-text="${base64Encode(utf8.encode(payload))}"></span>'
+      '$words';
+}
+
 Json _about(PenpotDocument document, PenpotPage page) => {
   // Penpot does not ask for more, and it rejects what a file does not know.
   '~:features': {

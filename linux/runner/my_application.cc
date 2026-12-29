@@ -2,6 +2,8 @@
 
 #include <flutter_linux/flutter_linux.h>
 
+#include <cstring>
+
 #include "flutter/generated_plugin_registrant.h"
 #include "plugin_page.h"
 
@@ -90,6 +92,84 @@ static void image_received_cb(GtkClipboard* clipboard, GdkPixbuf* image,
   fl_method_call_respond_success(call, png, nullptr);
 }
 
+// Counterpart of lib/platform/text_clipboard.dart: text with its HTML.
+static const guint kPlain = 0;
+static const guint kHtml = 1;
+
+static void text_requested_cb(GtkClipboard* clipboard, GtkSelectionData* data,
+                              guint info, gpointer user_data) {
+  FlValue* values = static_cast<FlValue*>(user_data);
+  if (info == kHtml) {
+    const gchar* html =
+        fl_value_get_string(fl_value_lookup_string(values, "html"));
+    gtk_selection_data_set(data, gtk_selection_data_get_target(data), 8,
+                           reinterpret_cast<const guchar*>(html), strlen(html));
+  } else {
+    gtk_selection_data_set_text(
+        data, fl_value_get_string(fl_value_lookup_string(values, "text")), -1);
+  }
+}
+
+static void text_cleared_cb(GtkClipboard* clipboard, gpointer user_data) {
+  fl_value_unref(static_cast<FlValue*>(user_data));
+}
+
+static gboolean write_text(FlValue* values) {
+  if (values == nullptr || fl_value_get_type(values) != FL_VALUE_TYPE_MAP) {
+    return FALSE;
+  }
+  static const gchar* const kKeys[] = {"text", "html"};
+  for (const gchar* key : kKeys) {
+    FlValue* value = fl_value_lookup_string(values, key);
+    if (value == nullptr || fl_value_get_type(value) != FL_VALUE_TYPE_STRING) {
+      return FALSE;
+    }
+  }
+  GtkTargetList* targets = gtk_target_list_new(nullptr, 0);
+  gtk_target_list_add(targets, gdk_atom_intern_static_string("text/html"), 0,
+                      kHtml);
+  gtk_target_list_add_text_targets(targets, kPlain);
+  gint count = 0;
+  GtkTargetEntry* table = gtk_target_table_new_from_list(targets, &count);
+  GtkClipboard* clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+  const gboolean done =
+      gtk_clipboard_set_with_data(clipboard, table, count, text_requested_cb,
+                                  text_cleared_cb, fl_value_ref(values));
+  if (done) {
+    gtk_clipboard_set_can_store(clipboard, nullptr, 0);
+  } else {
+    fl_value_unref(values);
+  }
+  gtk_target_table_free(table, count);
+  gtk_target_list_unref(targets);
+  return done;
+}
+
+static void text_received_cb(GtkClipboard* clipboard, const gchar* text,
+                             gpointer user_data) {
+  g_autoptr(FlMethodCall) call = FL_METHOD_CALL(user_data);
+  FlValue* values =
+      static_cast<FlValue*>(g_object_get_data(G_OBJECT(call), "found"));
+  if (text != nullptr) {
+    fl_value_set_string_take(values, "text", fl_value_new_string(text));
+  }
+  fl_method_call_respond_success(call, values, nullptr);
+}
+
+static void html_received_cb(GtkClipboard* clipboard, GtkSelectionData* data,
+                             gpointer user_data) {
+  FlValue* values = fl_value_new_map();
+  const gint length = gtk_selection_data_get_length(data);
+  if (length > 0) {
+    fl_value_set_string_take(
+        values, "html",
+        fl_value_new_uint8_list(gtk_selection_data_get_data(data), length));
+  }
+  g_object_set_data_full(G_OBJECT(user_data), "found", values,
+                         reinterpret_cast<GDestroyNotify>(fl_value_unref));
+  gtk_clipboard_request_text(clipboard, text_received_cb, user_data);
+}
+
 static void clipboard_call_cb(FlMethodChannel* channel, FlMethodCall* call,
                               gpointer user_data) {
   const gchar* name = fl_method_call_get_name(call);
@@ -100,6 +180,15 @@ static void clipboard_call_cb(FlMethodChannel* channel, FlMethodCall* call,
   } else if (g_strcmp0(name, "read") == 0) {
     gtk_clipboard_request_image(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD),
                                 image_received_cb, g_object_ref(call));
+  } else if (g_strcmp0(name, "writeText") == 0) {
+    g_autoptr(FlValue) done =
+        fl_value_new_bool(write_text(fl_method_call_get_args(call)));
+    fl_method_call_respond_success(call, done, nullptr);
+  } else if (g_strcmp0(name, "readText") == 0) {
+    gtk_clipboard_request_contents(
+        gtk_clipboard_get(GDK_SELECTION_CLIPBOARD),
+        gdk_atom_intern_static_string("text/html"), html_received_cb,
+        g_object_ref(call));
   } else {
     fl_method_call_respond_not_implemented(call, nullptr);
   }

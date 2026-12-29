@@ -50,6 +50,7 @@ import 'shape_props.dart';
 import 'snapping.dart';
 import 'stroke_paths.dart';
 import 'structure.dart';
+import 'styled_text.dart';
 import 'svg_import.dart';
 import 'swap_editor.dart';
 import 'sync.dart';
@@ -2029,24 +2030,72 @@ class EditorController extends ChangeNotifier {
 
   /// What of [text] from the clipboard fits into a text: of copied layers only
   /// the words, everything else unchanged.
-  String wordsIn(String text) {
-    String of(PenpotPage page, Set<String> ids) => [
-      for (final root in inPaintOrder(page, ids))
-        for (final shape in page.subtreeOf(root.id))
-          if (shape.type == ShapeType.text) plainText(shape),
-    ].join('\n');
-    if (text.isEmpty) return text;
+  String wordsIn(String text) =>
+      _isLayers(text) ? plainContent(_textsIn(text)?.content) : text;
+
+  bool _isLayers(String text) =>
+      text.isNotEmpty &&
+      (_clipboard?.text == text || isPenpotClipboard(text));
+
+  /// The texts among copied layers.
+  PenpotText? _textsIn(String text) {
+    PenpotText? of(PenpotPage page, Set<String> ids) =>
+        switch (joinedTexts(page, ids)) {
+          null => null,
+          final content? => (
+            content: content,
+            fileId: page.fileId,
+            teamId: null,
+          ),
+        };
     if (_clipboard case final clip? when clip.text == text) {
-      return clip.isProps ? '' : of(clip.page, clip.ids);
+      return clip.isProps ? null : of(clip.page, clip.ids);
     }
-    if (!isPenpotClipboard(text)) return text;
-    if (isPenpotProps(text) || isPenpotNodes(text)) return '';
+    if (isPenpotProps(text) || isPenpotNodes(text)) return null;
     try {
       final (document: _, :page, :ids) = readPenpotClipboard(text);
       return of(page, ids);
     } on PenpotFormatException {
-      return '';
+      return null;
     }
+  }
+
+  /// Text with its styles from the clipboard of the system: copied inside a
+  /// text, here or in Penpot, or as layers. `null` if there is none.
+  ///
+  /// As in Penpot, other programs only bring words, see [textOfHtml].
+  Json? styledTextIn({String text = '', String html = ''}) {
+    final document = _document;
+    final current = page;
+    final found =
+        readPenpotText(html) ?? (_isLayers(text) ? _textsIn(text) : null);
+    return document == null || current == null || found == null
+        ? null
+        : cleanText(
+            found,
+            document: document,
+            fileId: current.fileId,
+            fonts: fonts,
+          );
+  }
+
+  /// The characters from [start] to [end] of the text [id] for the clipboard:
+  /// the words, and HTML that takes their styles to Penpot.
+  ({String text, String html})? copyText(String id, int start, int end) {
+    final current = page;
+    final content = asJson(current?[id]?.json['content']);
+    if (current == null || content == null || start >= end) return null;
+    final part = sliceContent(content, start, end);
+    final text = plainContent(part);
+    return (
+      text: text,
+      html: writePenpotText(
+        text,
+        part,
+        fileId: current.fileId,
+        teamId: fonts.teamId,
+      ),
+    );
   }
 
   /// Remembers the current state of the selection. Pages are immutable, so
@@ -2542,15 +2591,19 @@ class EditorController extends ChangeNotifier {
     return parent;
   }
 
-  /// Creates a new text layer from text of another program.
-  void pasteText(String text, {required Offset? at, required Rect visible}) {
+  /// Creates a new text layer from [text] of another program, or from [styled].
+  void pasteText(
+    String text, {
+    required Offset? at,
+    required Rect visible,
+    Json? styled,
+  }) {
     stopTextEditing();
     cancelInteraction();
     final current = page;
-    final clean = text
-        .replaceAll('\r\n', '\n')
-        .replaceAll('\r', '\n')
-        .trimRight();
+    final clean = styled == null
+        ? text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').trimRight()
+        : plainContent(styled);
     if (current == null || clean.isEmpty) return;
     final point = at ?? visible.center;
     final parent = drawingParentAt(current, point);
@@ -2568,7 +2621,7 @@ class EditorController extends ChangeNotifier {
       return fitText(
         shape.patched({
           'name': layerNameOf(clean),
-          'content': editContent(emptyTextContent, clean),
+          'content': styled ?? editContent(emptyTextContent, clean),
           'growType': autoWidth ? 'auto-width' : 'auto-height',
         }),
       );
@@ -3655,16 +3708,18 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Replaces the text and keeps the styles. Texts that grow automatically
-  /// adjust their size.
-  void setText(String id, String text) {
+  /// Replaces the text and keeps the styles, or takes those from [styled], the
+  /// whole tree for [text]. Texts that grow automatically adjust their size.
+  void setText(String id, String text, {Json? styled}) {
     final current = page;
     final shape = current?[id];
     final content = asJson(shape?.json['content']) ?? emptyTextContent;
-    if (current == null || shape == null || text == plainContent(content)) {
+    if (current == null ||
+        shape == null ||
+        styled == null && text == plainContent(content)) {
       return;
     }
-    var edited = withContent(shape, editContent(content, text));
+    var edited = withContent(shape, styled ?? editContent(content, text));
     if (id == _editingTextId && _nameFollowsText && text.isNotEmpty) {
       edited = edited.patched({'name': layerNameOf(text)}, touch: 'name-group');
     }

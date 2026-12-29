@@ -26,12 +26,15 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Counterpart of lib/platform/image_clipboard.dart.
+        // Counterpart of lib/platform/image_clipboard.dart and text_clipboard.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/clipboard")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "write" -> result.success(writeImage(call.argument<ByteArray>("png")))
                     "read" -> result.success(readImage())
+                    "writeText" ->
+                        result.success(writeText(call.argument("text"), call.argument("html")))
+                    "readText" -> result.success(readText())
                     else -> result.notImplemented()
                 }
             }
@@ -50,6 +53,25 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         documents.close()
         super.onDestroy()
+    }
+
+    private fun writeText(text: String?, html: String?): Boolean {
+        if (text == null || html == null) return false
+        return try {
+            clipboard.setPrimaryClip(ClipData.newHtmlText("Text", text, html))
+            true
+        } catch (_: RuntimeException) {
+            // More than about one megabyte does not fit. Then the words alone have to do.
+            false
+        }
+    }
+
+    /** Nothing if it is not text. Flutter knows what else there can be. */
+    private fun readText(): Map<String, String>? {
+        val clip = clipboard.primaryClip?.takeIf { it.itemCount > 0 } ?: return null
+        val item = clip.getItemAt(0)
+        val text = item.text ?: return null
+        return mapOf("text" to text.toString(), "html" to item.htmlText.orEmpty())
     }
 
     /** Android's clipboard only takes references. Other programs get the image from [ClipImages]. */

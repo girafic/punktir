@@ -21,6 +21,7 @@ import 'package:punktir/ui/viewport.dart';
 void main() {
   late EditorController controller;
   late String text;
+  late String html;
   Uint8List? image;
 
   Shape named(String name) =>
@@ -37,13 +38,14 @@ void main() {
     controller.open(
       PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()),
     );
-    text = '';
+    text = html = '';
     image = null;
     final messenger = tester.binding.defaultBinaryMessenger
       ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
         switch (call.method) {
           case 'Clipboard.setData':
             text = '${(call.arguments as Map)['text']}';
+            html = '';
             image = null;
           case 'Clipboard.getData':
             return text.isEmpty ? null : {'text': text};
@@ -51,9 +53,19 @@ void main() {
         return null;
       })
       ..setMockMethodCallHandler(ImageClipboard.channel, (call) async {
-        if (call.method == 'read') return image;
-        image = (call.arguments as Map)['png'] as Uint8List;
-        text = '';
+        switch (call.method) {
+          case 'read':
+            return image;
+          case 'readText':
+            return {'text': text, 'html': html};
+          case 'writeText':
+            text = '${(call.arguments as Map)['text']}';
+            html = '${(call.arguments as Map)['html']}';
+            image = null;
+          case 'write':
+            image = (call.arguments as Map)['png'] as Uint8List;
+            text = html = '';
+        }
         return true;
       });
     addTearDown(
@@ -259,5 +271,77 @@ void main() {
     expect(plainText(controller.page![id]!), 'Title:Hello Team');
     await press(tester, LogicalKeyboardKey.keyV, holding: [control, shift]);
     expect(plainText(controller.page![id]!), 'Title:Hello TeamHello Team');
+  }, variant: onWindows);
+
+  testWidgets('text keeps its styles from one text to another', (tester) async {
+    await start(tester);
+    const visible = Rect.fromLTWH(0, 0, 400, 300);
+    controller.pasteText('Hello Team', at: Offset.zero, visible: visible);
+    final from = only().id;
+    controller
+      ..startTextEditing(from)
+      ..selectText(6, 10)
+      ..formatText('Weight', {'fontWeight': '700'})
+      ..stopTextEditing()
+      ..startTextEditing(from);
+    await tester.pumpAndSettle();
+
+    /// Words with their weight.
+    List<String> runs(String id) => [
+      for (final paragraph in controller.page![id]!.text.paragraphs)
+        for (final span in paragraph.spans) '${span.fontWeight}:${span.text}',
+    ];
+    expect(runs(from), ['400:Hello ', '700:Team']);
+    await press(tester, LogicalKeyboardKey.keyC, holding: [control]);
+    expect(text, 'Hello Team');
+    expect(html, contains('data-penpot-text'));
+
+    controller
+      ..pasteText('Title:', at: const Offset(0, 100), visible: visible)
+      ..startTextEditing(only().id);
+    final to = only().id;
+    await tester.pump(const Duration(seconds: 1));
+    await press(tester, LogicalKeyboardKey.end, holding: [control]);
+    await press(tester, LogicalKeyboardKey.keyV, holding: [control]);
+    await tester.pump(const Duration(seconds: 1));
+    expect(runs(to), ['400:Title:', '400:Hello ', '700:Team']);
+
+    // The words can come back without their styles, they do not here.
+    await press(tester, LogicalKeyboardKey.keyZ, holding: [control]);
+    expect(runs(to), ['400:Title:']);
+    await press(tester, LogicalKeyboardKey.keyZ, holding: [control, shift]);
+    expect(runs(to), ['400:Title:', '400:Hello ', '700:Team']);
+
+    // Cutting takes the styles along too.
+    await press(tester, LogicalKeyboardKey.keyA, holding: [control]);
+    await press(tester, LogicalKeyboardKey.keyX, holding: [control]);
+    expect(text, 'Title:Hello Team');
+    expect(plainText(controller.page![to]!), '');
+    await press(tester, LogicalKeyboardKey.keyV, holding: [control, shift]);
+    expect(runs(to), ['400:Title:Hello Team']);
+
+    // Other programs only bring words and paragraphs.
+    text = 'One Two';
+    html = '<p><b>One</b></p><p>Two</p>';
+    await press(tester, LogicalKeyboardKey.keyA, holding: [control]);
+    await press(tester, LogicalKeyboardKey.keyV, holding: [control]);
+    expect(runs(to), ['400:One', '400:Two']);
+  }, variant: onWindows);
+
+  testWidgets('text keeps its styles on the canvas', (tester) async {
+    await start(tester);
+    const visible = Rect.fromLTWH(0, 0, 400, 300);
+    controller
+      ..pasteText('Hello', at: Offset.zero, visible: visible)
+      ..formatText('Weight', {'fontWeight': '700'});
+    final copied = controller.copyText(only().id, 1, 5)!;
+    await tester.pumpAndSettle();
+    (text, html) = (copied.text, copied.html);
+    await press(tester, LogicalKeyboardKey.keyV, holding: [control]);
+    expect(only().name, 'ello');
+    expect(only().text.paragraphs.single.spans.single.fontWeight, 700);
+    await press(tester, LogicalKeyboardKey.keyV, holding: [control, shift]);
+    expect(only().name, 'ello');
+    expect(only().text.paragraphs.single.spans.single.fontWeight, 400);
   }, variant: onWindows);
 }

@@ -20,6 +20,7 @@ import '../editor/structure.dart';
 import '../editor/svg_import.dart';
 import '../editor/text_edit.dart';
 import '../format/document_edit.dart';
+import '../format/html_text.dart';
 import '../format/penpot_clipboard.dart';
 import '../format/penpot_package.dart';
 import '../format/svg_document.dart';
@@ -60,6 +61,7 @@ import '../platform/linked_images.dart';
 import '../platform/links.dart';
 import '../platform/recent_files.dart';
 import '../platform/settings.dart';
+import '../platform/text_clipboard.dart';
 import '../plugins/editor_host.dart';
 import '../plugins/plugin_desk.dart';
 import '../plugins/plugin_shelf.dart';
@@ -111,6 +113,7 @@ import 'share_dialog.dart';
 import 'shared_libraries.dart';
 import 'shortcuts_dialog.dart';
 import 'team_dialogs.dart';
+import 'text_editor.dart';
 import 'text_keys.dart';
 import 'theme.dart';
 import 'token_files_dialog.dart';
@@ -1884,15 +1887,22 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     final catalog = FontCatalog.parse(
       await rootBundle.loadString('assets/gfonts.txt'),
     );
-    if (mounted) _controller.fonts = catalog.withTeam(_controller.fonts.team);
+    if (mounted) {
+      final FontCatalog(:teamId, :team) = _controller.fonts;
+      _controller.fonts = catalog.withTeam(teamId, team);
+    }
     return catalog;
   }
 
   /// Offers the fonts of the team that the open file belongs to.
   Future<void> _useTeamFonts(RemoteDocument? remote) async {
     void offer(List<TeamFont> fonts) => _controller.fonts = _controller.fonts
-        .withTeam([for (final font in fonts) font.asFamily]);
-    if (remote == null) return offer(const []);
+        .withTeam(remote?.file.teamId, [
+          for (final font in fonts) font.asFamily,
+        ]);
+    // Until they are here, those of another team are no use.
+    if (remote?.file.teamId != _controller.fonts.teamId) offer(const []);
+    if (remote == null) return;
     try {
       final fonts = await remote.client.teamFonts(remote.file.teamId);
       if (!mounted || !identical(remote, _remoteFile)) return;
@@ -2419,14 +2429,15 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   /// browser. Otherwise from other programs: SVG as shapes and every other text
   /// as a new text layer.
   ///
-  /// With [plain] only the words come: SVG stays text. Copied layers take the
-  /// place of the selected ones, as with the same shortcut in Penpot.
+  /// Text that was copied inside a text of Penpot keeps its styles. With [plain]
+  /// only the words come: SVG stays text. Copied layers take the place of the
+  /// selected ones, as with the same shortcut in Penpot.
   Future<void> _paste({Offset? at, bool plain = false}) => _guard(() async {
     final viewport = _viewport.currentState;
     if (viewport == null || _controller.isReadOnly) return;
     final point = at ?? viewport.pastePoint;
     final visible = viewport.visibleRect;
-    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    final (:text, :html) = await TextClipboard.read();
     final image = text.isEmpty ? await ImageClipboard.read() : null;
     final asset = image == null ? null : await readImage(tr('Image'), image);
     if (!mounted) return;
@@ -2465,7 +2476,13 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       if (!mounted) return;
       _run(() => _controller.insertSvg(svg, point ?? visible.center));
     } else {
-      _controller.pasteText(text, at: point, visible: visible);
+      final styled = _controller.styledTextIn(html: html);
+      _controller.pasteText(
+        styled == null ? textOfHtml(html) ?? text : plainContent(styled),
+        at: point,
+        visible: visible,
+        styled: plain ? null : styled,
+      );
     }
   });
 
@@ -3949,8 +3966,11 @@ class _EditorShellState extends State<EditorShell> implements TabView {
         inDialogs: true,
       ),
       _plainPasteEntry(
-        onTap: () =>
-            _onText(const PasteTextIntent(cause), () => _paste(plain: true)),
+        onTap: () => _onText(
+          const PastePlainIntent(cause),
+          () => _paste(plain: true),
+          instead: const PasteTextIntent(cause),
+        ),
       ),
       MenuEntry(tr('Duplicate'), _duplicate, keys: command('D'), enabled: any),
       MenuEntry(
@@ -4139,12 +4159,13 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   ];
 
   /// In a text field a command applies to the text in it, otherwise to the
-  /// selection.
-  void _onText(Intent intent, VoidCallback otherwise) {
+  /// selection. Fields that do not know [intent] get [instead].
+  void _onText(Intent intent, VoidCallback otherwise, {Intent? instead}) {
     final focus = FocusManager.instance.primaryFocus?.context;
     final field = focus?.findAncestorStateOfType<EditableTextState>();
     if (focus != null && field != null) {
-      Actions.maybeInvoke(focus, intent);
+      final isKnown = Actions.maybeFind(focus, intent: intent) != null;
+      Actions.maybeInvoke(focus, isKnown ? intent : instead ?? intent);
     } else if (_isFront) {
       otherwise();
     }

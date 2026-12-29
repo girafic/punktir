@@ -140,7 +140,8 @@ The editor follows Penpot: same tools, same shortcuts, same rules. Press `?` for
 | Input | Effect |
 |---|---|
 | Mod + C, X, V | copy, cut, paste, also into another file, from Penpot in the browser to here and back. Text from other programs becomes a text layer, an image an image layer at the pointer |
-| Mod + Shift + V | paste only the words, SVG code stays text too. Copied layers replace the selected ones |
+| Mod + C, X, V while typing | text keeps its styles, also between here and Penpot in the browser. Copied text layers can be pasted into a text too. Other programs only bring words and paragraphs, as in Penpot |
+| Mod + Shift + V | paste only the words, in the style of the place where they end up. SVG code stays text too. Copied layers replace the selected ones |
 | Mod + Alt + C / V | copy only the properties / apply them to the selection: appearance, layout, font and their tokens |
 | Context menu > Copy as image, SVG, CSS or text | puts a PNG in double resolution, the code or the words on the clipboard |
 | File > Export selection | exports the selection as PNG in double resolution, SVG or PDF. JPEG, WebP, other sizes and name suffixes are under “Export” in the sidebar. Several files come as a ZIP |

@@ -24,6 +24,7 @@ import '../model/shape.dart';
 import '../platform/held_keys.dart';
 import '../render/camera.dart';
 import '../render/canvas_renderer.dart';
+import '../render/dart_ui_renderer.dart' show pageColor;
 import 'controls.dart';
 import 'crop_overlay.dart';
 import 'grid_overlay.dart';
@@ -371,10 +372,17 @@ class EditorViewportState extends State<EditorViewport> {
     _controller.snapping.viewSize = size;
     if (size.isEmpty || shown == _fitted) return;
     _fitted = shown;
+    _isFitting = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) zoomToFit();
+      if (!mounted) return;
+      setState(() => _isFitting = false);
+      zoomToFit();
     });
   }
+
+  /// Until the page is where it should be, it is not drawn. A large one would
+  /// stay in the wrong place for as long as drawing all of it takes.
+  bool _isFitting = false;
 
   // --- Pointer ------------------------------------------------------------
 
@@ -1626,109 +1634,115 @@ class EditorViewportState extends State<EditorViewport> {
               },
               child: child,
             ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                KeyedSubtree(
-                  key: _sheet,
-                  child: widget.renderer.buildView(
-                    page: page,
-                    camera: _controller.camera,
-                    skipId: editing,
-                  ),
-                ),
-                if (_controller.shows(ViewFlag.pixelGrid))
-                  CustomPaint(
-                    painter: PixelGridPainter(
-                      camera: _controller.camera,
-                      color: PixelGridPainter.colorOf(
-                        page,
-                        PpTheme.of(context).colors,
+            child: ColoredBox(
+              color: pageColor(page),
+              child: Visibility.maintain(
+                visible: !_isFitting,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    KeyedSubtree(
+                      key: _sheet,
+                      child: widget.renderer.buildView(
+                        page: page,
+                        camera: _controller.camera,
+                        skipId: editing,
                       ),
                     ),
-                  ),
-                if (_controller.shows(ViewFlag.guides))
-                  CustomPaint(
-                    painter: BoardGridPainter(
-                      page: page,
-                      camera: _controller.camera,
+                    if (_controller.shows(ViewFlag.pixelGrid))
+                      CustomPaint(
+                        painter: PixelGridPainter(
+                          camera: _controller.camera,
+                          color: PixelGridPainter.colorOf(
+                            page,
+                            PpTheme.of(context).colors,
+                          ),
+                        ),
+                      ),
+                    if (_controller.shows(ViewFlag.guides))
+                      CustomPaint(
+                        painter: BoardGridPainter(
+                          page: page,
+                          camera: _controller.camera,
+                        ),
+                      ),
+                    CustomPaint(
+                      painter: OverlayPainter(
+                        page: page,
+                        selection: _controller.selection,
+                        camera: _controller.camera,
+                        ui: _ui,
+                        theme: PpTheme.of(context),
+                        frame: _controller.selectionFrame,
+                        gradient: _controller.gradients.handles,
+                        pathOverlay: onPath ? PathOverlay.of(paths) : null,
+                        gridId: _controller.grids.board?.id,
+                        showHandles:
+                            editing == null &&
+                            !onPath &&
+                            !_controller.crop.isActive &&
+                            !_controller.grids.isActive &&
+                            _controller.canResizeSelection,
+                        showNames: _controller.shows(ViewFlag.boardNames),
+                        // Under “Inspect” the sizes are already there.
+                        showSize:
+                            editing == null &&
+                            !widget.inspecting &&
+                            !onPath &&
+                            !_controller.grids.isActive,
+                      ),
                     ),
-                  ),
-                CustomPaint(
-                  painter: OverlayPainter(
-                    page: page,
-                    selection: _controller.selection,
-                    camera: _controller.camera,
-                    ui: _ui,
-                    theme: PpTheme.of(context),
-                    frame: _controller.selectionFrame,
-                    gradient: _controller.gradients.handles,
-                    pathOverlay: onPath ? PathOverlay.of(paths) : null,
-                    gridId: _controller.grids.board?.id,
-                    showHandles:
-                        editing == null &&
-                        !onPath &&
-                        !_controller.crop.isActive &&
-                        !_controller.grids.isActive &&
-                        _controller.canResizeSelection,
-                    showNames: _controller.shows(ViewFlag.boardNames),
-                    // Under “Inspect” the sizes are already there.
-                    showSize:
-                        editing == null &&
-                        !widget.inspecting &&
-                        !onPath &&
-                        !_controller.grids.isActive,
-                  ),
+                    CustomPaint(
+                      painter: MeasurePainter(
+                        page: page,
+                        selection: _controller.selection,
+                        camera: _controller.camera,
+                        state: _ui,
+                        theme: PpTheme.of(context),
+                      ),
+                    ),
+                    if (!_controller.snapping.marks.isEmpty)
+                      CustomPaint(
+                        painter: SnapPainter(
+                          marks: _controller.snapping.marks,
+                          camera: _controller.camera,
+                          theme: PpTheme.of(context),
+                        ),
+                      ),
+                    if (_controller.prototype.isActive && !onPath)
+                      CustomPaint(
+                        painter: PrototypePainter(
+                          page: page,
+                          selection: _controller.selection,
+                          editor: _controller.prototype,
+                          camera: _controller.camera,
+                          theme: PpTheme.of(context),
+                        ),
+                      ),
+                    if (_controller.crop.isActive)
+                      CropOverlay(controller: _controller),
+                    if (_controller.grids.isActive)
+                      GridOverlay(
+                        controller: _controller,
+                        ui: _gridUi,
+                        onPointer: (pointer) => _textPointer = pointer,
+                      ),
+                    if (editing != null)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        child: CanvasTextEditor(
+                          key: ValueKey(editing),
+                          controller: _controller,
+                          shapeId: editing,
+                          viewportSize: constraints.biggest,
+                          onPointer: (pointer) => _textPointer = pointer,
+                          onLeave: widget.focusNode.requestFocus,
+                        ),
+                      ),
+                  ],
                 ),
-                CustomPaint(
-                  painter: MeasurePainter(
-                    page: page,
-                    selection: _controller.selection,
-                    camera: _controller.camera,
-                    state: _ui,
-                    theme: PpTheme.of(context),
-                  ),
-                ),
-                if (!_controller.snapping.marks.isEmpty)
-                  CustomPaint(
-                    painter: SnapPainter(
-                      marks: _controller.snapping.marks,
-                      camera: _controller.camera,
-                      theme: PpTheme.of(context),
-                    ),
-                  ),
-                if (_controller.prototype.isActive && !onPath)
-                  CustomPaint(
-                    painter: PrototypePainter(
-                      page: page,
-                      selection: _controller.selection,
-                      editor: _controller.prototype,
-                      camera: _controller.camera,
-                      theme: PpTheme.of(context),
-                    ),
-                  ),
-                if (_controller.crop.isActive)
-                  CropOverlay(controller: _controller),
-                if (_controller.grids.isActive)
-                  GridOverlay(
-                    controller: _controller,
-                    ui: _gridUi,
-                    onPointer: (pointer) => _textPointer = pointer,
-                  ),
-                if (editing != null)
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    child: CanvasTextEditor(
-                      key: ValueKey(editing),
-                      controller: _controller,
-                      shapeId: editing,
-                      viewportSize: constraints.biggest,
-                      onPointer: (pointer) => _textPointer = pointer,
-                      onLeave: widget.focusNode.requestFocus,
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         );

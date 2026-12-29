@@ -595,6 +595,26 @@ void main() {
       expect(policy.usesTiles(1), isFalse);
     });
 
+    test('and that is so with very many shapes', () {
+      final some = [
+        for (var i = 0; i < 20000; i++)
+          createShape(
+            id: 'many $i',
+            tool: EditorTool.rect,
+            rect: Rect.fromLTWH(i % 200 * 10, i ~/ 200 * 10, 8, 8),
+            parent: page.root,
+          ),
+      ];
+      expect(DartUiRenderer.isHeavy(page), isFalse);
+      final full = page.withShapes({
+        for (final shape in some) shape.id: shape,
+        kRootId: page.root.patched({
+          'shapes': [...page.root.children, for (final shape in some) shape.id],
+        }),
+      });
+      expect(DartUiRenderer.isHeavy(full), isTrue);
+    });
+
     test('again when that was a mistake', () {
       took(10);
       took(80);

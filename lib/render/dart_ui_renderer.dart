@@ -201,6 +201,17 @@ class DartUiRenderer implements CanvasRenderer {
   /// Each of them draws everything behind it once more.
   static const int _manyBlurs = 30;
 
+  /// With so many, a page is slow when all of it is in view. How long a frame
+  /// has taken is only known up to a second later, and until then everything
+  /// would stutter.
+  static const int _manyShapes = 20000;
+
+  /// Whether [page] gets tiles right away, without trying first.
+  @visibleForTesting
+  static bool isHeavy(PenpotPage page) =>
+      page.objects.length >= _manyShapes ||
+      page.objects.having(ShapeTrait.blursBackdrop).length >= _manyBlurs;
+
   /// Draws what is visible of [page], [ratio] are the pixels per logical one.
   @visibleForTesting
   void paint(
@@ -215,8 +226,7 @@ class DartUiRenderer implements CanvasRenderer {
     if (key != _pageKey) {
       _forgetPage();
       _pageKey = key;
-      final blurs = page.objects.having(ShapeTrait.blursBackdrop).length;
-      if (measures && blurs >= _manyBlurs) _policy.expectSlow();
+      if (measures && isHeavy(page)) _policy.expectSlow();
     }
     _follow(page, skipId);
     _zoom = camera.zoom;

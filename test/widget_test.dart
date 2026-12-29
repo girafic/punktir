@@ -71,6 +71,34 @@ void main() {
     expect(_caps('Open file'), findsOneWidget);
   });
 
+  testWidgets('a page is only drawn once it is in view', (tester) async {
+    final controller = EditorController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(EditorApp(controller: controller));
+    controller.open(
+      PenpotPackage.decode(File('test/sample.penpot').readAsBytesSync()),
+    );
+    bool isDrawn() => tester
+        .widget<Visibility>(
+          find
+              .descendant(
+                of: find.byType(EditorViewport),
+                matching: find.byType(Visibility),
+              )
+              .first,
+        )
+        .visible;
+    await tester.pump();
+    expect(isDrawn(), isFalse);
+    await tester.pump();
+    expect(isDrawn(), isTrue);
+    final size = tester.getSize(find.byType(EditorViewport));
+    expect(
+      controller.camera.value,
+      Camera.fit(controller.contentBounds, size),
+    );
+  });
+
   testWidgets('show a file, click a shape, move it and undo', (tester) async {
     final controller = await _pumpDemo(tester);
     expect(find.text('Shapes'), findsOneWidget);

@@ -40,6 +40,7 @@ flutter:
   assets:
     - assets/demo.penpot
     - assets/gfonts.txt
+    - assets/gfont-files.txt
     - assets/icons/
     - assets/l10n/
     - assets/plugins/

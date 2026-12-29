@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../editor/fonts.dart';
 import '../l10n/l10n.dart';
+import '../platform/font_sources.dart';
 import '../platform/font_store.dart';
 import 'controls.dart';
 import 'dialogs.dart';
@@ -15,33 +16,64 @@ Future<void> showFonts(
   required FontStore store,
   required List<FontFamily> fonts,
   required Future<String?> Function(String? family) onPick,
-  required ValueChanged<bool> onGoogle,
 }) => showPpPopover<void>(
   context,
   barrier: const Color(0x99000000),
   builder: (context) => ListenableBuilder(
     listenable: store,
-    builder: (context, _) => _FontDialog(
-      store: store,
-      fonts: fonts,
-      onPick: onPick,
-      onGoogle: onGoogle,
-    ),
+    builder: (context, _) =>
+        _FontDialog(store: store, fonts: fonts, onPick: onPick),
   ),
 );
+
+/// Asks where Google Fonts should come from.
+class FontSourceField extends StatelessWidget {
+  const FontSourceField({super.key, required this.store});
+
+  final FontStore store;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: store,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: Sp.xs,
+      children: [
+        Text(
+          tr('Download fonts from'),
+          style: PpTheme.of(context).type.bodySmall,
+        ),
+        PpSelect(
+          label: tr('Download fonts from'),
+          value: store.source.label,
+          selected: store.source.name,
+          options: () => [
+            for (final source in FontSource.values)
+              PpOption(source.name, source.label),
+          ],
+          onSelected: (option) =>
+              store.source = FontSource.values.byName(option.id),
+        ),
+        Text(
+          store.source.hint,
+          style: PpTheme.of(context).type.bodySmallMuted,
+        ),
+      ],
+    ),
+  );
+}
 
 class _FontDialog extends StatefulWidget {
   const _FontDialog({
     required this.store,
     required this.fonts,
     required this.onPick,
-    required this.onGoogle,
   });
 
   final FontStore store;
   final List<FontFamily> fonts;
   final Future<String?> Function(String? family) onPick;
-  final ValueChanged<bool> onGoogle;
 
   @override
   State<_FontDialog> createState() => _FontDialogState();
@@ -95,9 +127,8 @@ class _FontDialogState extends State<_FontDialog> {
       text:
           _notice ??
           tr(
-            'The editor downloads Google fonts when a file is opened and '
-            'keeps them for later, as well as the fonts of the Penpot team. '
-            'For others you can choose TTF, OTF or WOFF files. They do not '
+            'The editor downloads the fonts of a file when it is opened and '
+            'keeps them for later. For others you can choose TTF, OTF or WOFF files. They do not '
             'become part of the Penpot file.',
           ),
       width: 480,
@@ -129,14 +160,7 @@ class _FontDialogState extends State<_FontDialog> {
               ),
             ),
           ),
-          PpCheck(
-            label: tr(
-              'Download fonts from Google. Google learns your IP address '
-              'and which fonts the file uses.',
-            ),
-            value: store.usesGoogle,
-            onChanged: widget.onGoogle,
-          ),
+          FontSourceField(store: store),
         ],
       ),
     );

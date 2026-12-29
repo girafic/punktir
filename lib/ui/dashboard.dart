@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/l10n.dart';
 import '../online/dashboard.dart';
 import '../online/dashboard_desk.dart';
+import '../platform/font_store.dart';
 import '../platform/links.dart';
 import '../platform/settings.dart';
 import 'controls.dart';
@@ -26,12 +27,14 @@ class Dashboard extends StatefulWidget {
     super.key,
     required this.desk,
     required this.settings,
+    this.fonts,
     required this.actions,
     required this.device,
   });
 
   final DashboardDesk desk;
   final AppSettings settings;
+  final FontStore? fonts;
   final DashboardActions actions;
 
   /// The page “On this device”.
@@ -316,6 +319,7 @@ class _DashboardState extends State<Dashboard> {
           DashSection.accessKeys => DashAccountPage(
             desk: _desk,
             settings: widget.settings,
+            fonts: widget.fonts,
             menus: _menus,
           ),
         };

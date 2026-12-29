@@ -9,15 +9,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktir/editor/editor_controller.dart';
 import 'package:punktir/editor/fonts.dart';
+import 'package:punktir/editor/shape_factory.dart';
+import 'package:punktir/editor/text_edit.dart';
 import 'package:punktir/format/font_file.dart';
 import 'package:punktir/format/glyph_outlines.dart';
 import 'package:punktir/format/penpot_package.dart';
+import 'package:punktir/model/text_content.dart';
 import 'package:punktir/online/penpot_client.dart';
 import 'package:punktir/online/team_fonts.dart';
 import 'package:punktir/pdf/true_type.dart';
+import 'package:punktir/platform/font_sources.dart';
 import 'package:punktir/platform/font_store.dart';
 import 'package:punktir/platform/system_fonts.dart';
 import 'package:punktir/render/font_check.dart';
+import 'package:punktir/render/font_files.dart';
 import 'package:punktir/render/font_requests.dart';
 import 'package:punktir/render/loaded_fonts.dart';
 
@@ -108,7 +113,14 @@ void main() {
     );
   }
 
-  FontStore storeWith(Future<Uint8List> Function(Uri uri) fetch) {
+  FontStore storeWith(
+    Future<Uint8List> Function(Uri uri) fetch, {
+    FontSource source = FontSource.google,
+  }) {
+    final index = File('${folder.path}/index.json');
+    if (!index.existsSync()) {
+      index.writeAsStringSync(jsonEncode({'source': source.name}));
+    }
     final store = FontStore(
       folder: () async => folder,
       fetch: fetch,
@@ -140,7 +152,7 @@ void main() {
     expect(asked, hasLength(3));
     expect(fontIsAvailable('Lato'), isTrue);
     expect(FontRequests.want(cut('Lato')), isFalse);
-    expect(store.stateOf('gfont-lato', 'Lato'), FontState.google);
+    expect(store.stateOf('gfont-lato', 'Lato'), FontState.downloaded);
 
     // Lato has no style with 600, a browser would take 700.
     expect(FontRequests.want(cut('Lato', weight: 600)), isTrue);
@@ -198,13 +210,13 @@ void main() {
     store.retry();
     expect(FontRequests.want(cut('Raleway')), isTrue);
     await settled(store);
-    expect(store.stateOf('gfont-raleway', 'Raleway'), FontState.google);
+    expect(store.stateOf('gfont-raleway', 'Raleway'), FontState.downloaded);
   });
 
-  test('does not ask Google when it is turned off', () async {
+  test('asks nobody when it is turned off', () async {
     final store = storeWith(google);
     await settled(store);
-    store.usesGoogle = false;
+    store.source = FontSource.none;
     FontRequests.want(cut('Nunito'));
     await settled(store);
     expect(asked, isEmpty);
@@ -215,8 +227,174 @@ void main() {
     final again = storeWith(google);
     FontRequests.want(cut('Nunito'));
     await settled(again);
-    expect(again.usesGoogle, isFalse);
+    expect(again.source, FontSource.none);
     expect(asked, isEmpty);
+  });
+
+  group('Without Google', () {
+    /// Answers like Bunny Fonts, with a file per script.
+    Future<Uint8List> bunny(Uri uri) async {
+      asked.add(uri);
+      if (uri.host != 'fonts.bunny.net') throw const SocketException('off');
+      if (uri.path == '/css') {
+        final [slug, cuts] = uri.queryParameters['family']!.split(':');
+        return utf8.encode(
+          [
+            for (final cut in cuts.split(','))
+              for (final part in ['cyrillic', 'latin-ext', 'latin'])
+                for (final weight in [cut.replaceAll('i', '')])
+                  for (final style in [cut.endsWith('i') ? 'italic' : 'normal'])
+                    '''
+/* $part */
+@font-face {
+  font-family: 'Any';
+  font-style: $style;
+  font-weight: $weight;
+  font-stretch: 100%;
+  src: url(https://fonts.bunny.net/$slug/files/$slug-$part-$weight-$style.woff2) format('woff2'), url(https://fonts.bunny.net/$slug/files/$slug-$part-$weight-$style.woff) format('woff');
+  unicode-range: U+0301,U+0400-045F;
+}''',
+          ].join('\n'),
+        );
+      }
+      return woffOf(
+        asset(
+          uri.path.contains('cyrillic')
+              ? 'RobotoMono-400'
+              : uri.path.contains('latin-ext')
+              ? 'WorkSans-400'
+              : 'sourcesanspro-regular',
+        ),
+      );
+    }
+
+    test('the Penpot server hands out the files', () async {
+      final store =
+          storeWith((uri) async {
+              asked.add(uri);
+              return asset('RobotoMono-400');
+            }, source: FontSource.server)
+            ..servers = () => [Uri.parse('https://penpot.example/team')];
+      FontRequests.want(cut('Karla', weight: 700, italic: true));
+      await settled(store);
+      expect(asked.single.host, 'penpot.example');
+      expect(
+        asked.single.path,
+        matches(r'^/team/internal/gfonts/font/karla/v\d+/[\w-]+\.ttf$'),
+      );
+      expect(store.stateOf('gfont-karla', 'Karla'), FontState.downloaded);
+      expect(LoadedFonts.cutsOf('Karla'), {(weight: 700, italic: true)});
+      expect(
+        File('${folder.path}/google/karla-700i.ttf').existsSync(),
+        isTrue,
+      );
+    });
+
+    test('Bunny Fonts steps in, one file per script', () async {
+      final store =
+          storeWith(
+              (uri) async => uri.host == 'penpot.example'
+                  // An older server shows its start page.
+                  ? utf8.encode('<!DOCTYPE html><html></html>')
+                  : await bunny(uri),
+              source: FontSource.server,
+            )
+            ..servers = () => [Uri.parse('https://penpot.example')];
+      FontRequests.want(cut('Lora'));
+      FontRequests.want(cut('Lora', weight: 700));
+      await settled(store);
+      expect(
+        asked.first.toString(),
+        'https://fonts.bunny.net/css?family=lora%3A400%2C700',
+      );
+      expect(asked, hasLength(7));
+      expect(asked.skip(1).every((uri) => uri.path.endsWith('.woff')), isTrue);
+      expect(fontIsAvailable('Lora'), isTrue);
+      expect(LoadedFonts.cutsOf('Lora'), hasLength(2));
+      expect(LoadedFonts.partsFor('Lora', 'Ж'), ['Lora/cyrillic']);
+      expect(LoadedFonts.partsFor('Lora', '漢'), isEmpty);
+      expect(LoadedFonts.partsFor('Karla', 'Ж'), isEmpty);
+      expect(
+        [
+          for (final file in Directory(
+            '${folder.path}/parts/lora-700',
+          ).listSync())
+            file.uri.pathSegments.last,
+        ]..sort(),
+        ['cyrillic', 'latin', 'latin-ext'],
+      );
+
+      final span = TextContent.parse(
+        formatContent(editContent(emptyTextContent, 'Ж'), {
+          'fontId': 'gfont-lora',
+          'fontFamily': 'Lora',
+        }),
+      ).paragraphs.single.spans.single;
+      expect(FontFiles.fallbackFor(span).first, 'Lora/cyrillic');
+    });
+
+    test('parts from the last time are enough offline', () async {
+      final parts = Directory('${folder.path}/parts/spectral-400')
+        ..createSync(recursive: true);
+      for (final (name, file) in [
+        ('latin', 'sourcesanspro-regular'),
+        ('cyrillic', 'RobotoMono-400'),
+      ]) {
+        File('${parts.path}/$name').writeAsBytesSync(asset(file));
+      }
+      final store = storeWith(
+        (uri) => throw const SocketException('off'),
+        source: FontSource.bunny,
+      );
+      FontRequests.want(cut('Spectral'));
+      await settled(store);
+      expect(fontIsAvailable('Spectral'), isTrue);
+      expect(LoadedFonts.partsFor('Spectral', 'Ж'), ['Spectral/cyrillic']);
+    });
+
+    test('says if a font is not there', () async {
+      final store = storeWith(
+        (uri) => throw FontNotFound('404', uri: uri),
+        source: FontSource.bunny,
+      );
+      FontRequests.want(cut('Bitter'));
+      await settled(store);
+      expect(store.stateOf('gfont-bitter', 'Bitter'), FontState.unlisted);
+      // Another source may have it.
+      store.source = FontSource.google;
+      expect(FontRequests.want(cut('Bitter')), isTrue);
+      await settled(store);
+    });
+
+    test('who had turned Google off keeps it that way', () async {
+      for (final (old, source) in [
+        (false, FontSource.none),
+        (true, FontSource.server),
+      ]) {
+        File(
+          '${folder.path}/index.json',
+        ).writeAsStringSync(jsonEncode({'google': old}));
+        final store = storeWith(google);
+        FontRequests.want(cut('Work Sans'));
+        await settled(store);
+        expect(store.source, source);
+      }
+    });
+
+    test('only addresses of Bunny Fonts count', () {
+      String face(String url) =>
+          '@font-face { font-style: normal; font-weight: 400; src: url($url); }';
+      List<String?> read(String css) => [
+        for (final piece in BunnyFonts.piecesIn(css, 'Noto Sans JP')) piece.part,
+      ];
+      const files = 'https://fonts.bunny.net/noto-sans-jp/files';
+      expect(read(face('$files/noto-sans-jp-latin-ext-400-normal.woff')), [
+        'latin-ext',
+      ]);
+      expect(read(face('$files/noto-sans-jp-[12]-400-normal.woff2')), ['12']);
+      expect(read(face('https://example.com/a-latin-400-normal.woff')), isEmpty);
+      expect(read(face('http://fonts.bunny.net/a.woff')), isEmpty);
+    });
   });
 
   test("only counts addresses of Google's file server", () {

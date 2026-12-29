@@ -15,8 +15,10 @@ import 'package:punktir/format/penpot_package.dart';
 import 'package:punktir/main.dart';
 import 'package:punktir/model/shape.dart';
 import 'package:punktir/platform/desktop_window.dart';
+import 'package:punktir/platform/font_sources.dart';
 import 'package:punktir/platform/font_store.dart';
 import 'package:punktir/platform/recent_files.dart';
+import 'package:punktir/ui/controls.dart';
 import 'package:punktir/ui/native_menu.dart';
 import 'package:punktir/ui/theme.dart';
 import 'package:punktir/ui/viewport.dart';
@@ -449,12 +451,18 @@ void main() {
     );
     expect(find.text(FontState.missing.label), findsNothing);
 
-    await tester.tap(find.textContaining('Download fonts from Google'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is PpSelect && w.label == 'Download fonts from',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FontSource.none.label));
     await settle(
       tester,
       () => find.text(FontState.switchedOff.label).evaluate().isNotEmpty,
     );
-    expect(store.usesGoogle, isFalse);
+    expect(store.source, FontSource.none);
     await tester.tap(find.text('DONE'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 6));

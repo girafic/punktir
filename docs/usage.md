@@ -199,7 +199,7 @@ What is open already only comes to the front, on macOS and the iPad also from an
 | Your account > Settings, on macOS also Punktir > Language | language of the interface and theme |
 | Mod + N, O, Z, Shift + Z | new file, open, undo, redo |
 | Mod + S / Shift + S | save to the open file / under another name. New files ask for a place the first time |
-| File > Fonts | shows where the fonts of the file come from and which are missing. Pick your own files here, or turn off loading from Google. On the iPad, “Search this device” also looks among the fonts you have installed |
+| File > Fonts | shows where the fonts of the file come from and which are missing. Pick your own files here, or choose where fonts are downloaded from. That is also in the settings of the dashboard: from the Penpot server, as in the browser, from Bunny Fonts, from Google, or not at all. What has been downloaded once stays on the device. On the iPad, “Search this device” also looks among the fonts you have installed |
 | File > Recent files | the last ten files, in the dashboard under “On this device” the last five |
 | Drag a file onto the window | opens a `.penpot` file, places images and SVG at that spot. “Open with” in Finder or Explorer works too |
 | Double-click a file name, page or layer | rename it. Context menu of a page: duplicate, delete |

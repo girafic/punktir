@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/l10n.dart';
 import '../online/account.dart';
 import '../online/dashboard_desk.dart';
+import '../platform/font_store.dart';
 import '../platform/settings.dart';
 import 'canvas_menu.dart';
 import 'controls.dart';
@@ -12,6 +13,7 @@ import 'dashboard_files.dart';
 import 'dashboard_menus.dart';
 import 'dashboard_team.dart';
 import 'dialogs.dart';
+import 'font_dialog.dart';
 import 'theme.dart';
 
 /// Pages about the own account: profile, password, notifications and access
@@ -22,11 +24,13 @@ class DashAccountPage extends StatelessWidget {
     required this.desk,
     required this.menus,
     required this.settings,
+    this.fonts,
   });
 
   final DashboardDesk desk;
   final DashboardMenus menus;
   final AppSettings settings;
+  final FontStore? fonts;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class DashAccountPage extends StatelessWidget {
       return _AccessKeys(desk: desk, menus: menus);
     }
     if (desk.section == DashSection.options) {
-      return _Options(settings: settings);
+      return _Options(settings: settings, fonts: fonts);
     }
     if (profile == null) return _wait(context, tr('Loading your account…'));
     return switch (desk.section) {
@@ -334,12 +338,13 @@ class _AccountPhoto extends StatelessWidget {
   }
 }
 
-/// Language and theme, `settings/options.cljs` in Penpot. Here both only apply
-/// on this device and at once.
+/// Language and theme, `settings/options.cljs` in Penpot, and where fonts come
+/// from. Here all of it only applies on this device and at once.
 class _Options extends StatelessWidget {
-  const _Options({required this.settings});
+  const _Options({required this.settings, required this.fonts});
 
   final AppSettings settings;
+  final FontStore? fonts;
 
   static Widget _section(BuildContext context, String title) =>
       PpHeadline(title, color: PpTheme.of(context).colors.foregroundPrimary);
@@ -376,6 +381,10 @@ class _Options extends StatelessWidget {
                 settings.theme = ThemeChoice.values.byName(option.id),
           ),
         ),
+        if (fonts case final fonts?) ...[
+          _section(context, tr('Fonts')),
+          FontSourceField(store: fonts),
+        ],
       ],
     ),
   );

@@ -76,13 +76,17 @@ abstract final class FontFiles {
   /// missing in the chosen font.
   static List<String> fallbackFor(TextSpanData span) {
     final others = _fallbacks[span] ??= FallbackFonts.familiesFor(span.text);
-    if (others.isEmpty) return FallbackFonts.included;
+    final parts = LoadedFonts.partsFor(span.fontFamily, span.text);
+    if (others.isEmpty && parts.isEmpty) return FallbackFonts.included;
     return [
+      ...parts,
       ...FallbackFonts.included,
       for (final family in others)
         if (family == FallbackFonts.emoji ||
-            LoadedFonts.cutsOf(family).isNotEmpty)
+            LoadedFonts.cutsOf(family).isNotEmpty) ...[
           family,
+          ...LoadedFonts.partsFor(family, span.text),
+        ],
     ];
   }
 

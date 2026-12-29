@@ -19,6 +19,7 @@ import '../render/font_check.dart';
 import '../render/font_requests.dart';
 import '../render/loaded_fonts.dart';
 import '../spec/web_fonts.dart';
+import 'font_sources.dart';
 import 'system_fonts.dart';
 
 /// Where a font is currently coming from.
@@ -26,11 +27,12 @@ enum FontState {
   bundled('Included in the app'),
   own('From your font files'),
   team('From the Penpot team'),
-  google('Downloaded from Google'),
+  downloaded('Downloaded'),
   device('Installed on this device'),
   loading('Loading…'),
-  offline('Missing, Google cannot be reached'),
-  switchedOff('Missing, downloading from Google is off'),
+  offline('Missing, the source of fonts cannot be reached'),
+  unlisted('Missing, the source of fonts does not have it'),
+  switchedOff('Missing, downloading fonts is off'),
   unreachable('Missing, the Penpot server does not provide it right now'),
   missing('Missing, the canvas shows a substitute font');
 
@@ -42,8 +44,16 @@ enum FontState {
   bool get isMissing => index >= offline.index;
 }
 
+/// A font file. Without [part] it stands for the family.
+typedef _Loaded = ({String? part, FontFile file});
+
+/// The server is there, but it does not have the file.
+class FontNotFound extends HttpException {
+  const FontNotFound(super.message, {super.uri});
+}
+
 /// Gets the fonts that a file needs: own files, otherwise those of the Penpot
-/// team or those from Google. Everything stays in the data folder of the app
+/// team or Google Fonts from the chosen [source]. Everything stays in the data folder of the app
 /// and works offline afterwards.
 class FontStore extends ChangeNotifier {
   FontStore({
@@ -52,7 +62,7 @@ class FontStore extends ChangeNotifier {
     Future<List<FontFile>> Function(String family) device = SystemFonts.of,
     Future<Set<String>> Function(Set<String> families)? ask,
   }) : _folder = folder ?? _standard,
-       _fetch = fetch ?? _download,
+       _fetch = fetch ?? _get,
        _device = device,
        _ask = ask ?? (SystemFonts.mustAsk ? SystemFonts.ask : null);
 
@@ -63,7 +73,8 @@ class FontStore extends ChangeNotifier {
 
   late final FontCatalog _catalog;
   late final Future<void> _ready;
-  bool _usesGoogle = true;
+  FontSource _source = FontSource.server;
+  Future<GoogleFontFiles>? _places;
 
   /// Own files per family, in the folder `own`.
   final Map<String, List<String>> _own = {};
@@ -76,10 +87,14 @@ class FontStore extends ChangeNotifier {
   /// what is on the device already.
   Future<Uint8List> Function(String fileId)? fetchTeam;
 
+  /// Penpot servers that the app is signed in to.
+  Iterable<Uri> Function()? servers;
+
   /// What is settled, with or without a font.
   final Set<FontCut> _settled = {};
   final Set<FontCut> _waiting = {};
   final Set<String> _unreachable = {};
+  final Set<String> _unlisted = {};
 
   /// Families whose files come from the system.
   final Set<String> _installed = {};
@@ -100,11 +115,10 @@ class FontStore extends ChangeNotifier {
     return folder;
   }
 
-  /// Whether Google may be asked.
-  bool get usesGoogle => _usesGoogle;
-  set usesGoogle(bool value) {
-    if (value == _usesGoogle) return;
-    _usesGoogle = value;
+  FontSource get source => _source;
+  set source(FontSource value) {
+    if (value == _source) return;
+    _source = value;
     retry();
     unawaited(_saveIndex());
     notifyListeners();
@@ -173,8 +187,10 @@ class FontStore extends ChangeNotifier {
 
   /// Tries again at the next drawing what could not be reached.
   void retry() {
-    _settled.removeWhere((cut) => _unreachable.contains(cut.family));
+    final missing = {..._unreachable, ..._unlisted};
+    _settled.removeWhere((cut) => missing.contains(cut.family));
     _unreachable.clear();
+    _unlisted.clear();
   }
 
   FontState stateOf(String fontId, String family) {
@@ -186,15 +202,17 @@ class FontStore extends ChangeNotifier {
       if (_unreachable.contains(family)) return FontState.unreachable;
     }
     if (_isGoogle(fontId) && LoadedFonts.cutsOf(family).isNotEmpty) {
-      return FontState.google;
+      return FontState.downloaded;
     }
     if (bundledFonts.containsKey(family)) return FontState.bundled;
     if (FontRequests.loading.contains(family)) return FontState.loading;
     if (fontIsAvailable(family)) return FontState.device;
     if (!_isGoogle(fontId)) return FontState.missing;
-    if (!_usesGoogle) return FontState.switchedOff;
+    if (_source == FontSource.none) return FontState.switchedOff;
     return _unreachable.contains(family)
         ? FontState.offline
+        : _unlisted.contains(family)
+        ? FontState.unlisted
         : FontState.missing;
   }
 
@@ -303,7 +321,7 @@ class FontStore extends ChangeNotifier {
         ..removeAll(bundled.keys)
         ..removeAll(LoadedFonts.cutsOf(family));
       if (wanted.isEmpty) return;
-      final files = await _googleFiles(family, wanted);
+      final files = await _downloaded(family, wanted);
       if (files.isEmpty) return;
       // Styles loaded later replace the bundled ones of the same family.
       if (LoadedFonts.cutsOf(family).isEmpty) {
@@ -315,8 +333,10 @@ class FontStore extends ChangeNotifier {
           );
         }
       }
-      for (final file in files) {
-        await LoadedFonts.add(family, file);
+      for (final (:part, :file) in files) {
+        await (part == null
+            ? LoadedFonts.add(family, file)
+            : LoadedFonts.addPart(family, part, file));
       }
     } on Exception catch (error) {
       debugPrint('Font $family: $error');
@@ -363,57 +383,171 @@ class FontStore extends ChangeNotifier {
     }
   }
 
-  Future<List<FontFile>> _googleFiles(
-    String family,
-    Set<CutStyle> wanted,
-  ) async {
-    final folder = await _subfolder('google');
-    File fileOf(CutStyle cut) => File(
-      '${folder?.path}/${family.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-')}'
-      '-${cut.weight}${cut.italic ? 'i' : ''}.ttf',
-    );
-    final found = <FontFile>[];
+  /// Gets [wanted], and first what is there from an earlier time, wherever it
+  /// came from.
+  Future<List<_Loaded>> _downloaded(String family, Set<CutStyle> wanted) async {
+    final found = <_Loaded>[];
     final missing = <CutStyle>{};
     for (final cut in wanted) {
-      try {
-        if (folder == null) throw const FileSystemException();
-        found.add(FontFile.parse(await fileOf(cut).readAsBytes()));
-      } on Exception {
-        // Never loaded before, or damaged.
-        missing.add(cut);
-      }
+      final files = await _stored(family, cut);
+      found.addAll(files);
+      if (files.isEmpty) missing.add(cut);
     }
-    if (missing.isEmpty || !_usesGoogle) return found;
+    if (missing.isEmpty || _source == FontSource.none) return found;
     FontRequests.loading = {...FontRequests.loading, family};
     if (!_isDisposed) notifyListeners();
     try {
-      final css = utf8.decode(
-        await _fetch(
-          Uri.parse(
-            googleFontsCss({
-              family: {
-                for (final cut in missing) (cut.italic ? 1 : 0, cut.weight),
-              },
-            }),
-          ),
-        ),
-      );
-      await Future.wait([
-        for (final MapEntry(key: cut, value: uri) in facesIn(css).entries)
-          if (missing.contains(cut))
-            () async {
-              final bytes = await _fetch(uri);
-              found.add(FontFile.parse(bytes));
-              if (folder != null) await fileOf(cut).writeAsBytes(bytes);
-            }(),
-      ]);
+      found.addAll(await _download(family, missing));
+    } on FontNotFound catch (error) {
+      debugPrint('Font $family: $error');
+      _unlisted.add(family);
     } on IOException catch (error) {
-      debugPrint('Google Fonts, $family: $error');
+      debugPrint('Font $family: $error');
       _unreachable.add(family);
     } finally {
       FontRequests.loading = {...FontRequests.loading}..remove(family);
     }
     return found;
+  }
+
+  Future<List<_Loaded>> _download(String family, Set<CutStyle> cuts) async {
+    if (_source == FontSource.google) {
+      return _fetchAll(family, await _askGoogle(family, cuts));
+    }
+    if (_source == FontSource.server) {
+      for (final server in {...?servers?.call()}) {
+        try {
+          final places = await (_places ??= _readPlaces());
+          final pieces = places.on(server, family, cuts);
+          if (pieces.isNotEmpty) return await _fetchAll(family, pieces);
+        } on Exception catch (error) {
+          // The next one, and in the end Bunny Fonts.
+          debugPrint('Font $family: $error');
+        }
+      }
+    }
+    final css = await _fetch(BunnyFonts.addressOf(family, cuts));
+    final pieces = [
+      for (final piece in BunnyFonts.piecesIn(utf8.decode(css), family))
+        if (cuts.contains(piece.cut)) piece,
+    ];
+    if (pieces.isEmpty) throw FontNotFound(tr('Response {0}', ['–']));
+    return _fetchAll(family, pieces);
+  }
+
+  static Future<GoogleFontFiles> _readPlaces() async => GoogleFontFiles.parse(
+    await rootBundle.loadString('assets/gfont-files.txt', cache: false),
+  );
+
+  Future<List<FontPiece>> _askGoogle(String family, Set<CutStyle> cuts) async {
+    final css = await _fetch(
+      Uri.parse(
+        googleFontsCss({
+          family: {for (final cut in cuts) (cut.italic ? 1 : 0, cut.weight)},
+        }),
+      ),
+    );
+    return [
+      for (final MapEntry(key: cut, value: uri)
+          in facesIn(utf8.decode(css)).entries)
+        if (cuts.contains(cut)) (cut: cut, part: null, uri: uri),
+    ];
+  }
+
+  /// At most so many files at once. Chinese has more than a hundred parts.
+  static const int _atOnce = 8;
+
+  Future<List<_Loaded>> _fetchAll(String family, List<FontPiece> pieces) async {
+    final files = <FontPiece, Uint8List>{};
+    final left = pieces.reversed.toList();
+    await Future.wait([
+      for (var i = 0; i < _atOnce; i++)
+        () async {
+          while (left.isNotEmpty) {
+            final piece = left.removeLast();
+            files[piece] = await _fetch(piece.uri);
+          }
+        }(),
+    ]);
+    final result = <_Loaded>[];
+    for (final cut in {for (final piece in pieces) piece.cut}) {
+      final own = {
+        for (final piece in pieces)
+          if (piece.cut == cut) piece.part: files[piece]!,
+      };
+      result.addAll(_read(own, cut));
+      await _store(family, cut, own);
+    }
+    return result;
+  }
+
+  /// Latin is what most texts start with, so that part stands for the family.
+  static List<_Loaded> _read(Map<String?, Uint8List> parts, CutStyle cut) {
+    final main = parts.containsKey(_mainPart) ? _mainPart : parts.keys.first;
+    return [
+      for (final MapEntry(key: part, value: bytes) in parts.entries)
+        (
+          part: part == main ? null : part,
+          file: FontFile.parse(bytes).asCut(cut.weight, italic: cut.italic),
+        ),
+    ];
+  }
+
+  static const String _mainPart = 'latin';
+
+  static String _nameOf(String family, CutStyle cut) =>
+      '${FontCatalog.slug(family)}-${cut.weight}${cut.italic ? 'i' : ''}';
+
+  /// Whole files are in the folder `google`, even if a Penpot server has passed
+  /// them on. Every style in parts has a folder of its own in `parts`.
+  Future<List<_Loaded>> _stored(String family, CutStyle cut) async {
+    final name = _nameOf(family, cut);
+    try {
+      final whole = File('${(await _subfolder('google'))?.path}/$name.ttf');
+      if (whole.existsSync()) {
+        return _read({null: await whole.readAsBytes()}, cut);
+      }
+      final parts = Directory('${(await _subfolder('parts'))?.path}/$name');
+      if (!parts.existsSync()) return const [];
+      return _read({
+        for (final file in parts.listSync().whereType<File>())
+          file.uri.pathSegments.last: await file.readAsBytes(),
+      }, cut);
+    } on Exception catch (error) {
+      // Damaged, then it is loaded again.
+      debugPrint('Font $family: $error');
+      return const [];
+    }
+  }
+
+  Future<void> _store(
+    String family,
+    CutStyle cut,
+    Map<String?, Uint8List> parts,
+  ) async {
+    final name = _nameOf(family, cut);
+    try {
+      if (parts[null] case final whole?) {
+        final folder = await _subfolder('google');
+        if (folder == null) return;
+        await File('${folder.path}/$name.ttf').writeAsBytes(whole);
+        return;
+      }
+      final all = await _subfolder('parts');
+      if (all == null) return;
+      // It only gets its name when it is complete.
+      final fresh = Directory('${all.path}/$name.new');
+      if (fresh.existsSync()) await fresh.delete(recursive: true);
+      await fresh.create();
+      for (final MapEntry(key: part, value: bytes) in parts.entries) {
+        await File('${fresh.path}/$part').writeAsBytes(bytes);
+      }
+      final folder = Directory('${all.path}/$name');
+      if (folder.existsSync()) await folder.delete(recursive: true);
+      await fresh.rename(folder.path);
+    } on FileSystemException catch (error) {
+      debugPrint('Font $family: $error');
+    }
   }
 
   /// Styles and files in the answer from Google. Addresses other than its file
@@ -443,7 +577,7 @@ class FontStore extends ChangeNotifier {
 
   /// Asks without the identifier of a browser. Then Google sends whole TTF
   /// files instead of split WOFF2, which Flutter cannot read.
-  static Future<Uint8List> _download(Uri uri) async {
+  static Future<Uint8List> _get(Uri uri) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 15);
     try {
@@ -456,10 +590,13 @@ class FontStore extends ChangeNotifier {
             onTimeout: () => throw HttpException(tr('Too slow'), uri: uri),
           );
       if (response.statusCode != HttpStatus.ok) {
-        throw HttpException(
-          tr('Response {0}', [response.statusCode]),
-          uri: uri,
-        );
+        final problem = tr('Response {0}', [response.statusCode]);
+        throw const {
+              HttpStatus.badRequest,
+              HttpStatus.notFound,
+            }.contains(response.statusCode)
+            ? FontNotFound(problem, uri: uri)
+            : HttpException(problem, uri: uri);
       }
       return bytes.takeBytes();
     } finally {
@@ -552,7 +689,10 @@ class FontStore extends ChangeNotifier {
       final file = await _index();
       if (!file.existsSync()) return;
       final json = asJson(jsonDecode(await file.readAsString()));
-      _usesGoogle = json?['google'] != false;
+      _source =
+          FontSource.values.asNameMap()['${json?['source']}'] ??
+          // Before 0.51 there was only Google, or nothing.
+          (json?['google'] == false ? FontSource.none : FontSource.server);
       for (final MapEntry(:key, :value)
           in (asJson(json?['own']) ?? const {}).entries) {
         _own[key] = asStringList(value).toList();
@@ -572,7 +712,7 @@ class FontStore extends ChangeNotifier {
       await file.create(recursive: true);
       await file.writeAsString(
         jsonEncode({
-          'google': _usesGoogle,
+          'source': _source.name,
           'own': _own,
           if (_found.isNotEmpty) 'installed': _found.toList(),
           'team': [

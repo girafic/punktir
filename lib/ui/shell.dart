@@ -54,6 +54,7 @@ import '../online/version_desk.dart';
 import '../online/versions.dart';
 import '../platform/documents.dart';
 import '../platform/file_gateway.dart';
+import '../platform/font_sources.dart';
 import '../platform/font_store.dart';
 import '../platform/image_clipboard.dart';
 import '../platform/key_map.dart';
@@ -459,8 +460,10 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       ..addListener(_syncRights);
     _syncRenderer();
     final catalog = _loadFonts();
+    _fontSource = widget.fonts?.source;
     widget.fonts
       ?..fetchTeam = _fetchFont
+      ..servers = _servers
       ..start(catalog)
       ..addListener(_onFonts);
     if (widget.restores) unawaited(_dash.restore());
@@ -768,12 +771,17 @@ class _EditorShellState extends State<EditorShell> implements TabView {
 
   /// The fonts of all tabs come from here, so it can be one from a team of
   /// another account.
+  /// The server of this tab comes first.
+  Set<PenpotClient> get _clients => {
+    ?_online.client,
+    for (final account in _online.accounts.all) account.client,
+  };
+
+  Set<Uri> _servers() => {for (final client in _clients) client.server};
+
   Future<Uint8List> _fetchFont(String fileId) async {
     PenpotServerException? problem;
-    for (final client in {
-      ?_online.client,
-      for (final account in _online.accounts.all) account.client,
-    }) {
+    for (final client in _clients) {
       try {
         return await client.asset(fileId);
       } on PenpotServerException catch (error) {
@@ -1924,7 +1932,16 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     if (!mounted) return;
     if (FontRequests.loading.isEmpty) _controller.refitTexts();
     setState(() {});
+    // With another source there may be what was missing.
+    final store = widget.fonts;
+    if (store == null || store.source == _fontSource) return;
+    _fontSource = store.source;
+    if (_controller.document case final document?) {
+      unawaited(store.collect(document));
+    }
   }
+
+  FontSource? _fontSource;
 
   Future<void> _manageFonts() {
     final store = widget.fonts!;
@@ -1932,10 +1949,6 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       context,
       store: store,
       fonts: _controller.fonts.usedIn(_controller.document!),
-      onGoogle: (value) {
-        store.usesGoogle = value;
-        unawaited(store.collect(_controller.document!));
-      },
       onPick: (family) async {
         try {
           final files = await FileGateway.openFonts();
@@ -4664,6 +4677,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       ? Dashboard(
           desk: _dash,
           settings: _settings,
+          fonts: widget.fonts,
           actions: _dashActions,
           device: _deviceFiles,
         )

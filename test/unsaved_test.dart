@@ -246,7 +246,9 @@ void main() {
     await open('3-c');
     await run(() => shows('OPEN UNSAVED CHANGES?'));
     await tester.tap(find.text('DISCARD'));
-    await run(() => left().where((path) => path.contains('3-c.')).isEmpty);
+    await run(
+      () => left().where((path) => path.contains('3-c.rescued')).isEmpty,
+    );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));

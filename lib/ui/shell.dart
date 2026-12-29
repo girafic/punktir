@@ -522,7 +522,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       case ServerFileStart():
         await _openShared(start);
       case PackedStart(:final pack, :final isRescued):
-        await _unpack(pack);
+        await _unpack(pack, isRescued: isRescued);
         if (isRescued && mounted) {
           _notify(
             tr(
@@ -535,8 +535,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     }
   }
 
-  /// Goes on with a tab from another window.
-  Future<void> _unpack(TabPack pack) async {
+  /// Goes on with a tab from another window, or from before a crash.
+  Future<void> _unpack(TabPack pack, {bool isRescued = false}) async {
     final file = pack.file;
     final bytes = pack.bytes;
     if (bytes == null) {
@@ -584,7 +584,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       return _syncTab();
     }
     var path = pack.path;
-    if (path != null && Documents.isSupported) {
+    if (path != null && (isRescued || Documents.isSupported)) {
       // The access from before the restart is gone.
       path = await _recent?.locate(path) ?? path;
       if (!mounted) return;

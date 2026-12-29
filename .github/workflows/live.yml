@@ -162,7 +162,8 @@ jobs:
               open -a "$PWD/$app" || true; sleep 8
               say "$(window_info)"
               shot 9-rescued
-              osascript -e 'tell application "System Events" to keystroke "s" using command down'; sleep 2; saved
+              osascript -e 'tell application "System Events" to keystroke "s" using command down'; sleep 2
+              shot 9-saved; saved
               pkill Punktir || true; sleep 2
               open -a "$PWD/$app" || true; sleep 6
               shot 9-restart

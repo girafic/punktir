@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,15 +197,26 @@ void main() {
       ..physicalSize = const Size(1440, 900)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final asked = <String>[];
     final messenger = tester.binding.defaultBinaryMessenger
-      ..setMockMethodCallHandler(DesktopWindow.channel, (call) async => null);
+      ..setMockMethodCallHandler(DesktopWindow.channel, (call) async {
+        asked.add(call.method);
+        return call.method == 'usePermit' ? '/new/Home.penpot' : null;
+      });
     addTearDown(
       () => messenger.setMockMethodCallHandler(DesktopWindow.channel, null),
     );
+    const path = '/old/Home.penpot';
+    File('${folder.path}/recent').writeAsStringSync(
+      jsonEncode([
+        {'path': path, 'permit': 'YQ=='},
+      ]),
+    );
     await tester.runAsync(
-      () => window(
-        '1-a',
-      ).put('tab-0', TabPack(title: 'Home', bytes: demo, isEdited: true)),
+      () => window('1-a').put(
+        'tab-0',
+        TabPack(title: 'Home', path: path, bytes: demo, isEdited: true),
+      ),
     );
 
     Future<void> run(bool Function() isDone) async {
@@ -239,6 +252,11 @@ void main() {
     await open('2-b');
     await run(() => shows('Your unsaved changes are back.'));
     expect(find.byType(TabStrip), findsOneWidget);
+    // The sandbox of macOS only lets the app save there after that.
+    expect(
+      asked.contains('usePermit'),
+      defaultTargetPlatform == TargetPlatform.macOS,
+    );
 
     // The app ends before it could note that everything is fine.
     await tester.pumpWidget(const SizedBox());
@@ -251,7 +269,10 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
-  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  }, variant: const TargetPlatformVariant({
+    TargetPlatform.linux,
+    TargetPlatform.macOS,
+  }));
 }
 
 class _View implements TabView {

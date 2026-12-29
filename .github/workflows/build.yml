@@ -76,7 +76,7 @@ jobs:
             macos)
               app=build/macos/Build/Products/Release/Punktir.app
               codesign --verify --deep --strict "$app"
-              ditto -c -k --keepParent "$app" "out/punktir-$version-macos.zip" ;;
+              bash tool/dmg/build.sh "$app" out ;;
           esac
           ls -l out
       - name: Start what was packed
@@ -95,7 +95,9 @@ jobs:
               ./Punktir/punktir.exe > output.txt 2>&1 &
               sleep 12; tasklist | grep -i punktir.exe ;;
             macos)
-              ditto -x -k ../out/*.zip .
+              hdiutil attach -quiet -nobrowse -mountpoint image ../out/*.dmg
+              ditto image/Punktir.app Punktir.app
+              hdiutil detach -quiet image
               lipo -archs Punktir.app/Contents/MacOS/Punktir | tee archs.txt
               grep -q arm64 archs.txt && grep -q x86_64 archs.txt
               open Punktir.app; sleep 12; pgrep -x Punktir ;;

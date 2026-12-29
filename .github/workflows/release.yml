@@ -69,7 +69,7 @@ jobs:
           sed "s/VERSION/$version/g" .github/install.md >> notes.md
           tar xzOf out/*-linux-x64.tar.gz punktir/LICENSES.txt > out/LICENSES.txt
           ls -l out
-          for system in android.apk linux-x64.tar.gz macos.zip windows-x64.zip; do
+          for system in android.apk linux-x64.tar.gz macos.dmg windows-x64.zip; do
             [ -f "out/punktir-$version-$system" ] || { echo "::error::$system is missing"; exit 1; }
           done
           if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then

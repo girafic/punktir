@@ -17,4 +17,5 @@ More runs start on request, by adding a tag to the commit message:
 
 1. Raise the version in `pubspec.yaml`, `lib/ui/theme.dart`, the README and `.github/ISSUE_TEMPLATE/bug_report.yml`, and write a section for it in `CHANGELOG.md`.
 2. Push to `main`, start “Release” under “Actions”, and wait for the draft. An empty commit with `[release]` on another branch starts it as well.
-3. Read the draft under “Releases” and publish it. Only then the tag is created.
+3. Sign the app for macOS on a Mac with a Developer ID: download the `.dmg` from the draft, run `bash tool/dmg/build.sh ~/Downloads/punktir-<version>-macos.dmg`, and replace the one in the draft. Running “Release” again would put an unsigned one there.
+4. Read the draft under “Releases” and publish it. Only then the tag is created.

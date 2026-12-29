@@ -39,7 +39,7 @@ Future<void> main(List<String> arguments) async {
         null => null,
       },
       kept: !isTouchDevice
-          ? null
+          ? KeptTabs.locked()
           : window == null
           ? KeptTabs()
           : KeptTabs(window: window.id, known: window.known),

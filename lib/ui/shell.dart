@@ -518,8 +518,15 @@ class _EditorShellState extends State<EditorShell> implements TabView {
         await _load(file.name, () => file.bytes, path: file.path);
       case ServerFileStart():
         await _openShared(start);
-      case PackedStart(:final pack):
+      case PackedStart(:final pack, :final isRescued):
         await _unpack(pack);
+        if (isRescued && mounted) {
+          _notify(
+            tr(
+              'The app was not closed properly. Your unsaved changes are back.',
+            ),
+          );
+        }
       case ViewStart():
         break;
     }
@@ -651,6 +658,13 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       account: _online.current?.id,
     );
   }
+
+  @override
+  Object? get unsaved =>
+      _viewed == null && _controller.isDirty ? _controller.document : null;
+
+  @override
+  bool get savesItself => _remote != null && _sync.savesItself;
 
   /// Shows [start] here if the tab has no file yet, otherwise in a new one.
   /// What is open already only comes to the front.

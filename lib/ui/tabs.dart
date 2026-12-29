@@ -154,9 +154,12 @@ final class ViewStart extends TabStart {
 
 /// A tab that another window has given away.
 final class PackedStart extends TabStart {
-  const PackedStart(this.pack);
+  const PackedStart(this.pack, {this.isRescued = false});
 
   final TabPack pack;
+
+  /// The app ended last time without asking about it.
+  final bool isRescued;
 
   @override
   String? get place => pack.place;
@@ -199,6 +202,13 @@ abstract interface class TabView {
   /// What is not saved yet, without asking anything. `null` if there is
   /// nothing.
   Future<TabPack?> packUnsaved();
+
+  /// What is not saved yet, to see whether it has changed. `null` if there is
+  /// nothing.
+  Object? get unsaved;
+
+  /// Whether that goes to a server by itself.
+  bool get savesItself;
 
   List<McpTool> get tools;
 }

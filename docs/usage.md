@@ -178,6 +178,8 @@ Every file, the dashboard and the viewer can have a tab of their own, like Penpo
 
 What is open already only comes to the front, on macOS and the iPad also from another window. While a dialog is open in one tab, the others stay usable.
 
+**After a crash** or a power failure, unsaved changes are there again at the next start. While you work, the editor writes them aside a few seconds after every pause, on your own device only. Your file changes when you save it, not before. If the app ends once more while it opens them, it asks before the next attempt.
+
 ## View, pages and files
 
 | Input | Effect |

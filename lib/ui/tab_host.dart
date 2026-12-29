@@ -31,6 +31,7 @@ import 'shell.dart';
 import 'tab_pack.dart';
 import 'tabs.dart';
 import 'theme.dart';
+import 'unsaved_keeper.dart';
 
 /// The content of the window: one editor or dashboard per tab, like Penpot in a
 /// browser. As long as there is only one, no bar shows up.
@@ -53,7 +54,7 @@ class EditorTabs extends StatefulWidget {
 
   final AppSettings settings;
 
-  /// Unsaved work from last time, only tablets have that.
+  /// Unsaved work from last time.
   final KeptTabs? kept;
 
   /// Tab that this window takes over from another one.
@@ -151,6 +152,14 @@ class _EditorTabsState extends State<EditorTabs>
       ? PluginShelf()
       : null;
 
+  late final UnsavedKeeper? _keeper = switch (widget.kept) {
+    final kept? when DesktopWindow.isSupported => UnsavedKeeper(
+      kept,
+      () => desk.tabs,
+    ),
+    _ => null,
+  };
+
   /// What other windows write there counts here too.
   SharedFolder? _folder;
   AppLifecycleListener? _lifecycle;
@@ -185,10 +194,46 @@ class _EditorTabsState extends State<EditorTabs>
       return;
     }
     _lifecycle = AppLifecycleListener(onExitRequested: _mayExit);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (_keeper case final keeper?) {
+        // Files on the Mac can only be reached after that.
+        await loading;
+        await _rescue(keeper);
+      }
       if (mounted) unawaited(_window?.start(widget.files));
     });
   }
+
+  /// Desktop: opens what a crash has left behind.
+  Future<void> _rescue(UnsavedKeeper keeper) async {
+    for (final (:key, :pack, :wasOpening) in await keeper.rescue()) {
+      final context = desk.active.navigator.currentContext;
+      if (!mounted || context == null || !context.mounted) return;
+      if (wasOpening && !await _triesAgain(context, pack.title ?? '')) {
+        await keeper.forget(key);
+        continue;
+      }
+      if (!mounted) return;
+      keeper.adopt(desk.open(PackedStart(pack, isRescued: true)), key);
+    }
+    if (mounted) keeper.start();
+  }
+
+  /// The file itself may be the reason why the app has ended. Without asking, it
+  /// would never start again.
+  static Future<bool> _triesAgain(BuildContext context, String name) =>
+      askToAgree(
+        context,
+        title: tr('Open unsaved changes?'),
+        text: tr(
+          'The app ended while it was opening your unsaved changes to “{0}”. '
+          'You can try again or discard them. The last saved file stays as it '
+          'is.',
+          [name],
+        ),
+        label: tr('Try again'),
+        cancel: tr('Discard'),
+      );
 
   @override
   void didChangeDependencies() {
@@ -206,6 +251,7 @@ class _EditorTabsState extends State<EditorTabs>
     if (Documents.isSupported) Documents.stop();
     _server?.dispose();
     _plugins?.dispose();
+    _keeper?.dispose();
     desk
       ..removeListener(_onTabs)
       ..dispose();
@@ -341,7 +387,7 @@ class _EditorTabsState extends State<EditorTabs>
   Future<void> _leave() async {
     // Nothing of it should come back.
     _hasLeft = true;
-    await widget.kept?.keep(const []);
+    await (_keeper?.leave() ?? widget.kept?.keep(const []));
     await DesktopWindow.leave();
     // iPadOS has not closed it.
     _hasLeft = false;
@@ -380,6 +426,7 @@ class _EditorTabsState extends State<EditorTabs>
       ]) {
         if (!await _mayClose(tab)) return AppExitResponse.cancel;
       }
+      await _keeper?.leave();
       return AppExitResponse.exit;
     } on Object catch (error, stack) {
       debugPrintStack(stackTrace: stack, label: '$error');

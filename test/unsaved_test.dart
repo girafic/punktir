@@ -154,9 +154,11 @@ void main() {
       await keeper.look();
       expect(left(), isEmpty);
       view.unsaved = 'B';
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-      await keeper.look();
-      await keeper.look();
+      // It rests longer after a slow write.
+      for (var i = 0; i < 100 && left().isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await keeper.look();
+      }
       expect(await written(), ['B']);
     });
 

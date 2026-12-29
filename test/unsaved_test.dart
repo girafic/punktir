@@ -85,9 +85,10 @@ void main() {
       expect([for (final tab in await b.rescue()) tab.pack.title], ['One']);
       expect(left().where((path) => path.contains('1-a')), isEmpty);
       await b.clear(except: {'rescued-0'});
-      expect([
-        for (final tab in await window('3-c').rescue()) tab.pack.title,
-      ], ['One']);
+      expect(
+        [for (final tab in await window('3-c').rescue()) tab.pack.title],
+        ['One'],
+      );
     });
   });
 
@@ -243,8 +244,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     File('${folder.path}/kept-tabs/2-b.rescued-0/opening').createSync();
     await open('3-c');
-    await run(() => shows('Open unsaved changes?'));
-    await tester.tap(find.text('Discard'));
+    await run(() => shows('OPEN UNSAVED CHANGES?'));
+    await tester.tap(find.text('DISCARD'));
     await run(() => left().where((path) => path.contains('3-c.')).isEmpty);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));

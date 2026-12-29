@@ -43,7 +43,7 @@ Json cleanText(
     }
     bool isMissing(Json fill) => switch (asJson(fill['fillImage'])) {
       null => false,
-      final image? => !document.mediaToObject.containsKey('${image['id']}'),
+      final image => !document.mediaToObject.containsKey('${image['id']}'),
     };
     final fills = asJsonList(node['fills']);
     if (fills.any(isMissing)) {
@@ -69,14 +69,16 @@ Json _withoutTypography(Json node) => {...node}
 ///
 /// Like Penpot, it leaves out what is inside of the other layers.
 Json? joinedTexts(PenpotPage page, Set<String> ids) {
-  final texts = [
-    for (final id in ids)
-      if (page[id] case final shape? when shape.type == ShapeType.text) shape,
-  ]..sort((a, b) {
-    final (one, other) = (a.selrect, b.selrect);
-    final rows = one.top.compareTo(other.top);
-    return rows == 0 ? one.left.compareTo(other.left) : rows;
-  });
+  final texts =
+      [
+        for (final id in ids)
+          if (page[id] case final shape? when shape.type == ShapeType.text)
+            shape,
+      ]..sort((a, b) {
+        final (one, other) = (a.selrect, b.selrect);
+        final rows = one.top.compareTo(other.top);
+        return rows == 0 ? one.left.compareTo(other.left) : rows;
+      });
   return texts.isEmpty
       ? null
       : joinContents([

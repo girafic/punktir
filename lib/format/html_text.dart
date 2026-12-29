@@ -107,8 +107,7 @@ class _Paragraphs {
   }
 
   void addLines(String text) {
-    for (final (index, line)
-        in text.replaceAll('\r', '').split('\n').indexed) {
+    for (final (index, line) in text.replaceAll('\r', '').split('\n').indexed) {
       if (index > 0) close();
       if (line.isNotEmpty) {
         _line.write(line);

@@ -25,6 +25,7 @@ import 'package:punktir/model/shape.dart';
 import 'package:punktir/model/tokens.dart';
 import 'package:punktir/online/accounts.dart';
 import 'package:punktir/online/penpot_client.dart';
+import 'package:punktir/platform/image_clipboard.dart';
 import 'package:punktir/platform/settings.dart';
 import 'package:punktir/render/camera.dart';
 import 'package:punktir/ui/canvas_menu.dart';
@@ -2592,8 +2593,14 @@ void main() {
       if (call.method == 'Clipboard.setData') clipboard = call.arguments;
       return call.method == 'Clipboard.getData' ? clipboard : null;
     });
+    messenger.setMockMethodCallHandler(
+      ImageClipboard.channel,
+      (call) async => null,
+    );
     addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      () => messenger
+        ..setMockMethodCallHandler(SystemChannels.platform, null)
+        ..setMockMethodCallHandler(ImageClipboard.channel, null),
     );
     final controller = await _pumpDemo(tester);
     final shape = controller.page!.objects.values.firstWhere(

@@ -1896,8 +1896,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
 
   /// Offers the fonts of the team that the open file belongs to.
   Future<void> _useTeamFonts(RemoteDocument? remote) async {
-    void offer(List<TeamFont> fonts) => _controller.fonts = _controller.fonts
-        .withTeam(remote?.file.teamId, [
+    void offer(List<TeamFont> fonts) =>
+        _controller.fonts = _controller.fonts.withTeam(remote?.file.teamId, [
           for (final font in fonts) font.asFamily,
         ]);
     // Until they are here, those of another team are no use.

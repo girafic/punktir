@@ -296,9 +296,7 @@ class _CanvasTextEditorState extends State<CanvasTextEditor>
     final value = _text.value;
     field.userUpdateTextEditingValue(
       value
-          .copyWith(
-            selection: TextSelection.collapsed(offset: range.end),
-          )
+          .copyWith(selection: TextSelection.collapsed(offset: range.end))
           .replaced(range, words),
       cause,
     );

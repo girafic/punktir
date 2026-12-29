@@ -75,7 +75,10 @@ void main() {
       check('<p style="display:none">No</p><p>One</p>', 'One');
       check('One<script>if (a < b) "</p>"</script> two', 'One two');
       check('<span style="display: block">One</span>Two', 'One\nTwo');
-      check('a &lt; b &amp;&amp; c&nbsp;d &#8364;&#x20AC; &foo;', 'a < b && c d €€ &foo;');
+      check(
+        'a &lt; b &amp;&amp; c&nbsp;d &#8364;&#x20AC; &foo;',
+        'a < b && c d €€ &foo;',
+      );
       check('<p title="a > b">One</p>', 'One');
       check('<p>One</p><p><o:p>&nbsp;</o:p></p><p>Two</p>', 'One\n\nTwo');
     });
@@ -155,12 +158,7 @@ void main() {
 
   group('Text for Penpot', () {
     test('is hidden in the HTML', () {
-      final html = writePenpotText(
-        'a < b\nc',
-        two,
-        fileId: file,
-        teamId: team,
-      );
+      final html = writePenpotText('a < b\nc', two, fileId: file, teamId: team);
       expect(html, endsWith('</span>a &lt; b<br>c'));
       final found = readPenpotText(html)!;
       expect((found.fileId, found.teamId), (file, team));
@@ -268,7 +266,12 @@ void main() {
 
     test('layers bring their texts from top to bottom', () {
       editor
-        ..pasteText('', at: const Offset(9000, 90), visible: visible, styled: two)
+        ..pasteText(
+          '',
+          at: const Offset(9000, 90),
+          visible: visible,
+          styled: two,
+        )
         ..pasteText('First', at: const Offset(9000, 0), visible: visible);
       final all = [
         for (final shape in editor.page!.objects.values)
@@ -284,10 +287,7 @@ void main() {
         'left|14:One |30:two',
         'center|20:three',
       ]);
-      expect(
-        editor.wordsIn(editor.clipboardText!),
-        'First\nOne two\nthree',
-      );
+      expect(editor.wordsIn(editor.clipboardText!), 'First\nOne two\nthree');
     });
 
     test('nothing stays that only the other file has', () {

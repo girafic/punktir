@@ -300,6 +300,8 @@ void main() {
       ..pasteText('Title:', at: const Offset(0, 100), visible: visible)
       ..startTextEditing(only().id);
     final to = only().id;
+    await tester.pumpAndSettle();
+    // Flutter only remembers what stays for a moment.
     await tester.pump(const Duration(seconds: 1));
     await press(tester, LogicalKeyboardKey.end, holding: [control]);
     await press(tester, LogicalKeyboardKey.keyV, holding: [control]);
@@ -309,6 +311,7 @@ void main() {
     // The words can come back without their styles, they do not here.
     await press(tester, LogicalKeyboardKey.keyZ, holding: [control]);
     expect(runs(to), ['400:Title:']);
+    expect(controller.editingTextId, to);
     await press(tester, LogicalKeyboardKey.keyZ, holding: [control, shift]);
     expect(runs(to), ['400:Title:', '400:Hello ', '700:Team']);
 

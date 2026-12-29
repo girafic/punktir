@@ -22,6 +22,7 @@ Widget ppTextMenu(
     final action = of(type);
     return action == null || onCopy == null ? action : () => onCopy(cuts: cuts);
   }
+
   MenuEntry entry(String label, String keys, VoidCallback? action) =>
       MenuEntry(label, action ?? () {}, keys: keys, enabled: action != null);
   final hasText = field.textEditingValue.text.isNotEmpty;

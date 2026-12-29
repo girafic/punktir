@@ -2034,20 +2034,17 @@ class EditorController extends ChangeNotifier {
       _isLayers(text) ? plainContent(_textsIn(text)?.content) : text;
 
   bool _isLayers(String text) =>
-      text.isNotEmpty &&
-      (_clipboard?.text == text || isPenpotClipboard(text));
+      text.isNotEmpty && (_clipboard?.text == text || isPenpotClipboard(text));
 
   /// The texts among copied layers.
   PenpotText? _textsIn(String text) {
-    PenpotText? of(PenpotPage page, Set<String> ids) =>
-        switch (joinedTexts(page, ids)) {
-          null => null,
-          final content? => (
-            content: content,
-            fileId: page.fileId,
-            teamId: null,
-          ),
-        };
+    PenpotText? of(PenpotPage page, Set<String> ids) => switch (joinedTexts(
+      page,
+      ids,
+    )) {
+      null => null,
+      final content => (content: content, fileId: page.fileId, teamId: null),
+    };
     if (_clipboard case final clip? when clip.text == text) {
       return clip.isProps ? null : of(clip.page, clip.ids);
     }

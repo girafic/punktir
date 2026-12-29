@@ -74,6 +74,9 @@ class FontStore extends ChangeNotifier {
   late final FontCatalog _catalog;
   late final Future<void> _ready;
   FontSource _source = FontSource.server;
+
+  /// Someone was faster than the index.
+  bool _isChosen = false;
   Future<GoogleFontFiles>? _places;
 
   /// Own files per family, in the folder `own`.
@@ -117,6 +120,7 @@ class FontStore extends ChangeNotifier {
 
   FontSource get source => _source;
   set source(FontSource value) {
+    _isChosen = true;
     if (value == _source) return;
     _source = value;
     retry();
@@ -448,8 +452,9 @@ class FontStore extends ChangeNotifier {
       ),
     );
     return [
-      for (final MapEntry(key: cut, value: uri)
-          in facesIn(utf8.decode(css)).entries)
+      for (final MapEntry(key: cut, value: uri) in facesIn(
+        utf8.decode(css),
+      ).entries)
         if (cuts.contains(cut)) (cut: cut, part: null, uri: uri),
     ];
   }
@@ -689,10 +694,12 @@ class FontStore extends ChangeNotifier {
       final file = await _index();
       if (!file.existsSync()) return;
       final json = asJson(jsonDecode(await file.readAsString()));
-      _source =
-          FontSource.values.asNameMap()['${json?['source']}'] ??
-          // Before 0.51 there was only Google, or nothing.
-          (json?['google'] == false ? FontSource.none : FontSource.server);
+      if (!_isChosen) {
+        _source =
+            FontSource.values.asNameMap()['${json?['source']}'] ??
+            // Before 0.51 there was only Google, or nothing.
+            (json?['google'] == false ? FontSource.none : FontSource.server);
+      }
       for (final MapEntry(:key, :value)
           in (asJson(json?['own']) ?? const {}).entries) {
         _own[key] = asStringList(value).toList();

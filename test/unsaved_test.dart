@@ -190,89 +190,94 @@ void main() {
     });
   });
 
-  testWidgets('comes back at the start, and again only if asked', (
-    tester,
-  ) async {
-    tester.view
-      ..physicalSize = const Size(1440, 900)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final asked = <String>[];
-    final messenger = tester.binding.defaultBinaryMessenger
-      ..setMockMethodCallHandler(DesktopWindow.channel, (call) async {
-        asked.add(call.method);
-        return call.method == 'usePermit' ? '/new/Home.penpot' : null;
-      });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(DesktopWindow.channel, null),
-    );
-    const path = '/old/Home.penpot';
-    File('${folder.path}/recent').writeAsStringSync(
-      jsonEncode([
-        {'path': path, 'permit': 'YQ=='},
-      ]),
-    );
-    await tester.runAsync(
-      () => window('1-a').put(
-        'tab-0',
-        TabPack(title: 'Home', path: path, bytes: demo, isEdited: true),
-      ),
-    );
-
-    Future<void> run(bool Function() isDone) async {
-      for (var i = 0; i < 200 && !isDone(); i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-      expect(
-        isDone(),
-        isTrue,
-        reason: [
-          ...left(),
-          for (final text in find.byType(Text).evaluate())
-            (text.widget as Text).data,
-        ].join('\n'),
+  testWidgets(
+    'comes back at the start, and again only if asked',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1440, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final asked = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(DesktopWindow.channel, (call) async {
+          asked.add(call.method);
+          return call.method == 'usePermit' ? '/new/Home.penpot' : null;
+        });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(DesktopWindow.channel, null),
       );
-    }
-
-    Future<void> open(String name) async {
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(
-        EditorApp(
-          key: ValueKey(name),
-          kept: window(name),
-          recent: RecentFiles(file: () async => File('${folder.path}/recent')),
+      const path = '/old/Home.penpot';
+      File('${folder.path}/recent').writeAsStringSync(
+        jsonEncode([
+          {'path': path, 'permit': 'YQ=='},
+        ]),
+      );
+      await tester.runAsync(
+        () => window('1-a').put(
+          'tab-0',
+          TabPack(title: 'Home', path: path, bytes: demo, isEdited: true),
         ),
       );
-    }
 
-    bool shows(String text) => find.textContaining(text).evaluate().isNotEmpty;
-    await open('2-b');
-    await run(() => shows('Your unsaved changes are back.'));
-    expect(find.byType(TabStrip), findsOneWidget);
-    // The sandbox of macOS only lets the app save there after that.
-    expect(
-      asked.contains('usePermit'),
-      defaultTargetPlatform == TargetPlatform.macOS,
-    );
+      Future<void> run(bool Function() isDone) async {
+        for (var i = 0; i < 200 && !isDone(); i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        expect(
+          isDone(),
+          isTrue,
+          reason: [
+            ...left(),
+            for (final text in find.byType(Text).evaluate())
+              (text.widget as Text).data,
+          ].join('\n'),
+        );
+      }
 
-    // The app ends before it could note that everything is fine.
-    await tester.pumpWidget(const SizedBox());
-    File('${folder.path}/kept-tabs/2-b.rescued-0/opening').createSync();
-    await open('3-c');
-    await run(() => shows('OPEN UNSAVED CHANGES?'));
-    await tester.tap(find.text('DISCARD'));
-    await run(
-      () => left().where((path) => path.contains('3-c.rescued')).isEmpty,
-    );
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 10));
-  }, variant: const TargetPlatformVariant({
-    TargetPlatform.linux,
-    TargetPlatform.macOS,
-  }));
+      Future<void> open(String name) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          EditorApp(
+            key: ValueKey(name),
+            kept: window(name),
+            recent: RecentFiles(
+              file: () async => File('${folder.path}/recent'),
+            ),
+          ),
+        );
+      }
+
+      bool shows(String text) =>
+          find.textContaining(text).evaluate().isNotEmpty;
+      await open('2-b');
+      await run(() => shows('Your unsaved changes are back.'));
+      expect(find.byType(TabStrip), findsOneWidget);
+      // The sandbox of macOS only lets the app save there after that.
+      expect(
+        asked.contains('usePermit'),
+        defaultTargetPlatform == TargetPlatform.macOS,
+      );
+
+      // The app ends before it could note that everything is fine.
+      await tester.pumpWidget(const SizedBox());
+      File('${folder.path}/kept-tabs/2-b.rescued-0/opening').createSync();
+      await open('3-c');
+      await run(() => shows('OPEN UNSAVED CHANGES?'));
+      await tester.tap(find.text('DISCARD'));
+      await run(
+        () => left().where((path) => path.contains('3-c.rescued')).isEmpty,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.linux,
+      TargetPlatform.macOS,
+    }),
+  );
 }
 
 class _View implements TabView {

@@ -81,15 +81,14 @@ class GoogleFontFiles {
 abstract final class BunnyFonts {
   static const String _host = 'fonts.bunny.net';
 
-  static Uri addressOf(String family, Set<CutStyle> cuts) => Uri.https(
-    _host,
-    'css',
-    {
-      'family':
-          '${FontCatalog.slug(family)}:'
-          '${[for (final cut in cuts) '${cut.weight}${cut.italic ? 'i' : ''}'].join(',')}',
-    },
-  );
+  static Uri addressOf(
+    String family,
+    Set<CutStyle> cuts,
+  ) => Uri.https(_host, 'css', {
+    'family':
+        '${FontCatalog.slug(family)}:'
+        '${[for (final cut in cuts) '${cut.weight}${cut.italic ? 'i' : ''}'].join(',')}',
+  });
 
   static final RegExp _face = RegExp(r'@font-face\s*\{([^}]*)\}');
 

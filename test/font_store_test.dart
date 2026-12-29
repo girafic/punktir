@@ -269,12 +269,13 @@ void main() {
     }
 
     test('the Penpot server hands out the files', () async {
-      final store =
-          storeWith((uri) async {
-              asked.add(uri);
-              return asset('RobotoMono-400');
-            }, source: FontSource.server)
-            ..servers = () => [Uri.parse('https://penpot.example/team')];
+      final store = storeWith(
+        (uri) async {
+          asked.add(uri);
+          return asset('RobotoMono-400');
+        },
+        source: FontSource.server,
+      )..servers = () => [Uri.parse('https://penpot.example/team')];
       FontRequests.want(cut('Karla', weight: 700, italic: true));
       await settled(store);
       expect(asked.single.host, 'penpot.example');
@@ -284,22 +285,17 @@ void main() {
       );
       expect(store.stateOf('gfont-karla', 'Karla'), FontState.downloaded);
       expect(LoadedFonts.cutsOf('Karla'), {(weight: 700, italic: true)});
-      expect(
-        File('${folder.path}/google/karla-700i.ttf').existsSync(),
-        isTrue,
-      );
+      expect(File('${folder.path}/google/karla-700i.ttf').existsSync(), isTrue);
     });
 
     test('Bunny Fonts steps in, one file per script', () async {
-      final store =
-          storeWith(
-              (uri) async => uri.host == 'penpot.example'
-                  // An older server shows its start page.
-                  ? utf8.encode('<!DOCTYPE html><html></html>')
-                  : await bunny(uri),
-              source: FontSource.server,
-            )
-            ..servers = () => [Uri.parse('https://penpot.example')];
+      final store = storeWith(
+        (uri) async => uri.host == 'penpot.example'
+            // An older server shows its start page.
+            ? utf8.encode('<!DOCTYPE html><html></html>')
+            : await bunny(uri),
+        source: FontSource.server,
+      )..servers = () => [Uri.parse('https://penpot.example')];
       FontRequests.want(cut('Lora'));
       FontRequests.want(cut('Lora', weight: 700));
       await settled(store);
@@ -385,14 +381,18 @@ void main() {
       String face(String url) =>
           '@font-face { font-style: normal; font-weight: 400; src: url($url); }';
       List<String?> read(String css) => [
-        for (final piece in BunnyFonts.piecesIn(css, 'Noto Sans JP')) piece.part,
+        for (final piece in BunnyFonts.piecesIn(css, 'Noto Sans JP'))
+          piece.part,
       ];
       const files = 'https://fonts.bunny.net/noto-sans-jp/files';
       expect(read(face('$files/noto-sans-jp-latin-ext-400-normal.woff')), [
         'latin-ext',
       ]);
       expect(read(face('$files/noto-sans-jp-[12]-400-normal.woff2')), ['12']);
-      expect(read(face('https://example.com/a-latin-400-normal.woff')), isEmpty);
+      expect(
+        read(face('https://example.com/a-latin-400-normal.woff')),
+        isEmpty,
+      );
       expect(read(face('http://fonts.bunny.net/a.woff')), isEmpty);
     });
   });

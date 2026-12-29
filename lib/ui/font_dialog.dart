@@ -55,10 +55,7 @@ class FontSourceField extends StatelessWidget {
           onSelected: (option) =>
               store.source = FontSource.values.byName(option.id),
         ),
-        Text(
-          store.source.hint,
-          style: PpTheme.of(context).type.bodySmallMuted,
-        ),
+        Text(store.source.hint, style: PpTheme.of(context).type.bodySmallMuted),
       ],
     ),
   );

@@ -14,6 +14,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:punktir/editor/editor_controller.dart';
+import 'package:punktir/format/json_utils.dart';
 import 'package:punktir/l10n/l10n.dart';
 import 'package:punktir/main.dart';
 import 'package:punktir/model/shape.dart';
@@ -124,16 +125,15 @@ class _Tour {
     hud.startTimer();
     final file = '$_folder/stress.penpot';
     await _mark('open', () async {
-      await ServicesBinding.instance.defaultBinaryMessenger
-          .handlePlatformMessage(
-            DesktopWindow.channel.name,
-            DesktopWindow.channel.codec.encodeMethodCall(
-              MethodCall('files', {
-                'paths': [file],
-              }),
-            ),
-            null,
-          );
+      ServicesBinding.instance.channelBuffers.push(
+        DesktopWindow.channel.name,
+        DesktopWindow.channel.codec.encodeMethodCall(
+          MethodCall('files', {
+            'paths': [file],
+          }),
+        ),
+        (_) {},
+      );
       while (controller.document == null) {
         await WidgetsBinding.instance.endOfFrame;
       }

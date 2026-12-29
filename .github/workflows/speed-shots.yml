@@ -5,22 +5,32 @@ on:
 permissions:
   contents: write
 jobs:
-  shots:
-    if: contains(github.event.head_commit.message, '[shots]')
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+  tour:
+    if: contains(github.event.head_commit.message, '[tour]')
+    runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - run: |
+      - continue-on-error: true
+        run: |
           mkdir -p build/live
-          python3 tool/make_stress.py build/small.penpot 12 3
-          python3 tool/make_stress.py build/big.penpot
+          python3 tool/make_stress.py build/live/stress.penpot
+          /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" macos/Runner/Release.entitlements
           flutter pub get
-          flutter test test/stress_shots.dart 2>&1 | tail -60 | tee build/live/log.txt
-        continue-on-error: true
+          dart analyze tool/tour.dart 2>&1 | tee build/live/analyze.txt
+          flutter build macos --release -t tool/tour.dart --dart-define=FOLDER="$PWD/build/live" 2>&1 | tail -40 | tee build/live/build.txt
+          build/macos/Build/Products/Release/Punktir.app/Contents/MacOS/Punktir > build/live/output.txt 2>&1 & app=$!
+          for i in $(seq 1 50); do sleep 5; kill -0 $app 2>/dev/null || break; done
+          screencapture -x build/live/screen.png || true
+          kill $app 2>/dev/null || true
+          rm -f build/live/stress.penpot
+          ls -la build/live
+          which ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg
+          ffmpeg -v error -y -i build/live/tour.mp4 -vf "fps=2/3,scale=960:-1,tile=4x8" -frames:v 2 build/live/sheet%d.jpg || true
+          rm -f build/live/tour.mp4
       - run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git checkout -q --orphan live && git rm -rfq --cached . && git add -f build/live && git commit -qm "Speed shots"
-          git push -f origin HEAD:refs/heads/ci-live-linux
+          git checkout -q --orphan live && git rm -rfq --cached . && git add -f build/live && git commit -qm "Tour"
+          git push -f origin HEAD:refs/heads/ci-live-macos

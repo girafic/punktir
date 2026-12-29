@@ -223,7 +223,8 @@ def landing(b):
     b.text(76, 39, 120, r.choice(("Fjord", "Linde", "Kiosk", "Mosaic")), 18, 700)
     for i, name in enumerate(("Work", "Prices", "Journal")):
         b.text(430 + i * 90, 41, 80, name, 14, 500, k.muted)
-    b.rect(696, 32, 72, 36, k.text, 18, "Button")
+    b.rect(690, 32, 78, 36, k.text, 18, "Button")
+    b.text(690, 41, 78, "Sign in", 13, 600, k.ground[0], "center")
     title = r.choice((("Draw less.", "Say more."), ("Made for", "slow days."), ("A quieter", "way to plan."), ("Tools that", "stay sharp.")))
     b.text(40, 132, 460, title[0], 60, 700)
     b.text(40, 206, 460, title[1], 60, 700, k.accents[0] if k is not RED else k.accents[1])
@@ -261,6 +262,8 @@ def kanban(b):
         for _ in range(r.randint(3, 4)):
             tall = r.random() < .4
             h = 168 if tall else 124
+            if y + h > 752:
+                break
             b.rect(x + 12, y, 208, h, k.card, 16, "Card", shadow=[shadow("#000000", 0, 3, 10, opacity=.08)])
             top = y + 14
             if tall:
@@ -362,13 +365,14 @@ def chat(b):
     y = 136
     while y < 650:
         mine = r.random() < .5
-        w = r.randint(130, 240)
+        line = r.choice(LINES)
+        w = max(76, 40 + len(line) * 8)
         h = r.choice((44, 44, 66))
         x = 366 - w if mine else 24
         b.rect(x, y, w, h, k.accents[0] if mine and k is not RED else k.accents[3] if mine else k.card, 20, "Bubble")
-        b.text(x + 16, y + 12, w - 28, r.choice(LINES)[:int(w / 9)], 14, 400, "#FFF6EA" if mine else None)
+        b.text(x + 16, y + 12, w - 20, line, 14, 400, "#FFF6EA" if mine else None)
         if h > 50:
-            b.rect(x + 16, y + 40, w * .5, 6, k.line, 3, "Copy")
+            b.rect(x + 16, y + 42, (w - 32) * .7, 6, k.line, 3, "Copy")
         y += h + 12
     b.rect(24, 728, 342, 48, k.card, 24, "Input")
     b.text(44, 742, 200, "Message", 15, 400, k.muted)

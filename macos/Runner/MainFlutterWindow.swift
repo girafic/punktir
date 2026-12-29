@@ -1,5 +1,6 @@
 import Cocoa
 import FlutterMacOS
+import ScreenCaptureKit
 
 /// A window with an engine of its own. The first one comes from
 /// `MainMenu.xib`, all others from `EditorWindows`.
@@ -340,6 +341,15 @@ final class DesktopBridge {
       case "menuTitles":
         MenuTitles.shared.use(call.arguments as? [String: String] ?? [:])
         result(nil)
+      case "stage":
+        result((window as? MainFlutterWindow)?.takeStage())
+      case "film":
+        guard #available(macOS 15.0, *), let window = window, let path = call.arguments as? String
+        else { return result("not possible here") }
+        WindowFilm.shared.start(window, path: path) { result($0) }
+      case "filmEnd":
+        guard #available(macOS 15.0, *) else { return result("not possible here") }
+        WindowFilm.shared.end { result($0) }
       case "forgetFiles":
         NSDocumentController.shared.clearRecentDocuments(nil)
         result(nil)
@@ -632,5 +642,136 @@ enum ImageClipboard {
     return board.data(forType: .tiff)
       .flatMap { NSBitmapImageRep(data: $0) }?
       .representation(using: .png, properties: [:])
+  }
+}
+
+extension MainFlutterWindow {
+  /// Only the content, 16:9, in front of everything else and out of reach for
+  /// the real mouse.
+  func takeStage() -> String {
+    setFrameAutosaveName("")
+    let size = NSSize(width: 1600, height: 900)
+    let fitting = NSScreen.screens.filter {
+      $0.visibleFrame.width >= size.width && $0.visibleFrame.height >= size.height
+    }
+    let best = fitting.max {
+      ($0.backingScaleFactor, $0.maximumFramesPerSecond) < ($1.backingScaleFactor, $1.maximumFramesPerSecond)
+    }
+    let area = (best ?? screen ?? NSScreen.main)?.visibleFrame ?? .zero
+    styleMask = [.borderless]
+    hasShadow = false
+    setFrame(
+      NSRect(
+        x: area.midX - size.width / 2, y: area.midY - size.height / 2,
+        width: size.width, height: size.height),
+      display: true)
+    level = .floating
+    ignoresMouseEvents = true
+    orderFrontRegardless()
+    let all = NSScreen.screens.map {
+      "\($0.localizedName) \($0.frame) \($0.backingScaleFactor)x \($0.maximumFramesPerSecond) Hz"
+    }
+    var length = 0
+    sysctlbyname("machdep.cpu.brand_string", nil, &length, nil, 0)
+    var name = [CChar](repeating: 0, count: max(1, length))
+    sysctlbyname("machdep.cpu.brand_string", &name, &length, nil, 0)
+    return "on \(best?.localizedName ?? "?") \(frame) of \(all), \(String(cString: name)), "
+      + "\(ProcessInfo.processInfo.physicalMemory >> 30) GB, "
+      + "\(ProcessInfo.processInfo.operatingSystemVersionString)"
+  }
+}
+
+/// Films one window of this app, macOS allows that without asking.
+@available(macOS 15.0, *)
+final class WindowFilm: NSObject, SCRecordingOutputDelegate, SCStreamDelegate {
+  static let shared = WindowFilm()
+
+  private var stream: SCStream?
+  private var output: SCRecordingOutput?
+  private var target = URL(fileURLWithPath: "/")
+  private let draft = FileManager.default.temporaryDirectory.appendingPathComponent("tour.mp4")
+  private var onStart: ((String) -> Void)?
+  private var onEnd: ((String) -> Void)?
+
+  func start(_ window: NSWindow, path: String, done: @escaping (String) -> Void) {
+    target = URL(fileURLWithPath: path)
+    try? FileManager.default.removeItem(at: draft)
+    let number = CGWindowID(window.windowNumber)
+    let scale = window.backingScaleFactor
+    let size = window.frame.size
+    onStart = done
+    SCShareableContent.getCurrentProcessShareableContent { content, error in
+      DispatchQueue.main.async {
+        guard let mine = content?.windows.first(where: { $0.windowID == number }) else {
+          return self.started("no window: \(String(describing: error))")
+        }
+        let setup = SCStreamConfiguration()
+        setup.width = Int(size.width * scale)
+        setup.height = Int(size.height * scale)
+        setup.minimumFrameInterval = CMTime(value: 1, timescale: 60)
+        setup.queueDepth = 8
+        setup.showsCursor = false
+        setup.ignoreShadowsSingleWindow = true
+        setup.colorSpaceName = CGColorSpace.sRGB
+        let stream = SCStream(
+          filter: SCContentFilter(desktopIndependentWindow: mine), configuration: setup,
+          delegate: self)
+        let settings = SCRecordingOutputConfiguration()
+        settings.outputURL = self.draft
+        settings.outputFileType = .mp4
+        settings.videoCodecType = .hevc
+        let output = SCRecordingOutput(configuration: settings, delegate: self)
+        do { try stream.addRecordingOutput(output) } catch {
+          return self.started("no output: \(error)")
+        }
+        self.stream = stream
+        self.output = output
+        stream.startCapture { error in
+          if let error = error { self.started("not started: \(error)") }
+        }
+      }
+    }
+  }
+
+  func end(done: @escaping (String) -> Void) {
+    guard let stream = stream else { return done("not running") }
+    onEnd = done
+    stream.stopCapture { error in
+      if let error = error { self.ended("not stopped: \(error)") }
+    }
+  }
+
+  private func started(_ text: String) {
+    DispatchQueue.main.async {
+      self.onStart?(text)
+      self.onStart = nil
+    }
+  }
+
+  private func ended(_ text: String) {
+    DispatchQueue.main.async {
+      self.onEnd?(text)
+      self.onEnd = nil
+    }
+  }
+
+  func recordingOutputDidStartRecording(_ recordingOutput: SCRecordingOutput) { started("runs") }
+
+  func recordingOutput(_ recordingOutput: SCRecordingOutput, didFailWithError error: any Error) {
+    started("failed: \(error)")
+    ended("failed: \(error)")
+  }
+
+  func recordingOutputDidFinishRecording(_ recordingOutput: SCRecordingOutput) {
+    do {
+      try? FileManager.default.removeItem(at: target)
+      try FileManager.default.copyItem(at: draft, to: target)
+      try? FileManager.default.removeItem(at: draft)
+      ended("is at \(target.path)")
+    } catch { ended("not copied: \(error)") }
+  }
+
+  func stream(_ stream: SCStream, didStopWithError error: any Error) {
+    ended("stopped: \(error)")
   }
 }

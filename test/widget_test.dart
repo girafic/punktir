@@ -93,10 +93,9 @@ void main() {
     await tester.pump();
     expect(isDrawn(), isTrue);
     final size = tester.getSize(find.byType(EditorViewport));
-    expect(
-      controller.camera.value,
-      Camera.fit(controller.contentBounds, size),
-    );
+    final fitting = Camera.fit(controller.contentBounds, size);
+    expect(controller.camera.value.zoom, fitting.zoom);
+    expect(controller.camera.value.pan, fitting.pan);
   });
 
   testWidgets('show a file, click a shape, move it and undo', (tester) async {

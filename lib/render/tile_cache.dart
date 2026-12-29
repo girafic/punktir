@@ -39,6 +39,10 @@ class TileCache {
   /// This long after the last change, new tiles are made.
   static const int _calm = 250;
 
+  /// This long after it, the overview is brought up to date as well. It takes
+  /// too long to do that after every step of an edit up close.
+  static const int _idle = 1000;
+
   /// Tiles that take longer than this wait until the view stands still.
   static const double _costly = 6;
 
@@ -93,6 +97,10 @@ class TileCache {
   double _cost = 0;
 
   bool get isEmpty => _levels.isEmpty;
+
+  /// Whether the overview shows the page as it is now.
+  bool get isUpToDate =>
+      _levels[_overviewScale]?.values.every((tile) => !tile.isOutdated) ?? true;
 
   /// Tiles made so far, for tests and measurements.
   int made = 0;
@@ -449,8 +457,9 @@ class TileCache {
       unawaited(_make(scale, place));
     } else if (wait > 0) {
       _wake(wait);
-    } else if (_isOn) {
-      onSettled?.call();
+    } else {
+      if (!isUpToDate) _wake(math.max(1, _idle - _now + _touchedAt));
+      if (_isOn) onSettled?.call();
     }
   }
 
@@ -494,7 +503,9 @@ class TileCache {
     }
     if (overview == null) return (null, 0);
     for (final MapEntry(key: place, value: tile) in overview.entries) {
-      if (tile.isOld || tile.stale != null && tile.usedAt == _paints) {
+      if (tile.isOld ||
+          tile.stale != null &&
+              (tile.usedAt == _paints || now - _touchedAt >= _idle)) {
         return ((_overviewScale, place), 0);
       }
     }

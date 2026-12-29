@@ -409,6 +409,24 @@ void main() {
     }
   });
 
+  test('the overview follows a change that was made up close', () async {
+    final renderer = DartUiRenderer(alwaysTiles: true);
+    addTearDown(renderer.dispose);
+    const all = Camera(zoom: 0.5);
+    const near = Camera(pan: Offset(-60, -60), zoom: 4);
+    for (final camera in [all, near]) {
+      await drawn(renderer, camera);
+      await settle(renderer.tiles);
+    }
+    expect(renderer.tiles.isUpToDate, isTrue);
+    moveAll('Board 0', const Offset(4, 2));
+    await drawn(renderer, near);
+    expect(renderer.tiles.isUpToDate, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 1800));
+    expect(renderer.tiles.isUpToDate, isTrue);
+    expectSame(await drawn(renderer, all), await fresh(all), 'from afar');
+  });
+
   test('several changes in a row stay right', () async {
     final renderer = DartUiRenderer(alwaysTiles: true);
     addTearDown(renderer.dispose);

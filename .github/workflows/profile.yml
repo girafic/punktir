@@ -31,7 +31,7 @@ jobs:
           export PROFILE_FILE="$PWD/stress.penpot" PROFILE_LOG="$PWD/out/profile.txt"
           export FLUTTER_ENGINE_SWITCHES=2
           export FLUTTER_ENGINE_SWITCH_1=enable-dart-profiling=true
-          export FLUTTER_ENGINE_SWITCH_2=dart-flags=--max-profile-depth=512
+          export FLUTTER_ENGINE_SWITCH_2=dart-flags=--max_profile_depth=512
           timeout 900 xvfb-run -a -s '-screen 0 1600x1000x24' build/linux/x64/profile/bundle/punktir > out/output.txt 2>&1 || true
           tail -5 out/output.txt
       - name: Store the result

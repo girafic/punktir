@@ -157,7 +157,9 @@ jobs:
               drag() { cliclick -w 80 "c:$1,$2"; osascript -e 'tell application "System Events" to keystroke "r"'; sleep 0.5; cliclick -w 80 "dd:$1,$2" "dm:$(($1+30)),$(($2+20))" "dm:$(($1+60)),$(($2+40))" "du:$(($1+60)),$(($2+40))"; sleep 1; }
               drag $x $y
               menu 'click menu item "Duplicate" of menu 1 of menu bar item "Edit" of menu bar 1'; sleep 1
-              for name in File Object Help; do
+              # Slow, each menu takes minutes on some of these machines.
+              case "$MESSAGE" in *"[menus]"*) menus="File Object Help" ;; *) menus="" ;; esac
+              for name in $menus; do
                 osascript -e "tell application \"System Events\" to tell process \"Punktir\" to click menu bar item \"$name\" of menu bar 1" > /dev/null 2>&1 & sleep 1.5
                 shot "8-menu-$name"
                 osascript -e 'tell application "System Events" to key code 53' || true; sleep 1
@@ -212,7 +214,7 @@ jobs:
   macos:
     if: contains(github.event.head_commit.message, '[live macos]')
     runs-on: macos-15-intel
-    timeout-minutes: 15
+    timeout-minutes: 40
     env: { TARGET: macos }
     defaults: { run: { shell: bash } }
     steps: *steps

@@ -444,7 +444,12 @@ class OfflineFiles extends ChangeNotifier {
       if (name == about.server || name == about.mine || name == _about) {
         size += file.lengthSync();
       } else if (name.endsWith(_ending)) {
-        await file.delete();
+        try {
+          await file.delete();
+        } on FileSystemException {
+          // Windows does not allow that while someone reads it. The next one
+          // tries again.
+        }
       }
     }
     return about.copyWith(size: size, problem: about.problem);
@@ -483,7 +488,11 @@ class OfflineFiles extends ChangeNotifier {
   Future<void> _delete(OfflineFile file) async {
     final folder = await _place(file);
     if (folder != null && folder.existsSync()) {
-      await folder.delete(recursive: true);
+      try {
+        await folder.delete(recursive: true);
+      } on FileSystemException catch (error) {
+        debugPrint('Offline files: $error');
+      }
     }
     _show([
       for (final other in _all)

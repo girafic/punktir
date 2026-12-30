@@ -58,6 +58,7 @@ import 'package:punktir/online/thumbnails.dart';
 import 'package:punktir/online/version_desk.dart';
 import 'package:punktir/online/webhooks.dart';
 import 'package:punktir/platform/desktop_window.dart';
+import 'package:punktir/platform/offline_files.dart';
 import 'package:punktir/platform/server_access.dart';
 import 'package:punktir/render/dart_ui_renderer.dart';
 import 'package:punktir/render/font_files.dart';
@@ -147,6 +148,17 @@ class _CheckAppState extends State<_CheckApp> {
       ),
     ),
   );
+}
+
+/// Remembers logins until the check ends.
+class _KnownStore implements LoginStore {
+  List<ServerLogin> _logins = const [];
+
+  @override
+  Future<List<ServerLogin>> read() async => _logins;
+
+  @override
+  Future<void> write(List<ServerLogin> logins) async => _logins = logins;
 }
 
 class _NoStore implements LoginStore {
@@ -333,6 +345,7 @@ class _ServerCheck {
       _comments,
       _follow,
       _live,
+      _offline,
       _accounts,
       // Last, a different password applies afterwards.
       _account,
@@ -1603,6 +1616,149 @@ class _ServerCheck {
   }
 
   /// Two accounts at the same time, each in a tab of its own.
+  /// Goes on without the server: once in a closed file, once in an open one.
+  /// Somebody else works in it at the same time.
+  Future<void> _offline() async {
+    say('CASE Without the server');
+    var isDown = false;
+    final accounts = PenpotAccounts(
+      send: (ask) => isDown ? throw ServerUnreachable() : _send(ask),
+      store: _KnownStore(),
+      open: (uri, headers) =>
+          isDown ? throw ServerUnreachable() : openLiveChannel(uri, headers),
+    );
+    final account = await accounts.add(
+      await PenpotClient.login(
+        server: server,
+        email: _login.email,
+        password: _login.password,
+        send: accounts.send,
+        open: accounts.open,
+      ),
+      keep: true,
+    );
+    final folder = await Directory.systemTemp.createTemp('punktir-offline-');
+    final kept = OfflineFiles(folder: () async => folder);
+    final file = await _upload('Check offline');
+    final other = _Desk();
+    Future<void> elsewhere(void Function(_Desk desk) step) async {
+      final document = await PenpotPackage.read(await client.download(file.id));
+      other.editor.open(document);
+      step(other);
+      await RemoteDocument(
+        client: client,
+        file: file,
+        document: document,
+      ).save(other.editor.document!);
+    }
+
+    try {
+      final window = await _Window.open(account.client, file, say);
+      await window.remote.save(window.editor.document!);
+      window.remote.agree();
+      final copy = kept.copyOf(window.remote, account: account, origin: null)!;
+      await copy.write();
+
+      isDown = true;
+      window.window
+        ..editor.select([window.window.id('Star')])
+        ..editor.moveSelectionBy(const Offset(40, 0))
+        ..rename('Title', 'Title offline')
+        ..draw(EditorTool.rect, const Rect.fromLTWH(3000, 0, 100, 80))
+        ..rename('Rectangle', 'New offline');
+      final mine = window.editor.document!;
+      await copy.write(mine: mine, isClosed: true);
+      window.dispose();
+      await elsewhere(
+        (desk) => desk
+          ..rename('Mask', 'Mask online')
+          ..draw(EditorTool.rect, const Rect.fromLTWH(3200, 0, 100, 80))
+          ..rename('Rectangle', 'New online'),
+      );
+      final sent = <String>[];
+      Future<void> send() =>
+          kept.send(accounts, onSent: (file, _) => sent.add(file.name));
+      await send();
+      _expect(
+        'waits as long as it is down',
+        isRight: sent.isEmpty && kept.all.single.hasChanges,
+      );
+      isDown = false;
+      await send();
+      _expect(
+        'sent afterwards',
+        isRight: sent.length == 1 && !kept.all.single.hasChanges,
+      );
+      final there = _Desk();
+      there.editor.open(
+        await PenpotPackage.read(await client.download(file.id)),
+      );
+      _expect(
+        'both are there',
+        isRight: {
+          'Title offline',
+          'New offline',
+          'Mask online',
+          'New online',
+        }.every(there.has),
+      );
+      there.editor.dispose();
+
+      // Now from the copy, and it stays open.
+      final content = (await kept.read(kept.all.single))!;
+      final desk = _Desk();
+      final lines = <bool>[];
+      late final LiveSync sync;
+      sync = LiveSync(
+        desk.editor,
+        onNotice: (text) => say('     $text'),
+        onSaved: (_, _) {},
+        onLoaded: () {},
+        onLibrary: () {},
+        onQuestion: (_) async => true,
+        isBusy: () => false,
+        onLine: () => lines.add(sync.isOffline),
+      );
+      desk.editor.open(content.stand.base);
+      isDown = true;
+      final remote = RemoteDocument.kept(
+        client: account.client,
+        file: file,
+        stand: content.stand,
+      );
+      sync
+        ..attach(remote)
+        ..resume(isOffline: true);
+      desk
+        ..rename('Title offline', 'Title again')
+        ..editor.select([desk.id('Star')])
+        ..editor.moveSelectionBy(const Offset(0, 25));
+      await elsewhere((desk) => desk.rename('Mask online', 'Mask again'));
+      await Future<void>.delayed(const Duration(seconds: 3));
+      _expect('nothing sent', isRight: desk.editor.isDirty);
+      isDown = false;
+      final watch = Stopwatch()..start();
+      await _until(() => !desk.editor.isDirty && desk.has('Mask again'));
+      say('  back after ${watch.elapsedMilliseconds} ms, $lines');
+      await _saveAndCompare(desk, remote, 'Merged');
+      _expect(
+        'caught up',
+        isRight:
+            desk.has('Title again') &&
+            desk.has('Mask again') &&
+            lines.length == 2,
+      );
+      sync.dispose();
+      desk.editor.dispose();
+    } finally {
+      other.editor.dispose();
+      kept.dispose();
+      accounts.dispose();
+      await folder.delete(recursive: true);
+      await _call('delete-file', {'id': file.id});
+    }
+  }
+
   Future<void> _accounts() async {
     say('CASE Several accounts');
     final second = asJson(

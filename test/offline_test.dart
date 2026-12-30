@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktir/editor/editor_controller.dart';
@@ -471,7 +473,21 @@ void main() {
   });
 
   group('In the app', () {
-    const size = Size(1600, 1200);
+    const size = Size(1440, 900);
+    const frame = Key('Image');
+
+    /// Puts a picture with the others from `shots_test.dart`.
+    Future<void> shoot(WidgetTester tester, String name) async {
+      final box = tester.renderObject<RenderRepaintBoundary>(find.byKey(frame));
+      await tester.runAsync(() async {
+        final image = await box.toImage();
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        File('build/shots/$name.png')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
 
     Future<EditorController> start(
       WidgetTester tester,
@@ -485,12 +501,15 @@ void main() {
       final controller = EditorController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        EditorApp(
-          key: UniqueKey(),
-          controller: controller,
-          accounts: accounts(),
-          settings: AppSettings(),
-          offline: offline,
+        RepaintBoundary(
+          key: frame,
+          child: EditorApp(
+            key: UniqueKey(),
+            controller: controller,
+            accounts: accounts(),
+            settings: AppSettings(),
+            offline: offline,
+          ),
         ),
       );
       return controller;
@@ -535,6 +554,7 @@ void main() {
       await work(tester, () => controller.document != null);
       await work(tester, () => sees('You are offline'));
       expect(find.text('Offline'), findsOneWidget);
+      await shoot(tester, 'offline-file');
 
       final star = left(controller.document!, 'Star');
       controller
@@ -546,6 +566,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Go to dashboard'));
       await work(tester, () => controller.document == null);
       await work(tester, () => sees('Waiting for the server'));
+      await shoot(tester, 'offline-dashboard');
       await leave(tester);
 
       // The next day.

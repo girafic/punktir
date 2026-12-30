@@ -278,6 +278,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   RemoteDocument? _remoteFile;
   set _remote(RemoteDocument? value) {
     _remoteFile = value;
+    _owner = value == null ? null : _online.current?.id;
     _copyTimer?.cancel();
     _offlineCopy = value == null
         ? null
@@ -289,7 +290,10 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     if (_offlineCopy != null) {
       _copyTimer = Timer.periodic(
         const Duration(minutes: 1),
-        (_) => unawaited(_refreshCopy()),
+        (_) {
+          if (_controller.isInteracting) return;
+          if (DateTime.now().isAfter(_copyAgain)) unawaited(_refreshCopy());
+        },
       );
     }
     _syncRights();
@@ -309,11 +313,19 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   OfflineCopy? _offlineCopy;
   Timer? _copyTimer;
 
+  /// The account that the open file belongs to.
+  String? _owner;
+
+  /// Large files take a while. Writing them should not take up more than a
+  /// small part of the time.
+  DateTime _copyAgain = DateTime(0);
+
   /// Brings [_offlineCopy] up to date with the server.
   Future<void> _refreshCopy({Uint8List? bytes}) async {
     final copy = _offlineCopy;
     if (copy == null || !copy.isBehind) return;
     copy.pageId = _controller.page?.id;
+    final watch = Stopwatch()..start();
     try {
       await copy.write(
         mine: _controller.isDirty ? _controller.document : null,
@@ -322,6 +334,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     } on Object catch (error) {
       debugPrint('Offline file: $error');
     }
+    _copyAgain = DateTime.now().add(watch.elapsed * 60);
   }
 
   /// There are no changes any more that the server does not have.
@@ -368,7 +381,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       );
     }
     _notify(
-      _controller.isDirty
+      _sync.willSave
           ? tr('The server is back. Your changes are being sent.')
           : tr('The server is back.'),
     );
@@ -1500,12 +1513,19 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   /// Someone has logged in again, or out.
   void _onLogin() {
     final remote = _remoteFile;
-    final client = _online.client;
-    if (remote != null &&
-        client != null &&
-        client.server == remote.client.server) {
-      _sync.renew(client);
+    final account = _online.current;
+    if (remote == null || _owner == null) return;
+    if (account?.id != _owner) {
+      // Nothing of it stays here, see `OfflineFiles.forget`.
+      _offlineCopy = null;
+      return;
     }
+    _offlineCopy ??= widget.offline?.copyOf(
+      remote,
+      account: account,
+      origin: _origin,
+    );
+    _sync.renew(account!.client);
   }
 
   void _close() {
@@ -2339,8 +2359,9 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       try {
         return await _updateRemote(remote);
       } on ServerUnreachable {
-        if (await _keepChanges(isClosed: _isLeaving)) return true;
-        rethrow;
+        if (!await _keepChanges(isClosed: _isLeaving)) rethrow;
+        _sync.owe();
+        return true;
       }
     }
     final bytes = await PenpotPackage.write(document);

@@ -79,6 +79,18 @@ class LiveSync extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Someone wanted to save while the server could not be reached. That counts
+  /// even if the editor does not save by itself.
+  bool _isOwed = false;
+  void owe() => _isOwed = true;
+
+  /// Whether the changes go to the server without anybody doing something.
+  bool get willSave =>
+      (_savesItself || _isOwed) &&
+      (_remote?.isAgreed ?? false) &&
+      _editor.mayEdit &&
+      _editor.isDirty;
+
   /// There is something new on the server that did not arrive by itself.
   bool get isBehind => _hasFailed && _hasNews && !_isOffline;
   bool _hasFailed = false;
@@ -128,6 +140,7 @@ class LiveSync extends ChangeNotifier {
     _incoming.clear();
     _declined.clear();
     _needsReload = _hasFailed = _isRefused = _isOffline = _isUnsure = false;
+    _isOwed = false;
     _misses = 0;
     _quietUntil = DateTime(0);
     _pollTimer?.cancel();
@@ -415,13 +428,7 @@ class LiveSync extends ChangeNotifier {
 
   void _planSave() {
     final remote = _remote;
-    if (!_savesItself ||
-        remote == null ||
-        _isOffline ||
-        _isUnsure ||
-        !remote.isAgreed ||
-        !_editor.mayEdit ||
-        !_editor.isDirty) {
+    if (remote == null || _isOffline || _isUnsure || !willSave) {
       _saveTimer?.cancel();
       return;
     }
@@ -446,7 +453,10 @@ class LiveSync extends ChangeNotifier {
       _declined.clear();
       onSaved(before, document);
       // What was changed in the meantime is not up there yet.
-      if (identical(_editor.document, document)) _editor.markSaved();
+      if (identical(_editor.document, document)) {
+        _editor.markSaved();
+        _isOwed = false;
+      }
       if (remote.isStale) _needsReload = true;
     } on RemoteQuestion catch (question) {
       unawaited(_ask(remote, question.libraries));
@@ -487,7 +497,7 @@ class LiveSync extends ChangeNotifier {
 
   /// Saved by hand, afterwards it continues by itself.
   void saved() {
-    _isRefused = false;
+    _isRefused = _isOwed = false;
     _declined.clear();
     _reached();
     if (_remote?.isStale ?? false) {

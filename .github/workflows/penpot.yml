@@ -2,7 +2,8 @@ name: Check against Penpot
 
 # Replays the changes that the editor sends when saving on the server with
 # Penpot's own code. Only on request: by hand or with [penpot] in the commit
-# message. The result is on the branch ci-penpot.
+# message. With [server], a whole Penpot runs in Docker here, and the app of
+# tool/check_server.dart works in it. The result is on the branch ci-penpot.
 on:
   workflow_dispatch:
   push:
@@ -66,4 +67,59 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           mkdir -p .ci && cp "$RUNNER_TEMP"/*.txt .ci/ || true
           git add -f .ci && git commit -qm "Penpot check for $GITHUB_SHA"
+          git push -f origin HEAD:refs/heads/ci-penpot
+
+  server:
+    if: contains(github.event.head_commit.message, '[server]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PENPOT_VERSION: 2.20.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: penpot/penpot
+          ref: ${{ env.PENPOT }}
+          path: build/penpot
+          sparse-checkout: docker/images
+      - name: Start Penpot
+        working-directory: build/penpot/docker/images
+        run: |
+          # The check creates accounts of its own.
+          sed -i 's/PENPOT_FLAGS: /PENPOT_FLAGS: enable-demo-users enable-access-tokens enable-login-with-password /; s/PENPOT_TELEMETRY_ENABLED: "true"/PENPOT_TELEMETRY_ENABLED: "false"/' docker-compose.yaml
+          docker compose up -d --quiet-pull 2>&1 | tail -30
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the check
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri
+          mkdir -p "$RUNNER_TEMP/out"
+          flutter build linux --release -t tool/check_server.dart \
+            --dart-define=SERVER=http://localhost:9001 --dart-define=OUT="$RUNNER_TEMP/out" 2>&1 | tail -20
+      - name: Work in it
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:9001/readyz > /dev/null && break
+            sleep 3
+          done
+          curl -si http://localhost:9001/readyz | head -3
+          xvfb-run -a -s '-screen 0 1440x1000x24' ./build/linux/x64/release/bundle/punktir > "$RUNNER_TEMP/out/app.txt" 2>&1 & app=$!
+          for i in $(seq 1 200); do
+            grep -q '^DONE' "$RUNNER_TEMP/out/server.txt" 2> /dev/null && break
+            sleep 5
+          done
+          kill $app || true
+          cat "$RUNNER_TEMP/out/server.txt"
+      - name: Store the result
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          (cd build/penpot/docker/images && docker compose logs --tail 300 penpot-backend) > "$RUNNER_TEMP/out/backend.txt" 2>&1 || true
+          mkdir -p .ci && cp "$RUNNER_TEMP"/out/*.txt .ci/ || true
+          git add -f .ci && git commit -qm "Penpot in Docker for $GITHUB_SHA"
           git push -f origin HEAD:refs/heads/ci-penpot

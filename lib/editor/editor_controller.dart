@@ -306,8 +306,19 @@ class EditorController extends ChangeNotifier {
   List<Shape> get selectedShapes {
     final current = page;
     if (current == null) return const [];
-    return [for (final id in _selection) ?current[id]];
+    // Many parts of the interface ask for it with every frame.
+    if (_selected case (:final page, :final selection, :final shapes)
+        when identical(page, current) && identical(selection, _selection)) {
+      return shapes;
+    }
+    final shapes = List<Shape>.unmodifiable([
+      for (final id in _selection) ?current[id],
+    ]);
+    _selected = (page: current, selection: _selection, shapes: shapes);
+    return shapes;
   }
+
+  ({PenpotPage page, Set<String> selection, List<Shape> shapes})? _selected;
 
   // --- Document -----------------------------------------------------------
 
@@ -1455,7 +1466,7 @@ class EditorController extends ChangeNotifier {
 
   /// Where [shape] is, counted from its board.
   Offset positionOf(Shape shape) {
-    final board = page?['${shape.json['frameId']}'];
+    final board = page?['${shape.form.json['frameId']}'];
     return shape.bounds.topLeft -
         (board == null || board.isRoot ? Offset.zero : board.selrect.topLeft);
   }
@@ -1818,6 +1829,11 @@ class EditorController extends ChangeNotifier {
       mergeKey: _keyed(mergeKey),
     );
   }
+
+  List<Shape> get topmostSelected => switch (page) {
+    null => const [],
+    final current => _topmost(current),
+  };
 
   /// Selection without shapes whose ancestor is selected as well.
   List<Shape> _topmost(PenpotPage base) => [
@@ -3768,15 +3784,17 @@ class EditorController extends ChangeNotifier {
 
   /// Text trees that the sidebar refers to: the selection in the text editor or
   /// all selected texts.
-  List<Json> get selectedContents {
+  List<Json> get selectedContents => [
+    for (final shape in selectedTexts) ?shownContentOf(shape),
+  ];
+
+  /// Of the text [shape], what the sidebar refers to.
+  Json? shownContentOf(Shape shape) {
+    final content = asJson(shape.form.json['content']);
     final range = textRange;
-    return [
-      for (final shape in selectedTexts)
-        if (asJson(shape.json['content']) case final content?)
-          range == null || shape.id != _editingTextId
-              ? content
-              : sliceContent(content, range.start, range.end),
-    ];
+    return content == null || range == null || shape.id != _editingTextId
+        ? content
+        : sliceContent(content, range.start, range.end);
   }
 
   /// Sets text attributes in Penpot's notation, `null` removes one. While

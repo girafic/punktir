@@ -306,25 +306,33 @@ Json _patched(Json source, Json attrs) {
 /// Values that are the same in all [contents]. If a key is missing, they are
 /// mixed. Numbers are in it as `double`, everything else as in the file.
 Json commonTextAttrs(Iterable<Json> contents) {
-  final result = <String, dynamic>{};
-  final mixed = <String>{};
-  void add(String key, Object? value) {
-    if (mixed.contains(key)) return;
+  final common = CommonTextAttrs();
+  contents.forEach(common.add);
+  return common.result;
+}
+
+/// The same for texts that come one after the other.
+class CommonTextAttrs {
+  final Json result = <String, dynamic>{};
+  final Set<String> _mixed = {};
+
+  void _add(String key, Object? value) {
+    if (_mixed.contains(key)) return;
     if (!result.containsKey(key)) {
       result[key] = value;
     } else if (result[key] != value) {
-      mixed.add(key);
+      _mixed.add(key);
       result.remove(key);
     }
   }
 
-  for (final content in contents) {
-    add('verticalAlign', _filled(content['verticalAlign']) ?? 'top');
+  void add(Json content) {
+    _add('verticalAlign', _filled(content['verticalAlign']) ?? 'top');
     for (final paragraph in _paragraphsOf(content)) {
       for (final key in const ['textAlign', 'textDirection']) {
-        add(key, _filled(paragraph.attrs[key]) ?? defaultTextAttrs[key]);
+        _add(key, _filled(paragraph.attrs[key]) ?? defaultTextAttrs[key]);
       }
-      add('listStyleType', _filled(paragraph.attrs['listStyleType']) ?? 'none');
+      _add('listStyleType', _filled(paragraph.attrs['listStyleType']) ?? 'none');
       // An empty paragraph beside text should not make the display mixed.
       for (final run
           in paragraph.runs.isEmpty ? const [_Run({}, '')] : paragraph.runs) {
@@ -333,12 +341,11 @@ Json commonTextAttrs(Iterable<Json> contents) {
               _filled(run.attrs[key]) ??
               _filled(paragraph.attrs[key]) ??
               defaultTextAttrs[key];
-          add(key, _numericAttrs.contains(key) ? doubleOr(value, 0) : value);
+          _add(key, _numericAttrs.contains(key) ? doubleOr(value, 0) : value);
         }
       }
     }
   }
-  return result;
 }
 
 /// Fills that the whole text has in common, `null` if they differ.

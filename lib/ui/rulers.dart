@@ -36,7 +36,7 @@ class Rulers extends StatelessWidget {
         single.parentId == kRootId) {
       return single.selrect.topLeft;
     }
-    final frames = {for (final shape in shapes) shape.json['frameId']};
+    final frames = {for (final shape in shapes) shape.form.json['frameId']};
     final frame = frames.length == 1 ? page['${frames.single}'] : null;
     return frame == null || frame.isRoot ? Offset.zero : frame.selrect.topLeft;
   }

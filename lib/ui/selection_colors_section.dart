@@ -11,7 +11,6 @@ import '../model/shape.dart';
 import 'color_row.dart';
 import 'color_tokens.dart';
 import 'controls.dart';
-import 'selection_memo.dart';
 
 /// Section “Selected colors”: all colors in a board, a group or several
 /// elements. A change applies wherever the color occurs.
@@ -19,10 +18,12 @@ class SelectionColorsSection extends StatefulWidget {
   const SelectionColorsSection({
     super.key,
     required this.controller,
+    required this.colors,
     required this.onNotice,
   });
 
   final EditorController controller;
+  final List<UsedColor> colors;
 
   /// Gets the reason if something was not possible.
   final ValueChanged<String> onNotice;
@@ -45,7 +46,8 @@ enum _Origin { library, plain, token }
 class _SelectionColorsSectionState extends State<SelectionColorsSection> {
   static const int _few = 3;
 
-  final SelectionMemo<List<UsedColor>> _memo = SelectionMemo();
+  /// From here on, the token is the one from when the color was found.
+  static const int _many = 1000;
 
   /// Groups that show everything.
   final Set<_Origin> _whole = {};
@@ -59,6 +61,8 @@ class _SelectionColorsSectionState extends State<SelectionColorsSection> {
   /// Token attached to [color]. That means looking at every shape with it, so
   /// not again when they have only moved.
   String? _tokenOf(UsedColor color) {
+    // Nearly as good, and nobody waits for it.
+    if (color.places.length > _many) return color.token;
     final (page, before) = (_controller.page, _tokensOn);
     if (page == null) return null;
     if (!identical(page, before) &&
@@ -78,12 +82,7 @@ class _SelectionColorsSectionState extends State<SelectionColorsSection> {
       _selection = _controller.selection;
       _whole.clear();
     }
-    // Goes through everything selected, so not while something is dragged.
-    final colors = _memo.of(
-      _controller,
-      () => _controller.selectionColors,
-      rests: true,
-    );
+    final colors = widget.colors;
     if (colors.isEmpty) return const SizedBox.shrink();
     final groups = <_Origin, List<(int, UsedColor)>>{
       for (final origin in _Origin.values) origin: [],

@@ -29,6 +29,7 @@ import 'paint_section.dart';
 import 'pixel_grid.dart';
 import 'selection_colors_section.dart';
 import 'selection_kind.dart';
+import 'selection_survey.dart';
 import 'svg_attrs_section.dart';
 import 'text_section.dart';
 import 'theme.dart';
@@ -75,8 +76,23 @@ class _DesignPanelState extends State<DesignPanel> {
   /// Selection for which another component is currently being looked for.
   Set<String>? _swapping;
 
+  late final SelectionSurvey _survey = SelectionSurvey(controller)
+    ..addListener(_onSurvey);
+
+  /// The sections above and below the measures, and what they were built for.
+  /// While a very large selection is dragged, they rest.
+  ({Set<String> selection, List<Widget> above, List<Widget> below})? _resting;
+
   EditorController get controller => widget.controller;
   ValueChanged<String> get onNotice => widget.onNotice;
+
+  void _onSurvey() => setState(() {});
+
+  @override
+  void dispose() {
+    _survey.dispose();
+    super.dispose();
+  }
 
   /// Common value of all shapes, otherwise `null`.
   static T? _common<T>(Iterable<Shape> shapes, T Function(Shape shape) read) {
@@ -116,9 +132,43 @@ class _DesignPanelState extends State<DesignPanel> {
         onNotice: onNotice,
       );
     }
-    final text = controller.selectedTexts.isEmpty
-        ? null
-        : TextSection(controller: controller, onNotice: onNotice);
+    _survey.look();
+    var sections = _resting;
+    if (sections == null ||
+        !_survey.isLarge ||
+        !controller.isInteracting ||
+        !identical(sections.selection, controller.selection)) {
+      final (:above, :below) = _sections(shapes);
+      sections = (
+        selection: controller.selection,
+        above: above,
+        below: below,
+      );
+      _resting = sections;
+    }
+    // A field in here does not end the editing of a text, otherwise the
+    // selected part that the new value is meant for would be lost.
+    return KeepsTextEditing(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(vertical: Sp.s),
+        children: [
+          ...sections.above,
+          _measures(context, shapes),
+          ...sections.below,
+        ],
+      ),
+    );
+  }
+
+  ({List<Widget> above, List<Widget> below}) _sections(List<Shape> shapes) {
+    final text = switch (_survey.texts) {
+      final texts? => TextSection(
+        controller: controller,
+        texts: texts,
+        onNotice: onNotice,
+      ),
+      null => null,
+    };
     // In a group, the texts are only part of it.
     final isGroup = SelectionKind.of(shapes) == SelectionKind.group;
     Widget paints(PaintKind kind) => PaintSection(
@@ -127,46 +177,45 @@ class _DesignPanelState extends State<DesignPanel> {
       kind: kind,
       onNotice: onNotice,
     );
-    // A field in here does not end the editing of a text, otherwise the
-    // selected part that the new value is meant for would be lost.
-    return KeepsTextEditing(
-      child: ListView(
-        padding: const EdgeInsets.symmetric(vertical: Sp.s),
-        children: [
-          ArrangeBar(controller: controller),
-          CombineBar(controller: controller, onNotice: onNotice),
-          _layer(shapes),
-          _measures(context, shapes),
-          if (ComponentSection.appliesTo(controller))
-            ComponentSection(
-              controller: controller,
-              onNotice: onNotice,
-              onSwap: () =>
-                  setState(() => _swapping = {...controller.selection}),
-            ),
-          LayoutSection(
+    return (
+      above: [
+        ArrangeBar(controller: controller),
+        CombineBar(controller: controller, onNotice: onNotice),
+        _layer(shapes),
+      ],
+      below: [
+        if (ComponentSection.appliesTo(controller))
+          ComponentSection(
             controller: controller,
-            shapes: shapes,
+            onNotice: onNotice,
+            onSwap: () => setState(() => _swapping = {...controller.selection}),
+          ),
+        LayoutSection(
+          controller: controller,
+          shapes: shapes,
+          onNotice: onNotice,
+        ),
+        if (shapes.every(_hasConstraints))
+          ConstraintsSection(controller: controller, shapes: shapes),
+        if (!isGroup) ?text,
+        for (final kind in const [PaintKind.fill, PaintKind.stroke])
+          if (PaintSection.appliesTo(controller, kind)) paints(kind),
+        if (SelectionColorsSection.appliesTo(shapes))
+          SelectionColorsSection(
+            controller: controller,
+            colors: _survey.colors,
             onNotice: onNotice,
           ),
-          if (shapes.every(_hasConstraints))
-            ConstraintsSection(controller: controller, shapes: shapes),
-          if (!isGroup) ?text,
-          for (final kind in const [PaintKind.fill, PaintKind.stroke])
-            if (PaintSection.appliesTo(controller, kind)) paints(kind),
-          if (SelectionColorsSection.appliesTo(shapes))
-            SelectionColorsSection(controller: controller, onNotice: onNotice),
-          if (PaintSection.appliesTo(controller, PaintKind.shadow))
-            paints(PaintKind.shadow),
-          _blur(shapes),
-          if (isGroup) ?text,
-          if (shapes.length == 1 && shapes.single.type == ShapeType.frame)
-            GuidesSection(controller: controller, board: shapes.single),
-          if (SvgAttrsSection.appliesTo(shapes))
-            SvgAttrsSection(controller: controller, shape: shapes.single),
-          ExportSection(controller: controller, onExport: widget.onExport),
-        ],
-      ),
+        if (PaintSection.appliesTo(controller, PaintKind.shadow))
+          paints(PaintKind.shadow),
+        _blur(shapes),
+        if (isGroup) ?text,
+        if (shapes.length == 1 && shapes.single.type == ShapeType.frame)
+          GuidesSection(controller: controller, board: shapes.single),
+        if (SvgAttrsSection.appliesTo(shapes))
+          SvgAttrsSection(controller: controller, shape: shapes.single),
+        ExportSection(controller: controller, onExport: widget.onExport),
+      ],
     );
   }
 

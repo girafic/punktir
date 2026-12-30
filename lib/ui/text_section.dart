@@ -12,7 +12,7 @@ import 'controls.dart';
 import 'drop.dart';
 import 'more_row.dart';
 import 'selection_kind.dart';
-import 'selection_memo.dart';
+import 'selection_survey.dart';
 import 'theme.dart';
 import 'tooltip.dart';
 import 'typography_fields.dart';
@@ -23,10 +23,12 @@ class TextSection extends StatefulWidget {
   const TextSection({
     super.key,
     required this.controller,
+    required this.texts,
     required this.onNotice,
   });
 
   final EditorController controller;
+  final SelectionTexts texts;
 
   /// Gets the reason if something was not possible.
   final ValueChanged<String> onNotice;
@@ -37,8 +39,6 @@ class TextSection extends StatefulWidget {
 
 class _TextSectionState extends State<TextSection> {
   static const Set<String> _typography = {'typography'};
-
-  final SelectionMemo<Json> _memo = SelectionMemo();
 
   /// What is rarely used has to be expanded first.
   bool _showsMore = false;
@@ -51,20 +51,9 @@ class _TextSectionState extends State<TextSection> {
 
   EditorController get controller => widget.controller;
 
-  Json get _values => controller.editingTextId != null
-      ? commonTextAttrs(controller.selectedContents)
-      : _memo.of(
-          controller,
-          () => commonTextAttrs(controller.selectedContents),
-        );
-
   @override
   Widget build(BuildContext context) {
-    final values = _values;
-    final token = controller.tokens.attachedTo(
-      _typography,
-      of: controller.selectedTexts,
-    );
+    final SelectionTexts(:values, typography: token) = widget.texts;
     final hasMixedLinks = !values.containsKey('typographyRefId');
     final linked = _linked(values);
     final hasToken = token.name != null || token.isMixed;
@@ -473,7 +462,7 @@ class _TextSectionState extends State<TextSection> {
             ('justify', 'text-justify', tr('Justify')),
           ]),
           PpIconChoice(
-            value: _growType,
+            value: widget.texts.growType,
             options: [
               ('fixed', 'text-fixed', tr('Fixed')),
               ('auto-width', 'text-auto-width', tr('Auto width')),
@@ -510,13 +499,5 @@ class _TextSectionState extends State<TextSection> {
           ],
         ),
     ];
-  }
-
-  Object? get _growType {
-    final values = {
-      for (final shape in controller.selectedTexts)
-        shape.json['growType'] ?? 'fixed',
-    };
-    return values.length == 1 ? values.first : null;
   }
 }

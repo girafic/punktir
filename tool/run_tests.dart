@@ -78,6 +78,7 @@ import '../test/remote_file_test.dart' as remote_file_test;
 import '../test/render_cases_test.dart' as render_cases_test;
 import '../test/render_test.dart' as render_test;
 import '../test/scale_test.dart' as scale_test;
+import '../test/selection_survey_test.dart' as selection_survey_test;
 import '../test/settings_test.dart' as settings_test;
 import '../test/shape_map_test.dart' as shape_map_test;
 import '../test/shapes_test.dart' as shapes_test;
@@ -167,6 +168,7 @@ final Map<String, void Function()> _tests = {
   'render_cases': render_cases_test.main,
   'render': render_test.main,
   'scale': scale_test.main,
+  'selection_survey': selection_survey_test.main,
   'settings': settings_test.main,
   'shape_map': shape_map_test.main,
   'shapes': shapes_test.main,

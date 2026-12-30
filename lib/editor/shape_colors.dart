@@ -193,47 +193,59 @@ class UsedColor {
 /// Colors on [roots] and everything inside, each of them once. As in Penpot,
 /// those from libraries come first and those on tokens last.
 List<UsedColor> colorsIn(PenpotPage page, Iterable<Shape> roots) {
-  final found = <String, UsedColor>{};
+  final colors = ColorCollector();
   for (final root in roots) {
-    for (final shape in page.subtreeOf(root.id)) {
-      var index = 0;
-      mapColors(shape, (paint) {
-        // An image is not a color.
-        if (paint['fillImage'] == null) {
-          final applied = asJson(shape.json['appliedTokens']);
-          final attr = applied == null || applied.isEmpty
-              ? null
-              : colorAttrAt(shape, index);
-          final token = attr == null ? null : applied![attr] as String?;
-          final key = [
-            '${paint['fillColor']}'.toLowerCase(),
-            paint['fillColorGradient'],
-            doubleOr(paint['fillOpacity'], 1),
-            paint['fillColorRefId'],
-            paint['fillColorRefFile'],
-            token,
-          ].join('|');
-          found
-              .putIfAbsent(key, () => UsedColor(paint, token))
-              .places
-              .putIfAbsent(shape.id, () => {})
-              .add(index);
-        }
-        index++;
-        return paint;
-      }, visibleOnly: true);
-    }
+    page.subtreeOf(root.id).forEach(colors.add);
   }
-  final colors = found.values.toList();
-  int rank(UsedColor color) => color.token != null
-      ? 2
-      : color.isLinked
-      ? 0
-      : 1;
-  return [
-    for (final wanted in const [0, 1, 2])
-      ...colors.where((color) => rank(color) == wanted),
-  ];
+  return colors.result;
+}
+
+/// The same for shapes that come one after the other.
+class ColorCollector {
+  final Map<String, UsedColor> _found = {};
+
+  void add(Shape shape) {
+    // It does not matter where the shape lies.
+    final look = shape.form;
+    final applied = asJson(look.json['appliedTokens']);
+    var index = 0;
+    mapColors(look, (paint) {
+      // An image is not a color.
+      if (paint['fillImage'] == null) {
+        final attr = applied == null || applied.isEmpty
+            ? null
+            : colorAttrAt(look, index);
+        final token = attr == null ? null : applied![attr] as String?;
+        final key = [
+          '${paint['fillColor']}'.toLowerCase(),
+          paint['fillColorGradient'],
+          doubleOr(paint['fillOpacity'], 1),
+          paint['fillColorRefId'],
+          paint['fillColorRefFile'],
+          token,
+        ].join('|');
+        _found
+            .putIfAbsent(key, () => UsedColor(paint, token))
+            .places
+            .putIfAbsent(shape.id, () => {})
+            .add(index);
+      }
+      index++;
+      return paint;
+    }, visibleOnly: true);
+  }
+
+  List<UsedColor> get result {
+    int rank(UsedColor color) => color.token != null
+        ? 2
+        : color.isLinked
+        ? 0
+        : 1;
+    return [
+      for (final wanted in const [0, 1, 2])
+        ..._found.values.where((color) => rank(color) == wanted),
+    ];
+  }
 }
 
 /// Changes the colors at [places].

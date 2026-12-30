@@ -16,12 +16,15 @@ import 'theme.dart';
 class News {
   const News({
     required this.version,
-    required this.summary,
     required this.pages,
+    this.summary,
   });
 
   final String version;
-  final String summary;
+
+  /// For the start. That only comes for the latest version, so older ones do
+  /// not need one, and no picture `start` either.
+  final String? summary;
   final List<NewsPage> pages;
 }
 
@@ -49,12 +52,26 @@ class NewsPage {
 /// together with their pictures when they get too large.
 List<News> get allNews => [
   News(
-    version: '0.51.0',
+    version: '0.52.0',
     summary: tr(
-      'Your work is safer now, text keeps its look when you copy it, and fonts '
-      'no longer need Google. From now on, Punktir also tells you when there is '
-      'a new version.',
+      'From now on, Punktir tells you when there is a new version. And after '
+      'an update, this window shows you what has changed.',
     ),
+    pages: [
+      if (UpdateCheck.isSupported)
+        NewsPage(
+          picture: 'updates',
+          title: tr('Always up to date'),
+          text: tr(
+            'Punktir looks for a new version once a day and tells you in the '
+            'dashboard. It does not install anything by itself, and you can '
+            'turn it off in the settings.',
+          ),
+        ),
+    ],
+  ),
+  News(
+    version: '0.51.0',
     pages: [
       NewsPage(
         picture: 'crash',
@@ -96,16 +113,6 @@ List<News> get allNews => [
           '> Fonts.',
         ),
       ),
-      if (UpdateCheck.isSupported)
-        NewsPage(
-          picture: 'updates',
-          title: tr('Always up to date'),
-          text: tr(
-            'Punktir looks for a new version once a day and tells you in the '
-            'dashboard. It does not install anything by itself, and you can '
-            'turn it off in the settings.',
-          ),
-        ),
     ],
   ),
 ];
@@ -293,7 +300,8 @@ class _NewsWindowState extends State<_NewsWindow> {
               ),
             ),
           ),
-          Text(widget.news.first.summary, style: body),
+          if (widget.news.first.summary case final summary?)
+            Text(summary, style: body),
           Hover(
             builder: (context, hovered) => GestureDetector(
               onTap: () => unawaited(openLink('${UpdateCheck.releases}')),

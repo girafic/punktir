@@ -46,7 +46,7 @@ Every version tells people what is new, once in words and once in the window aft
 1. The version goes into `pubspec.yaml`, `lib/ui/theme.dart`, `README.md` and `.github/ISSUE_TEMPLATE/bug_report.yml`.
 2. `CHANGELOG.md` gets a section, which becomes the text of the release.
 3. `lib/ui/news.dart` gets an entry with a page for everything people will notice.
-4. Every page gets a picture that moves: draw the scenes in `tool/news/<version>.js` and film them with `tool/news/make_news.py`. No words in them, they are the same for every language.
+4. Every page gets a picture that moves, and so does the start, which only the latest version has: draw the scenes in `tool/news/<version>.js` and film them with `tool/news/make_news.py`. No words in them, they are the same for every language.
 
 `flutter test` fails if the entry or a picture is missing, and there is no release without them.
 

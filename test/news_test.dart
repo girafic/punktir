@@ -16,6 +16,7 @@ void main() {
   group('Every version', () {
     test('has its news', () {
       expect(allNews.first.version, kAppVersion);
+      expect(allNews.first.summary, isNotEmpty);
       for (final news in allNews) {
         expect(news.pages, isNotEmpty, reason: news.version);
         expect(
@@ -27,10 +28,10 @@ void main() {
 
     test('has pictures that move, and no others are left', () async {
       final names = {
-        for (final news in allNews) ...[
-          '${news.version}-start',
+        // Only the latest version is shown with a start.
+        '${allNews.first.version}-start',
+        for (final news in allNews)
           for (final page in news.pages) '${news.version}-${page.picture}',
-        ],
       };
       var size = 0;
       for (final name in names) {
@@ -159,7 +160,8 @@ void main() {
       final close = find.byWidgetPredicate(
         (widget) => widget is PpIconButton && widget.label == 'Close',
       );
-      for (var pages = 0; pages <= allNews.first.pages.length; pages++) {
+      final count = allNews.expand((news) => news.pages).length;
+      for (var pages = 0; pages <= count; pages++) {
         settings.seenVersion = '0.50.1';
         await start(tester, size: Size(pages.isEven ? 1280 : 500, 800));
         for (var i = 0; i < pages; i++) {

@@ -14,7 +14,7 @@ This is an independent project. It is not made or endorsed by the Penpot team.
 |---|---|
 | ![Three boards connected by links, with the prototype tab open](docs/images/prototype.png) | ![The editor on an iPad with the touch bar below the canvas](docs/images/ipad.png) |
 
-**Status: 0.51.0.** The editor is usable, but young. macOS gets the most testing, the versions for the iPad and Android have only run in simulators so far. Keep a backup of files that matter to you.
+**Status: 0.52.0.** The editor is usable, but young. macOS gets the most testing, the versions for the iPad and Android have only run in simulators so far. Keep a backup of files that matter to you.
 
 ## What it does
 

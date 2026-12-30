@@ -14,7 +14,7 @@ extension PpBrightness on PpColors {
 const String kAppName = 'Punktir';
 
 /// Has to match the `version` in pubspec.yaml.
-const String kAppVersion = '0.51.0';
+const String kAppVersion = '0.52.0';
 
 /// Spacing from `ds/spacing.scss`.
 abstract final class Sp {

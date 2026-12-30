@@ -82,15 +82,19 @@ class ShapeMap extends UnmodifiableMapBase<String, Shape> {
 
   /// The same with the shapes [ids] moved by [way]. Each of them is only moved
   /// when somebody asks for it.
-  ShapeMap glided(Set<String> ids, Offset way) =>
-      ShapeMap._(_stock, _settled._over, _Glide(ids, way));
+  ShapeMap glided(Set<String> ids, Offset way) {
+    // The same ones once more simply go further.
+    if (_glide case final glide? when identical(glide.ids, ids)) {
+      return ShapeMap._(_stock, _over, _Glide(ids, glide.way + way));
+    }
+    return ShapeMap._(_settled._stock, _settled._over, _Glide(ids, way));
+  }
 
-  ShapeMap get _settled => switch (_glide) {
+  late final ShapeMap _settled = switch (_glide) {
     null => this,
-    final glide => ShapeMap._(_stock, {
-      ..._over,
+    final glide => ShapeMap._(_stock, _over).replaced({
       for (final id in glide.ids) id: ?this[id],
-    }),
+    }, const {}),
   };
 
   /// The last comparisons, because every step asks for the same ones several

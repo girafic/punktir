@@ -182,6 +182,79 @@ void main() {
     expect(glided, greaterThan(40));
   });
 
+  test('arrow keys move a large selection the same way', () {
+    final other = EditorController()
+      ..open(PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()))
+      ..glidesFrom = 1 << 30;
+    addTearDown(other.dispose);
+    editor.glidesFrom = 1;
+    final both = [editor, other];
+    var glided = 0;
+
+    void expectSame(String what) {
+      for (final shape in editor.page!.objects.values) {
+        expect(
+          sameJson(shape.json, other.page![shape.id]!.json, within: 1e-6),
+          isTrue,
+          reason: '$what: ${shape.name}',
+        );
+      }
+    }
+
+    for (final picked in [
+      for (final shape in editor.page!.objects.values)
+        if (!shape.isRoot) [shape.id],
+      [named('Fills').id, named('Text').id],
+      [named('Corner radii').id, named('Rotated').id, named('Left').id],
+    ]) {
+      final what = picked.map((id) => editor.page![id]!.name).join(', ');
+      final before = editor.page!;
+      for (final controller in both) {
+        controller.select(picked);
+        for (var i = 0; i < 3; i++) {
+          controller.nudgeSelection(const Offset(1, 0));
+        }
+      }
+      if (editor.page!.glideSince(before) != null) glided++;
+      expectSame('$what with the keys');
+      expect(editor.historyDepth, other.historyDepth);
+
+      // Then with the mouse, and with something else after it.
+      final grip = editor.page![picked.first]!.bounds.center;
+      for (final controller in both) {
+        controller
+          ..beginInteraction()
+          ..dragSelectionBy(const Offset(5, 4), pointer: grip)
+          ..commitInteraction('Move')
+          ..apply('Fade', {
+            picked.first: controller.page![picked.first]!.patched({
+              'opacity': 0.5,
+            }),
+          })
+          ..nudgeSelection(const Offset(0, 10));
+      }
+      expectSame('$what after all of it');
+      expect(editor.historyDepth, other.historyDepth);
+      final after = editor.page!;
+      while (editor.canUndo) {
+        editor.undo();
+        other.undo();
+        expectSame('$what, back');
+      }
+      expect(identical(editor.page, before), isTrue);
+      while (editor.canRedo) {
+        editor.redo();
+        other.redo();
+      }
+      expect(identical(editor.page, after), isTrue);
+      while (editor.canUndo) {
+        editor.undo();
+        other.undo();
+      }
+    }
+    expect(glided, greaterThan(10));
+  });
+
   test('what is only shown in another board is the same there too', () {
     final other = EditorController()
       ..open(PenpotPackage.decode(File('assets/demo.penpot').readAsBytesSync()))

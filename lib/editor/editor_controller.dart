@@ -747,6 +747,7 @@ class EditorController extends ChangeNotifier {
     PenpotPage after, {
     String? mergeKey,
     PenpotPage? left,
+    bool isPlain = false,
   }) {
     final from = _document!.withPage(before);
     _record(
@@ -756,13 +757,14 @@ class EditorController extends ChangeNotifier {
       after,
       mergeKey: mergeKey,
       left: left,
+      isPlain: isPlain,
     );
   }
 
   /// Shows the state [to] with the page [show] and adds the step there to the
   /// history. If main components have changed, their copies on all pages catch
   /// up in the same step. [left] is the page before, if not given the one that
-  /// is open.
+  /// is open. With [isPlain], nothing has to follow, see [_isPlain].
   void _record(
     String label,
     PenpotDocument from,
@@ -771,15 +773,21 @@ class EditorController extends ChangeNotifier {
     String? mergeKey,
     PenpotPage? left,
     bool amends = false,
+    bool isPlain = false,
   }) {
     if (_isFrozen || !_mayEdit) return;
-    final next = syncCopies(
-      from,
-      settleVariants(
-        from,
-        renameComponents(from, withClonedComponents(to, _cloned, _foreign)),
-      ),
-    );
+    final next = isPlain
+        ? to
+        : syncCopies(
+            from,
+            settleVariants(
+              from,
+              renameComponents(
+                from,
+                withClonedComponents(to, _cloned, _foreign),
+              ),
+            ),
+          );
     final index = to.pages.indexWhere((p) => identical(p, show));
     final keys = identical(from.entries, next.entries)
         ? const <String>{}
@@ -1133,6 +1141,7 @@ class EditorController extends ChangeNotifier {
         delta: delta,
         pointer: pointer,
         glide: step.glide,
+        way: step.way,
         rest: step.rest,
       );
       _landing = null;
@@ -1161,7 +1170,14 @@ class EditorController extends ChangeNotifier {
 
   /// The last step, if it was only shown that way. When let go, the selection
   /// moves by `rest`, in a layout not at all.
-  ({Offset delta, Offset? pointer, PageGlide glide, Offset rest})? _glided;
+  ({
+    Offset delta,
+    Offset? pointer,
+    PageGlide glide,
+    Offset way,
+    Offset rest,
+  })?
+  _glided;
 
   /// How a large selection just moves as a whole in this step, `null` if the
   /// step has to be worked out.
@@ -1272,17 +1288,49 @@ class EditorController extends ChangeNotifier {
     return isGuided ? null : glide;
   }
 
-  /// Works out the last step if it was only shown.
-  void _settleGlide() {
+  /// Whether nothing else changes when [glide] moves: it is on the page or in
+  /// ordinary boards, and no component or variant has it as a part.
+  static bool _isPlain(PageGlide glide) => glide.roots.every(
+    (id) =>
+        !_inLayout(glide.origin, glide.origin[id]!) &&
+        glide.origin
+            .ancestorsOf(id)
+            .every(
+              (above) =>
+                  above.type == ShapeType.frame &&
+                  !above.isMainComponent &&
+                  !above.isCopy &&
+                  !above.isVariantContainer,
+            ),
+  );
+
+  /// The selection moved by [delta], if it is large and nothing else changes.
+  PenpotPage? _glidedOn(PenpotPage current, Offset delta) {
+    if (_interactionBase != null || delta == Offset.zero) return null;
+    final glide = _glideOf(current);
+    if (glide == null || !_isPlain(glide)) return null;
+    return current.glidedOn(glide.roots, delta) ?? glide.by(delta);
+  }
+
+  /// Works out the last step if it was only shown. `true` if it can stay that
+  /// way, see [_isPlain].
+  bool _settleGlide() {
     final (base, last) = (_interactionBase, _glided);
     _gliding = null;
     _glided = null;
-    if (base == null || last == null) return;
+    if (base == null || last == null) return false;
+    if (_interactionOrigin == null &&
+        identical(last.glide.origin, base) &&
+        last.rest == last.way &&
+        _isPlain(last.glide)) {
+      return true;
+    }
     _drag(base, last.delta, last.pointer);
     // So that nobody has to compare thousands of shapes afterwards.
     final known = last.glide.recognized(_landing ?? page!, last.rest);
     _landing = null;
     _setPage(known);
+    return false;
   }
 
   /// Where the selection goes with the pointer at [pointer].
@@ -1389,7 +1437,7 @@ class EditorController extends ChangeNotifier {
     String? mergeKey,
     bool continues = false,
   }) {
-    _settleGlide();
+    final isPlain = _settleGlide();
     final base = _interactionOrigin?.page ?? _interactionBase;
     final landing = _landing;
     snapping.reset();
@@ -1406,6 +1454,7 @@ class EditorController extends ChangeNotifier {
       current,
       mergeKey: mergeKey,
       left: continues ? base : null,
+      isPlain: isPlain,
     );
     _reveal();
     notifyListeners();
@@ -1460,6 +1509,16 @@ class EditorController extends ChangeNotifier {
   void moveSelectionBy(Offset delta, {String? mergeKey}) {
     final current = page;
     if (current == null) return;
+    if (_glidedOn(current, delta) case final moved?) {
+      _commit(
+        tr('Move'),
+        current,
+        moved,
+        mergeKey: _keyed(mergeKey),
+        isPlain: true,
+      );
+      return notifyListeners();
+    }
     apply(
       tr('Move'),
       _translated(current, _freeRoots(current), delta),

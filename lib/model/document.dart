@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../format/json_utils.dart';
 import '../l10n/l10n.dart';
 import 'shape.dart';
@@ -63,11 +65,24 @@ class PenpotPage {
   /// What has moved as a whole since [before] and how far, if nothing else is
   /// different. `null` if that takes a comparison.
   ({PageGlide glide, Offset way})? glideSince(PenpotPage before) {
-    final glide = (_glide ?? before._glide)?.glide;
-    if (glide == null) return null;
-    final (now, was) = (glide._wayOf(this), glide._wayOf(before));
-    return now == null || was == null ? null : (glide: glide, way: now - was);
+    for (final known in [_glide, before._glide]) {
+      if (known == null) continue;
+      final glide = known.glide;
+      final (now, was) = (glide._wayOf(this), glide._wayOf(before));
+      if (now != null && was != null) return (glide: glide, way: now - was);
+    }
+    return null;
   }
+
+  /// This page with [roots] and everything in them moved by [way], if it came
+  /// about by moving exactly them. That costs nothing, no matter how many there
+  /// are.
+  PenpotPage? glidedOn(List<String> roots, Offset way) => switch (_glide) {
+    final last? when listEquals(last.glide.roots, roots) => last.glide.by(
+      last.way + way,
+    ),
+    _ => null,
+  };
 
   /// Whether [shape] was only moved since [before], together with what it is
   /// in.
@@ -216,9 +231,13 @@ class PenpotPage {
 class PageGlide {
   /// [roots] with everything in them.
   PageGlide(this.origin, this.roots)
-    : ids = {
-        for (final root in roots)
-          for (final shape in origin.subtreeOf(root)) shape.id,
+    : ids = switch (origin._glide?.glide) {
+        // Often the same are moved several times in a row.
+        final last? when listEquals(last.roots, roots) => last.ids,
+        _ => {
+          for (final root in roots)
+            for (final shape in origin.subtreeOf(root)) shape.id,
+        },
       };
 
   final PenpotPage origin;

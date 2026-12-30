@@ -380,7 +380,7 @@ class _DesignPanelState extends State<DesignPanel> {
         resizable &&
         !shapes.any((s) => isSizedByLayout(controller.page!, s, width: width));
     final clips = boards.every((s) => s.clipsContent);
-    final inViewer = boards.every((s) => s.json['hideInViewer'] != true);
+    final inViewer = boards.every((s) => s.form.json['hideInViewer'] != true);
     return Padding(
       padding: PpSection.padding.copyWith(bottom: Sp.l),
       child: Column(

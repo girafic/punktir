@@ -139,11 +139,7 @@ class _DesignPanelState extends State<DesignPanel> {
         !controller.isInteracting ||
         !identical(sections.selection, controller.selection)) {
       final (:above, :below) = _sections(shapes);
-      sections = (
-        selection: controller.selection,
-        above: above,
-        below: below,
-      );
+      sections = (selection: controller.selection, above: above, below: below);
       _resting = sections;
     }
     // A field in here does not end the editing of a text, otherwise the

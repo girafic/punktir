@@ -4,16 +4,15 @@
 //   flutter build linux --profile -t tool/profile.dart
 //   PROFILE_FILE=punktir-stress-test.penpot build/linux/x64/profile/bundle/punktir
 //
-// For every step it says how long it takes until the frame is there, and which
-// functions the thread of the interface spends that time in.
-import 'dart:convert';
+// For every step it says how long the thread of the interface works on it, and
+// on which functions. Drawing does not count, these machines have no graphics
+// card for it.
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui' show FrameTiming;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:punktir/editor/editor_controller.dart';
 import 'package:punktir/format/penpot_package.dart';
@@ -189,13 +188,15 @@ class _Profile {
     final builds = [
       for (final frame in _frames) frame.buildDuration.inMicroseconds / 1000,
     ]..sort();
-    final later = _frames.skip(count).where((f) => f.buildDuration.inMilliseconds > 34);
+    final before = own.elapsedMicroseconds / 1000 / count;
+    final middle = builds.isEmpty ? 0.0 : builds[builds.length ~/ 2];
+    final longest = builds.isEmpty ? 0.0 : builds.last;
+    final frame = count == 1 ? longest : middle;
     say(
-      '\n## $name: ${total.toStringAsFixed(1)} ms${count > 1 ? ' each' : ''}, '
-      '${(own.elapsedMicroseconds / 1000 / count).toStringAsFixed(1)} of it '
-      'before the frame, longest build '
-      '${builds.isEmpty ? '-' : builds.last.toStringAsFixed(1)}'
-      '${later.isEmpty ? '' : ', ${later.length} slow frames after it'}',
+      '\n## $name: ${(before + frame).round()} ms, ${before.round()} before the '
+      'frame and ${frame.round()} for it'
+      '${count == 1 ? '' : ' (at most ${longest.round()})'}, '
+      '${total.round()} until it is on the screen',
     );
     if (samples != null) _tell(name, samples, total * count);
   }

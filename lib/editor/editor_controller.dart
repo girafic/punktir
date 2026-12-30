@@ -307,8 +307,11 @@ class EditorController extends ChangeNotifier {
     final current = page;
     if (current == null) return const [];
     // Many parts of the interface ask for it with every frame.
-    if (_selected case (:final page, :final selection, :final shapes)
-        when identical(page, current) && identical(selection, _selection)) {
+    if (_selected case (
+      :final page,
+      :final selection,
+      :final shapes,
+    ) when identical(page, current) && identical(selection, _selection)) {
       return shapes;
     }
     final shapes = List<Shape>.unmodifiable([

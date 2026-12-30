@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../editor/editor_controller.dart';
 import '../editor/library_editor.dart';
-import '../editor/text_edit.dart';
 import '../format/json_utils.dart';
 import '../l10n/l10n.dart';
 import '../model/library.dart';

@@ -332,7 +332,10 @@ class CommonTextAttrs {
       for (final key in const ['textAlign', 'textDirection']) {
         _add(key, _filled(paragraph.attrs[key]) ?? defaultTextAttrs[key]);
       }
-      _add('listStyleType', _filled(paragraph.attrs['listStyleType']) ?? 'none');
+      _add(
+        'listStyleType',
+        _filled(paragraph.attrs['listStyleType']) ?? 'none',
+      );
       // An empty paragraph beside text should not make the display mixed.
       for (final run
           in paragraph.runs.isEmpty ? const [_Run({}, '')] : paragraph.runs) {

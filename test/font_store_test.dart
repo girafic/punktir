@@ -888,17 +888,13 @@ void main() {
       ));
       await settled(store);
       expect(fontIsAvailable(family), isTrue);
-      expect(
-        store.stateOf('device-punktir-black', family),
-        FontState.device,
-      );
+      expect(store.stateOf('device-punktir-black', family), FontState.device);
       expect(asked, isEmpty);
     });
 
     test('of the Mac and the iPad come from the system', () async {
-      final messenger = TestDefaultBinaryMessengerBinding
-          .instance
-          .defaultBinaryMessenger;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(
         SystemFonts.channel,
         (call) async => call.method == 'families'

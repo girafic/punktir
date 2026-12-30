@@ -17,6 +17,7 @@ import 'package:punktir/editor/resize.dart';
 import 'package:punktir/editor/shape_factory.dart';
 import 'package:punktir/editor/svg_import.dart';
 import 'package:punktir/format/document_edit.dart';
+import 'package:punktir/format/font_file.dart';
 import 'package:punktir/format/json_utils.dart';
 import 'package:punktir/format/penpot_package.dart';
 import 'package:punktir/main.dart';
@@ -1611,7 +1612,10 @@ void main() {
     addTearDown(() => folder.deleteSync(recursive: true));
     final store = FontStore(
       folder: () async => folder,
-      device: (_) async => const [],
+      device: (family) async => [
+        if (family == 'Futura')
+          FontFile.parse(File('test/fonts/sans.ttf').readAsBytesSync()),
+      ],
       list: () async => const [
         (
           family: 'Avenir Next',
@@ -1668,6 +1672,11 @@ void main() {
     await shoot(tester, '49-installed-fonts');
     await tester.tap(find.text('Futura'));
     await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Only on devices with this font'), findsOne);
     await shoot(tester, '49-installed-font');
   });
 

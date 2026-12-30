@@ -66,6 +66,7 @@ jobs:
           exit $failed
       - name: Start the finished app
         id: start
+        env: { MESSAGE: "${{ github.event.head_commit.message }}" }
         if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') }}
         continue-on-error: true
         run: |
@@ -166,15 +167,25 @@ jobs:
               done
               osascript -e 'tell application "System Events" to keystroke "s" using command down'; sleep 2
               shot 6-saved; saved
-              drag $((x+90)) $y
-              osascript -e 'tell application "System Events" to tell process "Punktir" to click button 1 of window 1' 2>&1 | tee -a build/live/start.txt
-              sleep 2
-              shot 7-closing
-              pgrep -l Punktir && say "still running"
+              if [ -n "$menus" ]; then
+                drag $((x+90)) $y
+                osascript -e 'tell application "System Events" to tell process "Punktir" to click button 1 of window 1' 2>&1 | tee -a build/live/start.txt
+                sleep 2
+                shot 7-closing
+                pgrep -l Punktir && say "still running"
+              fi
               ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i punktir >> build/live/start.txt || true
               # Now it crashes. What was not saved has to be there again, and
               # the sandbox has to hand out the file for saving.
-              sleep 6; pkill -9 Punktir || true; sleep 2
+              data="$HOME/Library/Containers/de.girafic.punktir/Data/Library/Application Support"
+              kept() { find "$data" -type f -path '*.*/0/*' | wc -l | tr -d ' '; }
+              for i in 1 2 3 4; do
+                osascript -e 'tell application "System Events" to keystroke "a" using command down' -e 'delay 1' -e 'tell application "System Events" to keystroke "d" using command down' 2>&1 | tee -a build/live/start.txt
+                sleep 12; [ "$(kept)" != 0 ] && break
+              done
+              say "kept before the crash: $(kept) after $i"
+              find "$data" -type f | sed "s|$data/||" | head -30 >> build/live/start.txt
+              pkill -9 Punktir || true; sleep 2
               before=$(cksum < "$file")
               open -a "$PWD/$app" || true; window
               shot 9-rescued

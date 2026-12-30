@@ -184,7 +184,10 @@ class _Profile {
     }
     final total = watch.elapsedMicroseconds / 1000 / count;
     final samples = await _service?.getCpuSamples(_isolate, 0, 1 << 62);
+    await _service?.clearCpuSamples(_isolate);
+    final during = _frames.length;
     await _settle();
+    final later = await _service?.getCpuSamples(_isolate, 0, 1 << 62);
     final builds = [
       for (final frame in _frames) frame.buildDuration.inMicroseconds / 1000,
     ]..sort();
@@ -199,6 +202,16 @@ class _Profile {
       '${total.round()} until it is on the screen',
     );
     if (samples != null) _tell(name, samples, total * count);
+    // The interface may still have something to do afterwards.
+    final slow = [
+      for (final frame in _frames.skip(during))
+        if (frame.buildDuration.inMilliseconds > 34)
+          frame.buildDuration.inMilliseconds,
+    ];
+    if (later != null && slow.isNotEmpty) {
+      say('  AFTERWARDS, frames of ${slow.take(8).join(', ')} ms');
+      _tell('$name, later', later, 1000);
+    }
   }
 
   void _tell(String step, vm.CpuSamples samples, double time) {

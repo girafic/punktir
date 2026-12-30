@@ -92,9 +92,10 @@ class ShapeMap extends UnmodifiableMapBase<String, Shape> {
 
   late final ShapeMap _settled = switch (_glide) {
     null => this,
-    final glide => ShapeMap._(_stock, _over).replaced({
-      for (final id in glide.ids) id: ?this[id],
-    }, const {}),
+    final glide => ShapeMap._(
+      _stock,
+      _over,
+    ).replaced({for (final id in glide.ids) id: ?this[id]}, const {}),
   };
 
   /// The last comparisons, because every step asks for the same ones several

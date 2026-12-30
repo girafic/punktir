@@ -1170,13 +1170,7 @@ class EditorController extends ChangeNotifier {
 
   /// The last step, if it was only shown that way. When let go, the selection
   /// moves by `rest`, in a layout not at all.
-  ({
-    Offset delta,
-    Offset? pointer,
-    PageGlide glide,
-    Offset way,
-    Offset rest,
-  })?
+  ({Offset delta, Offset? pointer, PageGlide glide, Offset way, Offset rest})?
   _glided;
 
   /// How a large selection just moves as a whole in this step, `null` if the

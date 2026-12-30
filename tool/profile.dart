@@ -78,6 +78,8 @@ class _Profile {
 
     await _step('select all', controller.selectAll);
     say('  selected: ${controller.selection.length}');
+    await Future<void>.delayed(const Duration(seconds: 3));
+    await _shoot('1-selected');
     await _step('select one', () => controller.select([page.root.children[9]]));
     await _step('select all again', controller.selectAll);
 
@@ -89,16 +91,20 @@ class _Profile {
     await _step('press', () => _pointer(PointerDownEvent.new, from));
     await _step('first move', () => _move(from + const Offset(6, 2)));
     await _steps('drag', 30, (i) => _move(from + Offset(8 + 4.0 * i, 2.0 * i)));
+    await _shoot('2-dragging');
     await _step('let go', () => _pointer(PointerUpEvent.new, _at));
+    await _shoot('3-let-go');
     await _step('undo', controller.undo);
     await _step('redo', controller.redo);
     await _step('undo again', controller.undo);
     await _steps('arrow key', 10, (_) {
       controller.nudgeSelection(const Offset(1, 0));
     });
+    await _shoot('4-arrow-keys');
     await _step('undo that', controller.undo);
     await _step('clear', () => controller.select(const []));
 
+    await _shoot('5-back');
     final area = box.localToGlobal(Offset.zero) & box.size;
     final corner = area.topLeft + const Offset(40, 40);
     await _step('press beside it', () {
@@ -119,6 +125,14 @@ class _Profile {
     await _step('undo it', controller.undo);
     await _step('delete all', controller.deleteSelection);
     await _step('undo the deletion', controller.undo);
+  }
+
+  /// A picture of the screen, if the machine can make one.
+  Future<void> _shoot(String name) async {
+    final folder = Platform.environment['PROFILE_SHOTS'];
+    if (folder == null) return;
+    await _settle();
+    await Process.run('import', ['-window', 'root', '$folder/$name.png']);
   }
 
   // --- Input ---------------------------------------------------------------

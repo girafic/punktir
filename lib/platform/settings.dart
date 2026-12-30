@@ -107,6 +107,30 @@ class AppSettings extends ChangeNotifier {
   bool get touchBarUpright => _values['touchBarUpright'] == true;
   set touchBarUpright(bool value) => _put('touchBarUpright', value);
 
+  /// Whether the app looks for a newer version now and then. The rest is what
+  /// came out, see `UpdateCheck`.
+  bool get looksForUpdates => _values['updates'] != false;
+  set looksForUpdates(bool value) => _put('updates', value);
+
+  DateTime? get lookedForUpdates => switch (_values['lookedForUpdates']) {
+    final String time => DateTime.tryParse(time),
+    _ => null,
+  };
+  set lookedForUpdates(DateTime? value) =>
+      _put('lookedForUpdates', value?.toUtc().toIso8601String());
+
+  String? get latestVersion => switch (_values['latestVersion']) {
+    final String version => version,
+    _ => null,
+  };
+  set latestVersion(String? value) => _put('latestVersion', value);
+
+  String? get skippedVersion => switch (_values['skippedVersion']) {
+    final String version => version,
+    _ => null,
+  };
+  set skippedVersion(String? value) => _put('skippedVersion', value);
+
   /// Recently chosen colors, the latest first.
   List<String> get recentColors => [
     if (_values['recentColors'] case final List<Object?> colors)

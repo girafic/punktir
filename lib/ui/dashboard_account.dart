@@ -15,6 +15,7 @@ import 'dashboard_team.dart';
 import 'dialogs.dart';
 import 'font_dialog.dart';
 import 'theme.dart';
+import 'updates.dart';
 
 /// Pages about the own account: profile, password, notifications and access
 /// tokens, after `ui/settings` in Penpot.
@@ -384,6 +385,10 @@ class _Options extends StatelessWidget {
         if (fonts case final fonts?) ...[
           _section(context, tr('Fonts')),
           FontSourceField(store: fonts),
+        ],
+        if (UpdateScope.of(context) case final updates?) ...[
+          _section(context, tr('Updates')),
+          UpdateField(updates: updates),
         ],
       ],
     ),

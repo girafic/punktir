@@ -124,6 +124,7 @@ import 'tabs.dart';
 import 'tool_palette.dart';
 import 'tooltip.dart';
 import 'touch_bar.dart';
+import 'updates.dart';
 import 'version_viewer.dart';
 import 'versions_panel.dart';
 import 'viewport.dart';
@@ -4169,6 +4170,14 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       MenuEntry(label, () => unawaited(openLink(address))),
     MenuEntry(tr('Keyboard shortcuts'), _toggleShortcuts, keys: '?', gap: true),
     MenuEntry(tr('Show demo'), _openDemo),
+    if (UpdateScope.of(context) case final updates?)
+      MenuEntry(
+        updates.newer == null
+            ? tr('Check for updates')
+            : tr('{0} is available', ['$kAppName ${updates.newer}']),
+        () => unawaited(lookForUpdates(context)),
+        gap: true,
+      ),
   ];
 
   /// In a text field a command applies to the text in it, otherwise to the

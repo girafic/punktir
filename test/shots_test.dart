@@ -37,9 +37,12 @@ import 'package:punktir/model/svg_path.dart';
 import 'package:punktir/model/tokens.dart';
 import 'package:punktir/online/remote_file.dart';
 import 'package:punktir/platform/font_store.dart';
+import 'package:punktir/platform/settings.dart';
+import 'package:punktir/platform/update_check.dart';
 import 'package:punktir/ui/controls.dart';
 import 'package:punktir/ui/dialogs.dart';
 import 'package:punktir/ui/prototype_viewer.dart';
+import 'package:punktir/ui/theme.dart';
 import 'package:punktir/ui/token_dialog.dart';
 import 'package:punktir/ui/design_panel.dart';
 import 'package:punktir/ui/inspect_panel.dart';
@@ -57,6 +60,8 @@ void main() {
     Size size, {
     bool demo = true,
     FontStore? fonts,
+    AppSettings? settings,
+    UpdateCheck? updates,
   }) async {
     tester.view
       ..physicalSize = size
@@ -73,7 +78,12 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: frame,
-        child: EditorApp(controller: controller, fonts: fonts),
+        child: EditorApp(
+          controller: controller,
+          fonts: fonts,
+          settings: settings,
+          updates: updates,
+        ),
       ),
     );
     return controller;
@@ -149,6 +159,23 @@ void main() {
   testWidgets('Start', (tester) async {
     await start(tester, const Size(1280, 800), demo: false);
     await shoot(tester, '1-start');
+  });
+
+  testWidgets('Updates', (tester) async {
+    final settings = AppSettings()..latestVersion = '99.1.0';
+    final updates = UpdateCheck(settings, current: kAppVersion);
+    addTearDown(updates.dispose);
+    await start(
+      tester,
+      const Size(1280, 960),
+      demo: false,
+      settings: settings,
+      updates: updates,
+    );
+    await shoot(tester, '1-updates');
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await shoot(tester, '1-settings');
   });
 
   testWidgets('guides and snapping', (tester) async {

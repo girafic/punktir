@@ -2,6 +2,10 @@
 
 Punktir follows Penpot 2.20.0.
 
+## 0.52.0
+
+- Punktir tells you when there is a new version. It asks GitHub once a day, and you can turn that off in the settings.
+
 ## 0.51.0
 
 - If the app or the computer crashes on macOS, Windows or Linux, your unsaved changes are there again at the next start. Tablets could do that already.

@@ -12,6 +12,7 @@ import 'platform/recent_files.dart';
 import 'platform/server_access.dart';
 import 'platform/settings.dart';
 import 'platform/shared_folder.dart';
+import 'platform/update_check.dart';
 import 'render/font_files.dart';
 import 'ui/above_keyboard.dart';
 import 'ui/controls.dart';
@@ -19,6 +20,7 @@ import 'ui/kept_tabs.dart';
 import 'ui/tab_host.dart';
 import 'ui/tab_pack.dart';
 import 'ui/theme.dart';
+import 'ui/updates.dart';
 import 'ui/window_room.dart';
 
 Future<void> main(List<String> arguments) async {
@@ -46,6 +48,9 @@ Future<void> main(List<String> arguments) async {
       sharesFolder: SharedFolder.isSupported,
       fonts: FontStore(),
       settings: settings,
+      updates: UpdateCheck.isSupported
+          ? (UpdateCheck(settings, current: kAppVersion)..start())
+          : null,
       accounts: PenpotAccounts(
         send: sendOverNetwork,
         store: deviceLoginStore,
@@ -63,6 +68,7 @@ class EditorApp extends StatefulWidget {
     this.recent,
     this.fonts,
     this.settings,
+    this.updates,
     this.files = const [],
     this.pack,
     this.kept,
@@ -78,6 +84,9 @@ class EditorApp extends StatefulWidget {
 
   /// Without it the app remembers nothing.
   final AppSettings? settings;
+
+  /// Without it the app does not look for newer versions.
+  final UpdateCheck? updates;
 
   /// Files that Windows and Linux start the app with. macOS only reports them
   /// afterwards.
@@ -149,7 +158,10 @@ class _EditorAppState extends State<EditorApp> {
             value: colors.isDark
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark,
-            child: PpTheme(colors: colors, child: child!),
+            child: PpTheme(
+              colors: colors,
+              child: UpdateScope(notifier: widget.updates, child: child!),
+            ),
           );
         },
         child: isTouchDevice

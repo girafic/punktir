@@ -17,6 +17,7 @@ import 'dashboard_menus.dart';
 import 'dashboard_team.dart';
 import 'dialogs.dart';
 import 'theme.dart';
+import 'updates.dart';
 import 'workspace_header.dart';
 
 /// Left sidebar of the dashboard, after `sidebar.cljs`: team, search, projects,
@@ -148,6 +149,7 @@ class DashSidebar extends StatelessWidget {
               ],
             ),
           ),
+          const UpdateNote(),
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: Sp.l,

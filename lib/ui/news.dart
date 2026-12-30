@@ -118,7 +118,8 @@ List<News> newsSince(String? seen) => [
 ];
 
 /// The window after an update, built like the one in Penpot, see
-/// `ui/releases.cljs` there. Without [news] it shows the latest version.
+/// `ui/releases.cljs` there, but it can be closed on every page. Without
+/// [news] it shows the latest version.
 Future<void> showNews(BuildContext context, [List<News>? news]) {
   final all = news ?? allNews.take(1).toList();
   return showPpPopover<void>(
@@ -193,21 +194,35 @@ class _NewsWindowState extends State<_NewsWindow> {
       key: ValueKey((version, page?.picture)),
       name: '$version-${page?.picture ?? 'start'}',
     );
-    final content = Padding(
-      padding: EdgeInsets.all(width == _size.width ? 40 : Sp.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              key: ValueKey(_index),
-              child: _text(context, page),
-            ),
+    final content = Stack(
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(width == _size.width ? 40 : Sp.xxl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  key: ValueKey(_index),
+                  child: _text(context, page),
+                ),
+              ),
+              const SizedBox(height: Sp.xxl),
+              _navigation(context),
+            ],
           ),
-          const SizedBox(height: Sp.xxl),
-          _navigation(context),
-        ],
-      ),
+        ),
+        PositionedDirectional(
+          top: Sp.s,
+          end: Sp.s,
+          child: PpIconButton(
+            icon: 'close',
+            label: tr('Close'),
+            onTap: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ],
     );
     return Center(
       child: Container(
@@ -250,7 +265,13 @@ class _NewsWindowState extends State<_NewsWindow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Sp.l,
         children: [
-          Text(tr('What’s new in {0}?', [kAppName]), style: type.titleMedium),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: Sp.l),
+            child: Text(
+              tr('What’s new in {0}?', [kAppName]),
+              style: type.titleMedium,
+            ),
+          ),
           Container(
             height: 32,
             padding: const EdgeInsets.symmetric(horizontal: Sp.m),
@@ -292,7 +313,11 @@ class _NewsWindowState extends State<_NewsWindow> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Sp.l,
       children: [
-        Text(page.title, style: type.titleMedium),
+        // Not below the button that closes the window.
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: Sp.l),
+          child: Text(page.title, style: type.titleMedium),
+        ),
         Text(page.text, style: body),
         for (final point in page.points)
           Row(

@@ -155,6 +155,31 @@ void main() {
       expect(title, findsNothing);
     }, variant: onDesktop);
 
+    testWidgets('can be closed on every page', (tester) async {
+      final close = find.byWidgetPredicate(
+        (widget) => widget is PpIconButton && widget.label == 'Close',
+      );
+      for (var pages = 0; pages <= allNews.first.pages.length; pages++) {
+        settings.seenVersion = '0.50.1';
+        await start(tester, size: Size(pages.isEven ? 1280 : 500, 800));
+        for (var i = 0; i < pages; i++) {
+          await tester.tap(button('Continue'));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(close);
+        await tester.pumpAndSettle();
+        expect(close, findsNothing);
+        await start(tester);
+        expect(close, findsNothing, reason: 'it does not come back');
+      }
+      // A click beside it does the same.
+      settings.seenVersion = '0.50.1';
+      await start(tester);
+      await tester.tapAt(const Offset(20, 400));
+      await tester.pumpAndSettle();
+      expect(title, findsNothing);
+    }, variant: onDesktop);
+
     testWidgets('does not come to someone who is new', (tester) async {
       settings.seenVersion = kAppVersion;
       await start(tester);

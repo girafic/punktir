@@ -221,7 +221,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     } else if (_dash.team case final team? when team.id == teamId) {
       _mayEdit = team.canEdit;
     }
-    _copy?.mayEdit = _mayEdit;
+    _offlineCopy?.mayEdit = _mayEdit;
     _controller
       ..mayEdit = _mayEdit
       ..isReadOnly = _rightTab == _RightTab.inspect;
@@ -244,12 +244,12 @@ class _EditorShellState extends State<EditorShell> implements TabView {
         _showRightTab(_RightTab.design);
       case LiveRemoval(:final team):
         final teamId = _remoteFile?.file.teamId;
-        unawaited(_copy?.drop());
+        unawaited(_offlineCopy?.drop());
         _leave();
         if (teamId != null) _dash.leftTeam(teamId);
         _notify(tr('You are not part of the team “{0}“ anymore.', [team]));
       case LiveDeletion():
-        unawaited(_copy?.drop());
+        unawaited(_offlineCopy?.drop());
         _leave();
     }
   }
@@ -279,14 +279,14 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   set _remote(RemoteDocument? value) {
     _remoteFile = value;
     _copyTimer?.cancel();
-    _copy = value == null
+    _offlineCopy = value == null
         ? null
         : widget.offline?.copyOf(
             value,
             account: _online.current,
             origin: _origin,
           );
-    if (_copy != null) {
+    if (_offlineCopy != null) {
       _copyTimer = Timer.periodic(
         const Duration(minutes: 1),
         (_) => unawaited(_refreshCopy()),
@@ -306,12 +306,12 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   }
 
   /// The open file on this device. `null` if nothing of it is to stay here.
-  OfflineCopy? _copy;
+  OfflineCopy? _offlineCopy;
   Timer? _copyTimer;
 
-  /// Brings [_copy] up to date with the server.
+  /// Brings [_offlineCopy] up to date with the server.
   Future<void> _refreshCopy({Uint8List? bytes}) async {
-    final copy = _copy;
+    final copy = _offlineCopy;
     if (copy == null || !copy.isBehind) return;
     copy.pageId = _controller.page?.id;
     try {
@@ -326,7 +326,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
 
   /// There are no changes any more that the server does not have.
   void _settleCopy() => unawaited(
-    _copy?.settle().catchError(
+    _offlineCopy?.settle().catchError(
       (Object error) => debugPrint('Offline file: $error'),
     ),
   );
@@ -334,7 +334,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   /// Keeps unsaved changes on this device until the server is there again.
   /// `false` if that is not possible.
   Future<bool> _keepChanges({bool isClosed = false}) async {
-    final copy = _copy;
+    final copy = _offlineCopy;
     final document = _controller.document;
     if (copy == null || document == null) return false;
     copy.pageId = _controller.page?.id;
@@ -359,7 +359,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     if (!mounted) return;
     if (_sync.isOffline) {
       return _notify(
-        _copy == null
+        _offlineCopy == null
             ? tr('The server cannot be reached. Are you connected?')
             : tr(
                 'You are offline. Go on working, your changes stay on this '
@@ -760,8 +760,8 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       return null;
     }
     final remote = _remoteFile;
-    if (remote != null && _copy != null) {
-      final copy = _copy!..pageId = _controller.page?.id;
+    if (remote != null && _offlineCopy != null) {
+      final copy = _offlineCopy!..pageId = _controller.page?.id;
       try {
         await copy.write(mine: document);
         return TabPack(
@@ -1717,15 +1717,13 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       file: kept.file.remote,
       stand: stand,
     );
-    _copy?.resume(kept, found);
+    _offlineCopy?.resume(kept, found);
     // From now on, this tab sends the changes.
     if (mine != null && kept.isClosed) {
       unawaited(
-        _copy
+        _offlineCopy
             ?.write(mine: mine)
-            .catchError(
-              (Object error) => debugPrint('Offline file: $error'),
-            ),
+            .catchError((Object error) => debugPrint('Offline file: $error')),
       );
     }
     _sync.resume(isOffline: isOffline);
@@ -1823,7 +1821,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
         ),
       );
     }
-    if (!remote.hasBackup && !isConfirmed) {
+    if (!remote.isAgreed && !isConfirmed) {
       final choice = await askAboutRemote(
         context,
         title: tr('Change the file on the server?'),
@@ -2196,12 +2194,12 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     List<TeamFont> fonts;
     try {
       fonts = await remote.client.teamFonts(remote.file.teamId);
-      if (identical(remote, _remoteFile)) _copy?.fonts = fonts;
+      if (identical(remote, _remoteFile)) _offlineCopy?.fonts = fonts;
     } on PenpotServerException catch (error) {
       // Without those from last time, the canvas shows fallback fonts, and the
       // list what is missing.
       debugPrint('Team fonts: ${error.message}');
-      fonts = identical(remote, _remoteFile) ? _copy?.fonts ?? const [] : [];
+      fonts = identical(remote, _remoteFile) ? _offlineCopy?.fonts ?? const [] : [];
     }
     if (!mounted || !identical(remote, _remoteFile)) return;
     offer(fonts);
@@ -2270,10 +2268,15 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     FutureOr<Uint8List> Function() read, {
     String? origin,
     String? path,
-  }) => _loadDocument(name, (isOver) async {
-    final bytes = await read();
-    return isOver() ? null : PenpotPackage.read(bytes);
-  }, origin: origin, path: path);
+  }) => _loadDocument(
+    name,
+    (isOver) async {
+      final bytes = await read();
+      return isOver() ? null : PenpotPackage.read(bytes);
+    },
+    origin: origin,
+    path: path,
+  );
 
   /// The same for a document. Without one, nothing opens.
   Future<bool> _loadDocument(
@@ -5364,69 +5367,69 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Sp.l),
         child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Bug reports ask for the version.
-          Text('$kAppName $kAppVersion', style: theme.type.bodyLarge),
-          const SizedBox(height: Sp.s),
-          Text(
-            _busy
-                ? tr('Loading file…')
-                : tr('Opens and saves .penpot files, offline too.'),
-            style: theme.type.bodySmallMuted,
-          ),
-          const SizedBox(height: Sp.xl),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: Sp.s,
-            runSpacing: Sp.s,
-            children: [
-              for (final (index, (label, action)) in [
-                (tr('Open file'), _open),
-                (tr('New File'), _create),
-                (tr('Show demo'), _openDemo),
-              ].indexed)
-                IntrinsicWidth(
-                  child: PpButton(
-                    label: label,
-                    primary: index == 0,
-                    onTap: _busy ? null : action,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Bug reports ask for the version.
+            Text('$kAppName $kAppVersion', style: theme.type.bodyLarge),
+            const SizedBox(height: Sp.s),
+            Text(
+              _busy
+                  ? tr('Loading file…')
+                  : tr('Opens and saves .penpot files, offline too.'),
+              style: theme.type.bodySmallMuted,
+            ),
+            const SizedBox(height: Sp.xl),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Sp.s,
+              runSpacing: Sp.s,
+              children: [
+                for (final (index, (label, action)) in [
+                  (tr('Open file'), _open),
+                  (tr('New File'), _create),
+                  (tr('Show demo'), _openDemo),
+                ].indexed)
+                  IntrinsicWidth(
+                    child: PpButton(
+                      label: label,
+                      primary: index == 0,
+                      onTap: _busy ? null : action,
+                    ),
+                  ),
+              ],
+            ),
+            if (_recent case final recent? when recent.paths.isNotEmpty) ...[
+              const SizedBox(height: Sp.xxl),
+              Text(tr('Recent files'), style: theme.type.bodySmallMuted),
+              const SizedBox(height: Sp.xs),
+              for (final path in recent.paths.take(5))
+                Hover(
+                  builder: (context, hovered) => GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _busy ? null : () => _openRecent(path),
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 400),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Sp.s,
+                        vertical: Sp.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: hovered ? theme.colors.backgroundTertiary : null,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        recent.labelOf(path),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.type.bodySmall,
+                      ),
+                    ),
                   ),
                 ),
             ],
-          ),
-          if (_recent case final recent? when recent.paths.isNotEmpty) ...[
-            const SizedBox(height: Sp.xxl),
-            Text(tr('Recent files'), style: theme.type.bodySmallMuted),
-            const SizedBox(height: Sp.xs),
-            for (final path in recent.paths.take(5))
-              Hover(
-                builder: (context, hovered) => GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _busy ? null : () => _openRecent(path),
-                  child: Container(
-                    constraints: const BoxConstraints(maxWidth: 400),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Sp.s,
-                      vertical: Sp.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: hovered ? theme.colors.backgroundTertiary : null,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      recent.labelOf(path),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.type.bodySmall,
-                    ),
-                  ),
-                ),
-              ),
+            if (list != null) ...[const SizedBox(height: Sp.xxl), list],
           ],
-          if (list != null) ...[const SizedBox(height: Sp.xxl), list],
-        ],
-      ),
+        ),
       ),
     );
   }

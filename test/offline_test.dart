@@ -1,10 +1,8 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktir/editor/editor_controller.dart';
-import 'package:punktir/editor/layout_edit.dart';
 import 'package:punktir/format/penpot_package.dart';
 import 'package:punktir/main.dart';
 import 'package:punktir/model/document.dart';
@@ -231,9 +229,7 @@ void main() {
       expect(all.all, isEmpty);
 
       // The next time, everything is written again.
-      await copy.write(
-        mine: moved(remote.base, 'Star', const Offset(1, 0)),
-      );
+      await copy.write(mine: moved(remote.base, 'Star', const Offset(1, 0)));
       await all.forget(account);
       expect(all.all.single.hasChanges, isTrue);
       expect(all.of(const []), isEmpty);

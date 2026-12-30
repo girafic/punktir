@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -427,7 +426,9 @@ class OfflineFiles extends ChangeNotifier {
       await folder.create(recursive: true);
     }
     for (final MapEntry(:key, :value) in packages.entries) {
-      await File('${folder.path}/$key').writeAsBytes(await value(), flush: true);
+      await File(
+        '${folder.path}/$key',
+      ).writeAsBytes(await value(), flush: true);
     }
     for (final name in [about.server, ?about.mine]) {
       final file = File('${folder.path}/$name');

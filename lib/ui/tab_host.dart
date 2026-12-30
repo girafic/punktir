@@ -354,16 +354,14 @@ class _EditorTabsState extends State<EditorTabs>
     final kept = widget.kept;
     if (kept == null || _hasLeft) return;
     unawaited(
-      Documents.finish(
-        () async {
-          await kept.keep([
-            for (final tab in desk.tabs) ?await tab.view?.packUnsaved(),
-          ]);
-          for (final tab in desk.tabs) {
-            await tab.view?.keepCopy();
-          }
-        },
-      ),
+      Documents.finish(() async {
+        await kept.keep([
+          for (final tab in desk.tabs) ?await tab.view?.packUnsaved(),
+        ]);
+        for (final tab in desk.tabs) {
+          await tab.view?.keepCopy();
+        }
+      }),
     );
   }
 

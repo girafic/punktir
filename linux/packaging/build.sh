@@ -34,6 +34,9 @@ for icon in "$here"/icons/*.png; do
 done
 install -Dm644 "$here/../../tool/icon/icon.svg" "$root/usr/share/icons/hicolor/scalable/apps/$id.svg"
 
+# Comes with a package for Android and wants Java. Nothing here uses it.
+rm -f "$root/usr/lib/punktir/lib/libdartjni.so"
+
 # The licenses of everything inside, after the one of the app.
 {
   echo "Punktir, https://github.com/girafic/punktir"
@@ -84,6 +87,8 @@ dpkg-deb --root-owner-group -Zxz --build "$deb" "$out/punktir-$version-linux-x64
 # --- .rpm ---------------------------------------------------------------------
 
 cp "$work/copyright" "$root/LICENSES.txt"
+# rpm only looks into programs and libraries that can be executed.
+chmod 755 "$root"/usr/lib/punktir/lib/*.so
 rpmbuild -bb --quiet --define "_topdir $work/rpm" --define "_rpmdir $work/rpms" \
   --define "app_version $version" --define "app_root $root" --target x86_64 \
   "$here/punktir.spec"

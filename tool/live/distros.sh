@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 
 images=("$@")
 if [ $# = 0 ]; then
-  images=(debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 fedora:latest opensuse/tumbleweed)
+  images=(debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 fedora:latest opensuse/tumbleweed opensuse/leap:16.0)
 fi
 
 failed=0
@@ -19,9 +19,9 @@ for image in "${images[@]}"; do
     fedora*) install="dnf install -yq /out/*.rpm && dnf install -yq xorg-x11-server-Xvfb procps-ng" ;;
     opensuse*) install="zypper -nq --no-gpg-checks install --allow-unsigned-rpm /out/*.rpm && zypper -nq install xorg-x11-server-Xvfb procps" ;;
   esac
-  if timeout 400 docker run --rm -v "$PWD/out:/out:ro" "$image" bash -c "
+  if timeout 400 docker run --rm --quiet -v "$PWD/out:/out:ro" "$image" bash -c "
     ($install) > /tmp/install.txt 2>&1 || { tail -20 /tmp/install.txt; echo 'cannot be installed'; exit 1; }
-    ldd /usr/lib/punktir/punktir /usr/lib/punktir/lib/*.so | grep 'not found' && exit 1
+    LD_LIBRARY_PATH=/usr/lib/punktir/lib ldd /usr/lib/punktir/punktir /usr/lib/punktir/lib/*.so 2> /dev/null | grep 'not found' && exit 1
     grep -q '^application/penpot=.*de.girafic.punktir.desktop' /usr/share/applications/mimeinfo.cache || { echo 'does not open files'; exit 1; }
     grep -q '^application/penpot:.*penpot' /usr/share/mime/globs || { echo 'does not know the files'; exit 1; }
     Xvfb :1 -screen 0 1440x900x24 > /dev/null 2>&1 & sleep 2

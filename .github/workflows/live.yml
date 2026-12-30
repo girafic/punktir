@@ -16,7 +16,8 @@ permissions:
 jobs:
   linux:
     if: contains(github.event.head_commit.message, '[live linux]')
-    runs-on: ubuntu-latest
+    # Packages come from the same system as in build.yml.
+    runs-on: ${{ contains(github.event.head_commit.message, '[packages]') && 'ubuntu-22.04' || 'ubuntu-latest' }}
     timeout-minutes: 30
     env: { TARGET: linux }
     defaults: { run: { shell: bash } }

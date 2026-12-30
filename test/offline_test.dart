@@ -633,13 +633,8 @@ void main() {
         // Its tab was still open.
         expect(offline.all.single.isClosed, isFalse);
         // Which file it was is noted beside the other tabs.
-        final tabs = Directory('${folder.path}/kept-tabs');
-        await work(
-          tester,
-          () => tabs
-              .listSync(recursive: true)
-              .any((it) => it.path.endsWith('1-a.tab-0/0/tab.json')),
-        );
+        final note = File('${folder.path}/kept-tabs/1-a.tab-0/0/tab.json');
+        await work(tester, note.existsSync);
         await leave(tester);
 
         offline = files();

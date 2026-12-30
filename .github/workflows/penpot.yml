@@ -119,7 +119,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          (cd build/penpot/docker/images && docker compose logs --tail 300 penpot-backend) > "$RUNNER_TEMP/out/backend.txt" 2>&1 || true
+          (cd build/penpot/docker/images && docker compose logs --no-log-prefix penpot-backend) > "$RUNNER_TEMP/backend.txt" 2>&1 || true
+          # Only what went wrong, the rest is long.
+          grep -n -A 60 '\] [EW] \|check error' "$RUNNER_TEMP/backend.txt" | head -c 400000 > "$RUNNER_TEMP/out/backend.txt" || true
           mkdir -p .ci && cp "$RUNNER_TEMP"/out/*.txt .ci/ || true
           git add -f .ci && git commit -qm "Penpot in Docker for $GITHUB_SHA"
           git push -f origin HEAD:refs/heads/ci-penpot

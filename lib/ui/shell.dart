@@ -288,13 +288,10 @@ class _EditorShellState extends State<EditorShell> implements TabView {
             origin: _origin,
           );
     if (_offlineCopy != null) {
-      _copyTimer = Timer.periodic(
-        const Duration(minutes: 1),
-        (_) {
-          if (_controller.isInteracting) return;
-          if (DateTime.now().isAfter(_copyAgain)) unawaited(_refreshCopy());
-        },
-      );
+      _copyTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+        if (_controller.isInteracting) return;
+        if (DateTime.now().isAfter(_copyAgain)) unawaited(_refreshCopy());
+      });
     }
     _syncRights();
     _comments.attach(value);

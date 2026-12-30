@@ -20,7 +20,7 @@ class AppDelegate: FlutterAppDelegate {
   {
     if isQuitting { return .terminateNow }
     EditorWindows.shared.mayQuit { [weak self] may in
-      guard may else { return }
+      guard may else { return AppUpdater.shared.stay() }
       self?.isQuitting = true
       NSApp.terminate(nil)
     }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Punktir</title>
+    <sparkle:bundleIdentifier>de.girafic.punktir</sparkle:bundleIdentifier>
+    <item>
+      <title>Punktir 0.56.0</title>
+      <link>https://github.com/girafic/punktir/releases/tag/v0.56.0</link>
+      <sparkle:version>64</sparkle:version>
+      <sparkle:shortVersionString>0.56.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <enclosure sparkle:os="macos" url="./punktir-0.56.0-macos.dmg" length="8" type="application/octet-stream" sparkle:edSignature="o3SkgTj8Dg2m6KRfDBcOdVPbHMeX5DlXoNyVg5Zignb4SzyeJnL5/eFSt4wGSB0PpiuZihened3gC+Yry8hXAg=="/>
+    </item>
+    <item>
+      <title>Punktir 0.56.0</title>
+      <link>https://github.com/girafic/punktir/releases/tag/v0.56.0</link>
+      <sparkle:version>64</sparkle:version>
+      <sparkle:shortVersionString>0.56.0</sparkle:shortVersionString>
+      <enclosure sparkle:os="windows" url="./punktir-0.56.0-windows-x64-setup.exe" length="128000" type="application/octet-stream" sparkle:edSignature="ibmPaXitxftmA7vHD5pLYXE++DapwHQWXMp0PZ28j/W4antTHOgIDf1aH9cNWgaF/M6vALXoMFIrBLvIzB9+Ag=="/>
+    </item>
+  </channel>
+</rss>
+<!-- sparkle-signatures:
+edSignature: 7QVq8AV7PatRdDUpJekpyLFkkHRewTYA90xPmq//z/8+jJ+FD/VEAS0AKLq/oB/6dgGi0Rbt6kOdYD4XPYTTCw==
+length: 1299
+-->

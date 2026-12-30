@@ -10,6 +10,10 @@
 # - the certificate “Developer ID Application” (Xcode > Settings > Accounts >
 #   Manage Certificates)
 # - xcrun notarytool store-credentials punktir
+# - the key for updates, see tool/updates/key.sh
+#
+# With punktir-<version>-windows-x64-setup.exe beside the app, it also writes
+# appcast.xml, the list from which installed apps update themselves.
 set -euo pipefail
 
 source=${1:?Which app? For example ~/Downloads/punktir-0.50.0-macos.dmg}
@@ -55,6 +59,11 @@ if [ -n "$identity" ]; then
   echo "Signing with ${found#*) }"
   # From the inside out, the signature of the app covers the ones in it.
   sign() { codesign --force --timestamp --options runtime --sign "$identity" "$@"; }
+  sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
+  sign "$sparkle/XPCServices/Installer.xpc"
+  sign --preserve-metadata=entitlements "$sparkle/XPCServices/Downloader.xpc"
+  sign "$sparkle/Autoupdate"
+  sign "$sparkle/Updater.app"
   for part in "$app"/Contents/Frameworks/*; do
     if [ -e "$part" ]; then sign "$part"; fi
   done
@@ -79,6 +88,22 @@ fi
 mkdir -p "$target"
 mv "$image" "$target/"
 echo "Done: $target/punktir-$version-macos.dmg"
+
+# The app only takes updates that are signed with the key it knows.
+key=$(/usr/libexec/PlistBuddy -c "Print SUPublicEDKey" "$app/Contents/Info.plist" 2> /dev/null || true)
+setup="$(dirname "$source")/punktir-$version-windows-x64-setup.exe"
+if [ -n "$identity" ] && [ -n "$key" ] && [ -f "$setup" ]; then
+  if [ "$(bash "$here/../updates/sparkle.sh" generate_keys --account punktir -p)" != "$key" ]; then
+    echo "NO UPDATES: the key in the keychain is not the one that the app knows."
+    exit 1
+  fi
+  python3 "$here/../updates/feed.py" --version "$version" \
+    --build "$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$app/Contents/Info.plist")" \
+    --macos "$target/punktir-$version-macos.dmg" --windows "$setup" "$target/appcast.xml"
+  echo "Done: $target/appcast.xml"
+elif [ -n "$identity" ] && [ -n "$key" ]; then
+  echo "NO UPDATES: put $(basename "$setup") beside the app, then there is an appcast.xml too."
+fi
 if [ -z "$identity" ]; then
   echo "NOT SIGNED: there is no certificate “Developer ID Application” in the keychain."
 fi

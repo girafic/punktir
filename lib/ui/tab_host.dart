@@ -23,6 +23,7 @@ import '../platform/server_access.dart';
 import '../platform/settings.dart';
 import '../platform/shared_folder.dart';
 import '../platform/update_check.dart';
+import '../platform/updater.dart';
 import '../plugins/plugin_desk.dart';
 import '../plugins/plugin_shelf.dart';
 import 'canvas_menu.dart';
@@ -35,6 +36,7 @@ import 'tab_pack.dart';
 import 'tabs.dart';
 import 'theme.dart';
 import 'unsaved_keeper.dart';
+import 'updates.dart';
 
 /// The content of the window: one editor or dashboard per tab, like Penpot in a
 /// browser. As long as there is only one, no bar shows up.
@@ -274,9 +276,15 @@ class _EditorTabsState extends State<EditorTabs>
     if (news.isNotEmpty) unawaited(showNews(context, news));
   }
 
-  /// Desktop: opens what a crash has left behind.
+  /// Desktop: opens what a crash has left behind, and what was open before an
+  /// update.
   Future<void> _rescue(UnsavedKeeper keeper) async {
     for (final (:key, :pack, :wasOpening) in await keeper.rescue()) {
+      if (pack.isPlace) {
+        await keeper.forget(key);
+        if (mounted) desk.open(PackedStart(pack));
+        continue;
+      }
       final context = desk.active.navigator.currentContext;
       if (!mounted || context == null || !context.mounted) return;
       if (wasOpening && !await _triesAgain(context, pack.title ?? '')) {
@@ -502,6 +510,7 @@ class _EditorTabsState extends State<EditorTabs>
   Future<AppExitResponse> _mayExit() async {
     if (_isLeaving) return AppExitResponse.cancel;
     _isLeaving = true;
+    final updater = UpdateScope.peek(context)?.updater;
     try {
       final first = desk.active;
       for (final tab in [
@@ -510,12 +519,18 @@ class _EditorTabsState extends State<EditorTabs>
       ]) {
         if (!await _mayClose(tab)) return AppExitResponse.cancel;
       }
-      await _keeper?.leave();
+      await _keeper?.leave(
+        places: [
+          if (updater?.state.step == UpdateStep.restarting)
+            for (final tab in desk.tabs) ?tab.view?.packPlace(),
+        ],
+      );
       // Copies of large files can take a moment.
       await widget.offline?.idle.timeout(
         const Duration(seconds: 5),
         onTimeout: () {},
       );
+      await updater?.leave();
       return AppExitResponse.exit;
     } on Object catch (error, stack) {
       debugPrintStack(stackTrace: stack, label: '$error');

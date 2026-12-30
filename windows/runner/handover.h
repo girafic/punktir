@@ -32,6 +32,10 @@ void MarkAsRunning();
 // false if there is none, or if |arguments| are not only Penpot files.
 bool HandOver(const std::vector<std::string>& arguments);
 
+// The windows of the same program in other processes, the last one used is the
+// first.
+std::vector<HWND> OtherWindows();
+
 // The other side: the files in a WM_COPYDATA, nothing if it is about something
 // else.
 std::optional<std::vector<std::string>> FilesIn(const COPYDATASTRUCT* data);

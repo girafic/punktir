@@ -5,6 +5,8 @@ import FlutterMacOS
 /// `MainMenu.xib`, all others from `EditorWindows`.
 class MainFlutterWindow: NSWindow, NSWindowDelegate {
   let bridge = DesktopBridge()
+  /// See `AppUpdater`.
+  private(set) var updates: FlutterMethodChannel?
 
   override func awakeFromNib() {
     fill(with: FlutterViewController())
@@ -34,6 +36,7 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
 
     RegisterGeneratedPlugins(registry: controller)
     bridge.attach(to: controller, window: self)
+    updates = AppUpdater.shared.channel(to: controller.engine.binaryMessenger)
     ImageClipboard.attach(to: controller.engine.binaryMessenger)
     InstalledFonts.attach(to: controller.engine.binaryMessenger)
     PluginWebViewFactory.register(with: controller.registrar(forPlugin: "PluginWebView"))

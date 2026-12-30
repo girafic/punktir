@@ -665,6 +665,17 @@ class _EditorShellState extends State<EditorShell> implements TabView {
           ),
         );
       }
+      if (pack.path case final path?) {
+        // The access from before the restart is gone.
+        final file = await FileGateway.openAt(
+          await _recent?.locate(path) ?? path,
+        );
+        if (!mounted) return;
+        if (await _load(file.name, () => file.bytes, path: file.path)) {
+          _showPage(pack.pageId);
+        }
+        return;
+      }
       if (pack.teamId case final teamId?) {
         await _dash.restore();
         _dash.startAt(teamId, projectId: pack.projectId);
@@ -795,6 +806,24 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       isEdited: true,
       pageId: _controller.page?.id,
       account: _online.current?.id,
+    );
+  }
+
+  @override
+  TabPack? packPlace() {
+    final document = _controller.document;
+    final file = _remoteFile?.file;
+    if (document == null || _viewed != null || file == null && _path == null) {
+      return null;
+    }
+    return TabPack(
+      title: document.name,
+      path: file == null ? _path : null,
+      origin: file == null ? null : _origin,
+      file: file == null ? null : DashFile.of(file),
+      pageId: _controller.page?.id,
+      account: _online.current?.id,
+      isPlace: true,
     );
   }
 

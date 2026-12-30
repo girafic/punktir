@@ -6,6 +6,7 @@ name: Live run
 # test is skipped and only the finished app starts. With [clipboard] or
 # [plugins] only that test runs, with [packages] the installers for Linux and
 # Windows are built and tried, with [fonts] the app lists what is installed.
+# With [updates] it updates itself, on Windows and the Mac.
 on:
   push:
     branches-ignore: [ci-result, 'ci-live-*']
@@ -38,7 +39,7 @@ jobs:
           cache: true
       - name: Operate and draw
         id: test
-        if: ${{ !contains(github.event.head_commit.message, '[app only]') && !contains(github.event.head_commit.message, '[packages]') && !contains(github.event.head_commit.message, '[fonts]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[app only]') && !contains(github.event.head_commit.message, '[packages]') && !contains(github.event.head_commit.message, '[fonts]') && !contains(github.event.head_commit.message, '[updates]') }}
         continue-on-error: true
         env: { MESSAGE: "${{ github.event.head_commit.message }}" }
         run: |
@@ -70,7 +71,7 @@ jobs:
       - name: Start the finished app
         id: start
         env: { MESSAGE: "${{ github.event.head_commit.message }}" }
-        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') && !contains(github.event.head_commit.message, '[packages]') && !contains(github.event.head_commit.message, '[fonts]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') && !contains(github.event.head_commit.message, '[packages]') && !contains(github.event.head_commit.message, '[fonts]') && !contains(github.event.head_commit.message, '[updates]') }}
         continue-on-error: true
         run: |
           mkdir -p build/live
@@ -256,12 +257,23 @@ jobs:
             bash tool/live/distros.sh 2>&1 | tee build/live/distros.txt || failed=1
           fi
           exit ${failed:-0}
+      - name: Let the app update itself
+        id: updates
+        if: contains(github.event.head_commit.message, '[updates]')
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p build/live
+          if [ "$TARGET" = windows ]; then
+            ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" || choco install innosetup -y --no-progress
+          fi
+          bash tool/live/updates.sh $TARGET build/live 2>&1 | tee build/live/updates.txt
       - name: Store the result
         if: always()
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          echo "$GITHUB_SHA test=${{ steps.test.outcome }} start=${{ steps.start.outcome }} packages=${{ steps.packages.outcome }} fonts=${{ steps.fonts.outcome }}" > build/live/status.txt
+          echo "$GITHUB_SHA test=${{ steps.test.outcome }} start=${{ steps.start.outcome }} packages=${{ steps.packages.outcome }} fonts=${{ steps.fonts.outcome }} updates=${{ steps.updates.outcome }}" > build/live/status.txt
           git checkout -q --orphan live && git rm -rfq --cached .
           git add -f build/live && git commit -qm "Live run $TARGET for $GITHUB_SHA"
           git push -f origin HEAD:refs/heads/ci-live-$TARGET
@@ -269,7 +281,7 @@ jobs:
   windows:
     if: contains(github.event.head_commit.message, '[live windows]')
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env: { TARGET: windows }
     defaults: { run: { shell: bash } }
     steps: *steps

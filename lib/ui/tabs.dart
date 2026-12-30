@@ -203,6 +203,10 @@ abstract interface class TabView {
   /// nothing.
   Future<TabPack?> packUnsaved();
 
+  /// Where the tab is, to come back to it after a restart. `null` if there is
+  /// nothing to come back to.
+  TabPack? packPlace();
+
   /// What is not saved yet, to see whether it has changed. `null` if there is
   /// nothing.
   Object? get unsaved;

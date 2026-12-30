@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'kept_tabs.dart';
+import 'tab_pack.dart';
 import 'tabs.dart';
 
 /// Writes unsaved work aside while someone works, for the desktop. Tablets do it
@@ -52,8 +53,9 @@ class UnsavedKeeper {
   Future<void> forget(String key) => _kept.drop(key);
 
   /// The window closes, and everything in it has been saved or given up. If it
-  /// stays after all, the next change is kept again.
-  Future<void> leave() async {
+  /// stays after all, the next change is kept again. The next start opens
+  /// [places].
+  Future<void> leave({List<TabPack> places = const []}) async {
     for (final tab in _tabs()) {
       final document = tab.view?.unsaved;
       if (document == null) continue;
@@ -68,6 +70,11 @@ class UnsavedKeeper {
     };
     for (final key in unseen) {
       await _kept.opened(key);
+    }
+    for (final (index, place) in places.indexed) {
+      final key = 'place-${'$index'.padLeft(3, '0')}';
+      await _kept.put(key, place);
+      unseen.add(key);
     }
     await _kept.clear(except: unseen);
   }

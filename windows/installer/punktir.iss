@@ -5,6 +5,12 @@
 ; It installs for the one who runs it and does not need an administrator. Those
 ; who want it for everyone start it with /ALLUSERS. Settings and logins stay when
 ; the app is removed.
+;
+; The app starts it too, for an update, see windows_updater.dart:
+;
+;   setup.exe /VERYSILENT /SUPPRESSMSGBOXES /UPDATE=<punktir.exe> [/OPEN=yes]
+;
+; It waits then until the app has closed, and opens it again if that is wanted.
 
 #ifndef Version
   #error Which version? /DVersion=0.53.0
@@ -105,6 +111,50 @@ Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueNa
 Filename: "{app}\punktir.exe"; Description: "{cm:LaunchProgram,Punktir}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+const
+  { As long as it is there, the app does not start, see updates.cpp. }
+  UpdateMutex = 'de.girafic.punktir.update';
+
+{ The program that has started the update, empty without one. }
+function UpdatedApp(): String;
+begin
+  Result := ExpandConstant('{param:UPDATE}');
+end;
+
+{ The app leaves this file when someone has tried to open it meanwhile. }
+function WishFile(): String;
+begin
+  Result := AddBackslash(GetTempDir()) + 'de.girafic.punktir.open';
+end;
+
+function InitializeSetup(): Boolean;
+var
+  Tries: Integer;
+begin
+  Result := True;
+  if UpdatedApp() = '' then Exit;
+  { Longer than any window takes to close. After that, Setup itself notices that
+    the app is running, and gives up. }
+  Tries := 0;
+  while CheckForMutexes('de.girafic.punktir') and (Tries < 300) do begin
+    Sleep(100);
+    Tries := Tries + 1;
+  end;
+  DeleteFile(WishFile());
+  CreateMutex(UpdateMutex);
+end;
+
+{ Also if something went wrong. Then the old one is still there. }
+procedure DeinitializeSetup();
+var
+  Code: Integer;
+begin
+  if (UpdatedApp() = '') or CheckForMutexes('de.girafic.punktir') then Exit;
+  if FileExists(WishFile()) or (ExpandConstant('{param:OPEN|no}') = 'yes') then
+    ExecAsOriginalUser(UpdatedApp(), '--updated', '', SW_SHOWNORMAL, ewNoWait, Code);
+  DeleteFile(WishFile());
+end;
+
 { Only takes the double click back if no other app has got it since. }
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var

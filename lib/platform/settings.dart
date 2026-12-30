@@ -116,6 +116,10 @@ class AppSettings extends ChangeNotifier {
   bool get looksForUpdates => _values['updates'] != false;
   set looksForUpdates(bool value) => _put('updates', value);
 
+  /// Whether newer versions install themselves, see `Updater`.
+  bool get installsUpdates => _values['installsUpdates'] == true;
+  set installsUpdates(bool value) => _put('installsUpdates', value);
+
   DateTime? get lookedForUpdates => switch (_values['lookedForUpdates']) {
     final String time => DateTime.tryParse(time),
     _ => null,

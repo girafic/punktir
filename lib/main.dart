@@ -14,6 +14,7 @@ import 'platform/server_access.dart';
 import 'platform/settings.dart';
 import 'platform/shared_folder.dart';
 import 'platform/update_check.dart';
+import 'platform/updater.dart';
 import 'render/font_files.dart';
 import 'ui/above_keyboard.dart';
 import 'ui/controls.dart';
@@ -55,7 +56,11 @@ Future<void> main(List<String> arguments) async {
       offline: OfflineFiles(isOn: () => settings.keepsOffline),
       settings: settings,
       updates: UpdateCheck.isSupported
-          ? (UpdateCheck(settings, current: kAppVersion)..start())
+          ? (UpdateCheck(
+              settings,
+              current: kAppVersion,
+              updater: Updater.forSystem(current: kAppVersion),
+            )..start())
           : null,
       accounts: PenpotAccounts(
         send: sendOverNetwork,

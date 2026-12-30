@@ -71,6 +71,8 @@ bool FlutterWindow::OnCreate() {
   plugin_pages_ = std::make_unique<PluginPages>(
       flutter_controller_->engine()->messenger(),
       flutter_controller_->view()->GetNativeWindow());
+  updates_ = std::make_unique<Updates>(
+      flutter_controller_->engine()->messenger());
   ::DragAcceptFiles(GetHandle(), TRUE);
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -157,6 +159,7 @@ void FlutterWindow::OnDestroy() {
   channel_ = nullptr;
   image_clipboard_ = nullptr;
   plugin_pages_ = nullptr;
+  updates_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -177,6 +180,8 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       return *result;
     }
   }
+
+  if (updates_ && updates_->Handle(message)) return 0;
 
   switch (message) {
     case WM_DROPFILES:

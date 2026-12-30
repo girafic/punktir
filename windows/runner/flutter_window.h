@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "plugin_page.h"
+#include "updates.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -44,6 +45,8 @@ class FlutterWindow : public Win32Window {
       image_clipboard_;
 
   std::unique_ptr<PluginPages> plugin_pages_;
+
+  std::unique_ptr<Updates> updates_;
 
   void HandleDrop(HWND hwnd, HDROP drop);
 

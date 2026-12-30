@@ -5,22 +5,26 @@ import 'package:flutter/foundation.dart';
 
 import '../l10n/l10n.dart';
 import 'settings.dart';
+import 'updater.dart';
 
 /// Looks whether there is a newer version of the app, once a day at most.
 ///
 /// It only asks where the latest release on GitHub is. The app says nothing
-/// about itself, and it does not download anything on its own. What it finds is
-/// in the settings, so that every window knows and nobody has to ask again.
+/// about itself. What it finds is in the settings, so that every window knows
+/// and nobody has to ask again. [updater] installs it, on its own only if
+/// someone wants that.
 class UpdateCheck extends ChangeNotifier {
   UpdateCheck(
     this.settings, {
     required this.current,
+    this.updater,
     Future<String?> Function(Uri latest)? ask,
     DateTime Function()? now,
   }) : _ask = ask ?? askGitHub,
        _now = now ?? DateTime.now {
     _shown = _state;
     settings.addListener(_onSettings);
+    updater?.addListener(_onUpdater);
   }
 
   /// The iPad only has the version that someone has built with Xcode.
@@ -43,13 +47,17 @@ class UpdateCheck extends ChangeNotifier {
 
   /// Version of this app.
   final String current;
+
+  /// `null` where the app cannot replace itself.
+  final Updater? updater;
   final Future<String?> Function(Uri latest) _ask;
   final DateTime Function() _now;
   Timer? _timer;
   Future<void>? _looking;
-  late (String?, bool, bool) _shown;
+  late (String?, bool, bool, bool) _shown;
 
-  (String?, bool, bool) get _state => (newer, isNews, settings.looksForUpdates);
+  (String?, bool, bool, bool) get _state =>
+      (newer, isNews, settings.looksForUpdates, settings.installsUpdates);
 
   void _onSettings() {
     final state = _state;
@@ -58,6 +66,40 @@ class UpdateCheck extends ChangeNotifier {
     notifyListeners();
     // Someone may just have turned it on.
     if (_timer != null) unawaited(lookIfDue());
+    _fetchIfWanted();
+  }
+
+  void _onUpdater() {
+    notifyListeners();
+    _fetchIfWanted();
+  }
+
+  /// Whether the app can install [newer]. Otherwise there is only the page.
+  bool get canInstall => updater?.isAble ?? false;
+
+  /// How far that is.
+  UpdateState get progress => updater?.state ?? UpdateState.none;
+
+  /// Loads [newer], whoever wants it can restart then.
+  void install() {
+    if (newer case final newer?) unawaited(updater?.fetch(newer));
+  }
+
+  /// Only once per version and start, whatever the reason was.
+  String? _fetched;
+
+  void _fetchIfWanted() {
+    final newer = this.newer;
+    if (_timer == null ||
+        !settings.installsUpdates ||
+        !canInstall ||
+        !isNews ||
+        newer == _fetched ||
+        progress.step != UpdateStep.none) {
+      return;
+    }
+    _fetched = newer;
+    unawaited(updater!.fetch(newer!, isQuiet: true));
   }
 
   /// The latest version, `null` if this is the latest one as far as anyone
@@ -79,6 +121,7 @@ class UpdateCheck extends ChangeNotifier {
       const Duration(hours: 1),
       (_) => unawaited(lookIfDue()),
     );
+    unawaited(updater?.start());
     unawaited(lookIfDue());
   }
 
@@ -142,6 +185,7 @@ class UpdateCheck extends ChangeNotifier {
   void dispose() {
     _timer?.cancel();
     settings.removeListener(_onSettings);
+    updater?.dispose();
     super.dispose();
   }
 }

@@ -24,6 +24,7 @@ class TabPack {
     this.teamId,
     this.projectId,
     this.account,
+    this.isPlace = false,
   });
 
   /// Name of the file, `null` for the dashboard.
@@ -51,6 +52,10 @@ class TabPack {
 
   /// Identifier of the account that the tab works with.
   final String? account;
+
+  /// Only says where the tab was, for a restart after an update. Everything is
+  /// saved.
+  final bool isPlace;
 
   /// See [TabStart.place].
   String? get place => isViewer
@@ -89,6 +94,7 @@ class TabPack {
         'teamId': ?teamId,
         'projectId': ?projectId,
         'account': ?account,
+        if (isPlace) 'isPlace': true,
         if (file case final file?)
           'file': {
             'id': file.id,
@@ -141,6 +147,7 @@ class TabPack {
         teamId: text('teamId'),
         projectId: text('projectId'),
         account: text('account'),
+        isPlace: json['isPlace'] == true,
       );
     } on Object catch (error) {
       debugPrint('Tab: $error');

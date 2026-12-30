@@ -85,6 +85,14 @@ void MarkAsRunning() {
   ::CreateMutexW(nullptr, FALSE, L"de.girafic.punktir");
 }
 
+std::vector<HWND> OtherWindows() {
+  Search search = {ProgramOf(::GetCurrentProcessId()), {}};
+  if (!search.program.empty()) {
+    ::EnumWindows(Collect, reinterpret_cast<LPARAM>(&search));
+  }
+  return search.windows;
+}
+
 bool HandOver(const std::vector<std::string>& arguments) {
   if (arguments.empty()) return false;
   std::wstring paths;
@@ -100,12 +108,9 @@ bool HandOver(const std::vector<std::string>& arguments) {
     paths += L'\0';
   }
 
-  Search search = {ProgramOf(::GetCurrentProcessId()), {}};
-  if (search.program.empty()) return false;
-  ::EnumWindows(Collect, reinterpret_cast<LPARAM>(&search));
   COPYDATASTRUCT data = {
       kFiles, static_cast<DWORD>(paths.size() * sizeof(wchar_t)), paths.data()};
-  for (HWND window : search.windows) {
+  for (HWND window : OtherWindows()) {
     // Only the program that someone has just started may bring a window to the
     // front. It passes this on.
     DWORD process = 0;

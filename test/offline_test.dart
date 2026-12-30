@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktir/editor/editor_controller.dart';
@@ -15,7 +17,9 @@ import 'package:punktir/online/penpot_client.dart';
 import 'package:punktir/online/remote_file.dart';
 import 'package:punktir/online/team_fonts.dart';
 import 'package:punktir/platform/offline_files.dart';
+import 'package:punktir/platform/desktop_window.dart';
 import 'package:punktir/platform/settings.dart';
+import 'package:punktir/ui/kept_tabs.dart';
 
 import 'fonts.dart';
 import 'live_server.dart';
@@ -491,8 +495,9 @@ void main() {
 
     Future<EditorController> start(
       WidgetTester tester,
-      OfflineFiles offline,
-    ) async {
+      OfflineFiles offline, {
+      KeptTabs? kept,
+    }) async {
       tester.view
         ..physicalSize = size
         ..devicePixelRatio = 1;
@@ -509,6 +514,7 @@ void main() {
             accounts: accounts(),
             settings: AppSettings(),
             offline: offline,
+            kept: kept,
           ),
         ),
       );
@@ -583,6 +589,98 @@ void main() {
       await work(tester, () => !controller.isDirty);
       expect(left(server.document, 'Star'), closeTo(star + 30, 0.01));
       expect(find.text('Offline'), findsNothing);
+      await leave(tester);
+    });
+
+    /// The file with the state of the server is on the device already.
+    Future<void> keep(WidgetTester tester) => tester.runAsync(() async {
+      final logins = accounts();
+      final remote = await download((await login(logins)).client);
+      remote.agree();
+      await files()
+          .copyOf(remote, account: logins.all.single, origin: 'Drafts')!
+          .write(bytes: bytes);
+    });
+
+    testWidgets(
+      'nothing is lost in a crash or when quitting',
+      (tester) async {
+        final messenger = tester.binding.defaultBinaryMessenger
+          ..setMockMethodCallHandler(DesktopWindow.channel, (_) async => null);
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(DesktopWindow.channel, null),
+        );
+        KeptTabs window(String name) => KeptTabs.locked(
+          window: name,
+          folder: () async => folder,
+          isOwnProcess: (_) => false,
+        );
+        await keep(tester);
+        server.isDown = true;
+        var offline = files();
+        var controller = await start(tester, offline, kept: window('1-a'));
+        await work(tester, () => sees('Available offline'));
+        await tester.tap(find.text('Demo'));
+        await work(tester, () => controller.document != null);
+        await work(tester, () => sees('You are offline'));
+        final star = left(controller.document!, 'Star');
+        controller
+          ..select([named(controller.document!, 'Star').id])
+          ..nudgeSelection(const Offset(30, 0));
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(seconds: 2));
+        }
+        await work(tester, () => offline.all.single.hasChanges);
+        // Its tab was still open.
+        expect(offline.all.single.isClosed, isFalse);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await leave(tester);
+
+        offline = files();
+        await start(tester, offline, kept: window('2-b'));
+        await work(tester, () => sees('Your unsaved changes are back.'));
+        await work(tester, () => sees('Offline'));
+        await leave(tester);
+
+        // This time, someone quits properly.
+        offline = files();
+        controller = await start(tester, offline, kept: window('3-c'));
+        await work(tester, () => sees('Your unsaved changes are back.'));
+        AppExitResponse? answer;
+        tester.binding.handleRequestAppExit().then((it) => answer = it);
+        await work(tester, () => answer != null);
+        expect(answer, AppExitResponse.exit);
+        expect(offline.all.single.isClosed, isTrue);
+        await leave(tester);
+
+        // The next day, it goes to the server by itself.
+        server.isDown = false;
+        await start(tester, files(), kept: window('4-d'));
+        await work(tester, () => sees('has your changes to “Demo” now'));
+        expect(left(server.document, 'Star'), closeTo(star + 30, 0.01));
+        await leave(tester);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+      }),
+    );
+
+    testWidgets('the settings turn it off', (tester) async {
+      await keep(tester);
+      server.isDown = true;
+      final offline = files();
+      await start(tester, offline);
+      await work(tester, () => sees('Available offline'));
+      await tester.tap(find.text('Settings'));
+      await work(tester, () => sees('Keep files from the server'));
+      expect(find.textContaining('They take up'), findsOneWidget);
+      await shoot(tester, 'offline-settings');
+      await tester.tap(find.textContaining('Keep files from the server'));
+      await work(tester, () => offline.all.isEmpty);
       await leave(tester);
     });
 

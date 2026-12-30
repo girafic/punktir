@@ -41,6 +41,21 @@ Map<String, Object?> asJsonOf(String text) =>
 Uint8List asset(String name) =>
     File('assets/fonts/$name.ttf').readAsBytesSync();
 
+/// What is in a font, by the names of the tables.
+Map<String, Uint8List> tablesOf(Uint8List bytes) {
+  final data = ByteData.sublistView(bytes);
+  final tables = <String, Uint8List>{};
+  for (var i = 0; i < data.getUint16(4); i++) {
+    final entry = 12 + i * 16;
+    final from = data.getUint32(entry + 8);
+    tables[String.fromCharCodes(bytes, entry, entry + 4)] = bytes.sublist(
+      from,
+      from + data.getUint32(entry + 12),
+    );
+  }
+  return tables;
+}
+
 /// Packs a font as WOFF.
 Uint8List woffOf(Uint8List ttf) {
   final data = ByteData.sublistView(ttf);
@@ -125,6 +140,7 @@ void main() {
       folder: () async => folder,
       fetch: fetch,
       device: (_) async => const [],
+      list: () async => const [],
     )..start(Future.value(catalog));
     addTearDown(store.dispose);
     return store;
@@ -441,20 +457,6 @@ void main() {
     late Set<String> given;
     late List<List<Object?>> questions;
 
-    Map<String, Uint8List> tablesOf(Uint8List bytes) {
-      final data = ByteData.sublistView(bytes);
-      final tables = <String, Uint8List>{};
-      for (var i = 0; i < data.getUint16(4); i++) {
-        final entry = 12 + i * 16;
-        final from = data.getUint32(entry + 8);
-        tables[String.fromCharCodes(bytes, entry, entry + 4)] = bytes.sublist(
-          from,
-          from + data.getUint32(entry + 12),
-        );
-      }
-      return tables;
-    }
-
     setUp(() {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       installed = {};
@@ -744,6 +746,184 @@ void main() {
     expect(identical(font.asCut(400, italic: false), font), isTrue);
   });
 
+  group('Installed fonts', () {
+    CutStyle style(int weight, {bool italic = false}) =>
+        (weight: weight, italic: italic);
+
+    test('have the styles that are in their files', () {
+      List<InstalledFont> found(String name) =>
+          SystemFonts.fontsIn(File('test/fonts/$name'));
+      for (final name in ['sans.ttf', 'inter.otf', 'arabic.ttf']) {
+        final font = FontFile.parse(File('test/fonts/$name').readAsBytesSync());
+        final (:family, :cuts) = found(name).single;
+        expect(family, font.family, reason: name);
+        expect(cuts, {
+          (weight: font.weight, italic: font.italic),
+        }, reason: name);
+      }
+      // Not a font.
+      expect(found('OFL.md'), isEmpty);
+      expect(found('nothing.ttf'), isEmpty);
+    });
+
+    test('of a variable font are its range of weights', () {
+      final plain = File('test/fonts/sans.ttf').readAsBytesSync();
+      final axes = ByteData(56)
+        ..setUint32(0, 0x00010000)
+        ..setUint16(4, 16)
+        ..setUint16(6, 2)
+        ..setUint16(8, 2)
+        ..setUint16(10, 20);
+      void axis(int at, String tag, double from, double to) {
+        for (final (index, code) in tag.codeUnits.indexed) {
+          axes.setUint8(at + index, code);
+        }
+        axes
+          ..setInt32(at + 4, (from * 65536).round())
+          ..setInt32(at + 8, (from * 65536).round())
+          ..setInt32(at + 12, (to * 65536).round());
+      }
+
+      axis(16, 'wdth', 75, 100);
+      axis(36, 'wght', 200, 650);
+      final file = File('${folder.path}/variable.ttf')
+        ..writeAsBytesSync(
+          FontFile.assemble({
+            ...tablesOf(plain),
+            'fvar': axes.buffer.asUint8List(),
+          }),
+        );
+      expect(
+        SystemFonts.fontsIn(file).single.cuts,
+        {200, 300, 400, 500, 600}.map(style).toSet(),
+      );
+    });
+
+    test('become fonts with styles like the others', () {
+      final font = FontFamily.installed('Helvetica Neue', {
+        style(700, italic: true),
+        style(400),
+        style(700),
+        style(400, italic: true),
+      });
+      expect(font.id, 'device-helvetica-neue');
+      expect(
+        [for (final variant in font.variants) variant.id],
+        ['regular', 'italic', '700', '700italic'],
+      );
+      expect(font.attrsFor(font.regular), {
+        'fontId': 'device-helvetica-neue',
+        'fontFamily': 'Helvetica Neue',
+        'fontVariantId': 'regular',
+        'fontWeight': '400',
+        'fontStyle': 'normal',
+      });
+      // Names in other scripts stay apart.
+      expect(
+        FontFamily.installed('ヒラギノ', {style(400)}).id,
+        isNot(FontFamily.installed('游明朝', {style(400)}).id),
+      );
+    });
+
+    test('are only offered if Penpot does not have them', () {
+      final mine = [
+        FontFamily.installed('Futura', {style(500)}),
+        FontFamily.installed('lato', {style(400)}),
+      ];
+      final fonts = catalog.withDevice(mine);
+      expect([for (final font in fonts.device) font.family], ['Futura']);
+      expect(fonts['device-futura'], mine.first);
+      expect(catalog['device-futura'], isNull);
+      expect(fonts.fonts, isNot(contains(mine.first)));
+      expect(fonts.withTeam('x', const []).device, fonts.device);
+    });
+
+    test('are looked for once, when someone could choose one', () async {
+      var count = 0;
+      final store = FontStore(
+        folder: () async => folder,
+        fetch: google,
+        device: (_) async => const [],
+        list: () async {
+          count++;
+          return [
+            (family: 'Zapfino', cuts: {style(400)}),
+            (family: '.SF NS', cuts: {style(400)}),
+            (family: 'avenir', cuts: {style(400)}),
+          ];
+        },
+      )..start(Future.value(catalog));
+      addTearDown(store.dispose);
+      await settled(store);
+      expect(count, 0);
+      var told = 0;
+      store.addListener(() => told++);
+      FontRequests.lister!();
+      FontRequests.lister!();
+      await pumpEventQueue();
+      expect((count, told), (1, 1));
+      expect(
+        [for (final font in store.device) font.family],
+        ['avenir', 'Zapfino'],
+      );
+    });
+
+    test('come from their file if the system hides the name', () async {
+      final bytes = File('test/fonts/sans.ttf').readAsBytesSync();
+      final store = FontStore(
+        folder: () async => folder,
+        fetch: google,
+        device: (family) async =>
+            family == 'Punktir Black' ? [FontFile.parse(bytes)] : const [],
+        list: () async => const [],
+      )..start(Future.value(catalog));
+      addTearDown(store.dispose);
+      const family = 'Punktir Black';
+      expect(fontIsAvailable(family), isFalse);
+      FontRequests.want((
+        fontId: 'device-punktir-black',
+        family: family,
+        weight: 400,
+        italic: false,
+      ));
+      await settled(store);
+      expect(fontIsAvailable(family), isTrue);
+      expect(
+        store.stateOf('device-punktir-black', family),
+        FontState.device,
+      );
+      expect(asked, isEmpty);
+    });
+
+    test('of the Mac and the iPad come from the system', () async {
+      final messenger = TestDefaultBinaryMessengerBinding
+          .instance
+          .defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        SystemFonts.channel,
+        (call) async => call.method == 'families'
+            ? {
+                'Futura': [
+                  [500, 0],
+                  [500, 1],
+                ],
+              }
+            : null,
+      );
+      addTearDown(() {
+        debugDefaultTargetPlatformOverride = null;
+        messenger.setMockMethodCallHandler(SystemFonts.channel, null);
+      });
+      for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+        debugDefaultTargetPlatformOverride = platform;
+        final (:family, :cuts) = (await SystemFonts.all()).single;
+        expect(family, 'Futura');
+        expect(cuts, {style(500), style(500, italic: true)});
+      }
+      debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
   group('Team fonts', () {
     TeamFont team(String family) => TeamFont(
       id: family.toLowerCase(),
@@ -868,6 +1048,7 @@ void main() {
     final store = FontStore(
       folder: () async => folder,
       device: (_) async => const [],
+      list: () async => const [],
     )..start(Future.value(catalog));
     addTearDown(store.dispose);
     FontRequests.want(cut('Inter'));

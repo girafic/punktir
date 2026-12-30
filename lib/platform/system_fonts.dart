@@ -3,14 +3,19 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../editor/fonts.dart' show CutStyle;
 import '../format/font_file.dart';
 import '../format/penpot_package.dart' show PenpotFormatException;
+
+/// A family with the styles that are installed.
+typedef InstalledFont = ({String family, Set<CutStyle> cuts});
 
 /// Files of the fonts that are installed on this device. The canvas draws with
 /// them, but does not say where they are.
 ///
 /// The iPad does not tell where they are either, but hands out what is in them.
-/// Its counterpart is in `ios/Runner/InstalledFonts.swift`.
+/// So does the Mac for those that other programs provide from somewhere else.
+/// Their counterpart is in `ios/Runner/InstalledFonts.swift`.
 abstract final class SystemFonts {
   static const MethodChannel channel = MethodChannel('punktir/fonts');
 
@@ -19,13 +24,37 @@ abstract final class SystemFonts {
   /// All styles of [family]. Empty if nothing was found or the font is a
   /// variable one, those only have the outlines of their default state.
   static Future<List<FontFile>> of(String family) async {
-    if (mustAsk) {
-      final fonts = await _invoke<List<Object?>>('tables', family);
-      return fonts == null ? const [] : compute(_assembled, fonts);
+    if (!mustAsk) {
+      final index = await (_index ??= compute(_search, _folders));
+      if (index[family.toLowerCase()] case final paths?) {
+        return compute(_read, (family, paths));
+      }
+      if (!_isMac) return const [];
     }
-    final index = await (_index ??= compute(_search, _folders));
-    final paths = index[family.toLowerCase()];
-    return paths == null ? const [] : compute(_read, (family, paths));
+    final fonts = await _invoke<List<Object?>>('tables', family);
+    return fonts == null ? const [] : compute(_assembled, fonts);
+  }
+
+  static bool get _isMac =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+
+  /// Everything that is installed. On the iPad, fonts from other apps are
+  /// missing, see [ask].
+  static Future<List<InstalledFont>> all() async {
+    if (!mustAsk && !_isMac) return compute(_list, _folders);
+    final found = await _invoke<Map<Object?, Object?>>('families');
+    return [
+      if (found != null)
+        for (final MapEntry(:key, :value) in found.entries)
+          (
+            family: '$key',
+            cuts: {
+              for (final [weight, italic]
+                  in (value! as List<Object?>).cast<List<Object?>>())
+                (weight: weight! as int, italic: italic == 1),
+            },
+          ),
+    ];
   }
 
   /// Whether fonts from other apps are only there after [ask]. The ones of the
@@ -45,7 +74,7 @@ abstract final class SystemFonts {
     };
   }
 
-  static Future<T?> _invoke<T>(String method, Object arguments) async {
+  static Future<T?> _invoke<T>(String method, [Object? arguments]) async {
     try {
       return await channel.invokeMethod<T>(method, arguments);
     } on MissingPluginException {
@@ -103,19 +132,42 @@ abstract final class SystemFonts {
   /// Files by the names of the families in them.
   static Map<String, List<String>> _search(List<String> folders) {
     final found = <String, List<String>>{};
-    for (final folder in folders) {
-      try {
-        for (final entry in Directory(folder).listSync(recursive: true)) {
-          if (entry is! File || !_ending.hasMatch(entry.path)) continue;
-          for (final family in _familiesIn(entry)) {
-            (found[family.toLowerCase()] ??= []).add(entry.path);
-          }
-        }
-      } on FileSystemException {
-        // Does not exist here, or the system does not allow it.
+    for (final file in _filesIn(folders)) {
+      for (final font in {
+        for (final (:family, cuts: _) in fontsIn(file)) family,
+      }) {
+        (found[font.toLowerCase()] ??= []).add(file.path);
       }
     }
     return found;
+  }
+
+  static List<InstalledFont> _list(List<String> folders) {
+    final found = <String, Set<CutStyle>>{};
+    for (final file in _filesIn(folders)) {
+      for (final (:family, :cuts) in fontsIn(file)) {
+        (found[family] ??= {}).addAll(cuts);
+      }
+    }
+    return [
+      for (final MapEntry(:key, :value) in found.entries)
+        (family: key, cuts: value),
+    ];
+  }
+
+  static Iterable<File> _filesIn(List<String> folders) sync* {
+    for (final folder in folders) {
+      final List<FileSystemEntity> entries;
+      try {
+        entries = Directory(folder).listSync(recursive: true);
+      } on FileSystemException {
+        // Does not exist here, or the system does not allow it.
+        continue;
+      }
+      for (final entry in entries) {
+        if (entry is File && _ending.hasMatch(entry.path)) yield entry;
+      }
+    }
   }
 
   static final RegExp _ending = RegExp(
@@ -123,50 +175,110 @@ abstract final class SystemFonts {
     caseSensitive: false,
   );
 
-  /// Only reads the names, some of the files are very large.
-  static Set<String> _familiesIn(File file) {
+  /// The fonts in [file]. Only reads what is needed for that, some of the files
+  /// are very large.
+  @visibleForTesting
+  static List<InstalledFont> fontsIn(File file) {
     final RandomAccessFile reader;
     try {
       reader = file.openSync();
     } on FileSystemException {
-      return const {};
+      return const [];
     }
-    Uint8List read(int from, int length) {
+    ByteData read(int from, int length) {
       reader.setPositionSync(from);
-      return reader.readSync(length);
+      return ByteData.sublistView(reader.readSync(length));
     }
 
-    String? familyAt(int start) {
-      final count = ByteData.sublistView(read(start + 4, 2)).getUint16(0);
-      final directory = ByteData.sublistView(read(start + 12, count * 16));
-      for (var at = 0; at < count * 16; at += 16) {
-        // The table `name`.
-        if (directory.getUint32(at) != 0x6E616D65) continue;
-        final names = FontFile.namesIn(
-          read(directory.getUint32(at + 8), directory.getUint32(at + 12)),
-          0,
-        );
-        return names[16] ?? names[1];
-      }
-      return null;
+    InstalledFont? fontAt(int start) {
+      final count = read(start + 4, 2).getUint16(0);
+      final directory = read(start + 12, count * 16);
+      final tables = {
+        for (var at = 0; at < count * 16; at += 16)
+          directory.getUint32(at): (
+            start: directory.getUint32(at + 8),
+            length: directory.getUint32(at + 12),
+          ),
+      };
+      final names = tables[_nameTable];
+      if (names == null) return null;
+      final found = FontFile.namesIn(
+        Uint8List.sublistView(read(names.start, names.length)),
+        0,
+      );
+      final family = (found[16] ?? found[1])?.trim() ?? '';
+      if (family.isEmpty) return null;
+      final style = tables[_styleTable];
+      final about = style == null ? null : read(style.start, 64);
+      final head = tables[_headTable];
+      // Like in [FontFile.parse].
+      final italic =
+          about != null && about.getUint16(62) & 1 == 1 ||
+          head != null && read(head.start + 44, 2).getUint16(0) & 2 == 2;
+      final weights = switch (tables[_axisTable]) {
+        final axes? => _weightsIn(read(axes.start, axes.length)),
+        null => const <int>[],
+      };
+      return (
+        family: family,
+        cuts: {
+          if (weights.isEmpty)
+            // Some fonts count from 1 to 9.
+            switch (about?.getUint16(4) ?? 400) {
+              final weight when weight < 10 => (
+                weight: weight.clamp(1, 9) * 100,
+                italic: italic,
+              ),
+              final weight => (
+                weight: ((weight / 100).round() * 100).clamp(100, 900),
+                italic: italic,
+              ),
+            },
+          for (final weight in weights) (weight: weight, italic: italic),
+        },
+      );
     }
 
     try {
-      final head = ByteData.sublistView(read(0, 12));
-      // Collections start with `ttcf`.
-      if (head.getUint32(0) != 0x74746366) return {?familyAt(0)};
-      final starts = ByteData.sublistView(read(12, head.getUint32(8) * 4));
-      return {
+      final head = read(0, 12);
+      if (head.getUint32(0) != _collection) return [?fontAt(0)];
+      final starts = read(12, head.getUint32(8) * 4);
+      return [
         for (var at = 0; at < starts.lengthInBytes; at += 4)
-          ?familyAt(starts.getUint32(at)),
-      };
+          ?fontAt(starts.getUint32(at)),
+      ];
     } on Object {
       // Damaged or not a font.
-      return const {};
+      return const [];
     } finally {
       reader.closeSync();
     }
   }
+
+  /// The weights that a variable font can have.
+  static List<int> _weightsIn(ByteData axes) {
+    final start = axes.getUint16(4);
+    final size = axes.getUint16(10);
+    for (var i = 0; i < axes.getUint16(8); i++) {
+      final at = start + i * size;
+      if (axes.getUint32(at) != _weightAxis) continue;
+      final lightest = axes.getInt32(at + 4) / 65536;
+      final boldest = axes.getInt32(at + 12) / 65536;
+      return [
+        for (var weight = 100; weight <= 900; weight += 100)
+          if (weight >= lightest && weight <= boldest) weight,
+      ];
+    }
+    return const [];
+  }
+
+  /// What is at the start of a file with several fonts, `ttcf`.
+  static const int _collection = 0x74746366;
+  static const int _nameTable = 0x6E616D65;
+  static const int _styleTable = 0x4F532F32;
+  static const int _headTable = 0x68656164;
+  static const int _axisTable = 0x66766172;
+  static const int _weightAxis = 0x77676874;
 
   static List<FontFile> _read((String, List<String>) request) {
     final (family, paths) = request;

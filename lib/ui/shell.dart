@@ -1921,7 +1921,9 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     );
     if (mounted) {
       final FontCatalog(:teamId, :team) = _controller.fonts;
-      _controller.fonts = catalog.withTeam(teamId, team);
+      _controller.fonts = catalog
+          .withTeam(teamId, team)
+          .withDevice(widget.fonts?.device ?? const []);
     }
     return catalog;
   }
@@ -1955,9 +1957,13 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   void _onFonts() {
     if (!mounted) return;
     if (FontRequests.loading.isEmpty) _controller.refitTexts();
+    final store = widget.fonts;
+    if (store != null && !identical(store.device, _deviceFonts)) {
+      _deviceFonts = store.device;
+      _controller.fonts = _controller.fonts.withDevice(store.device);
+    }
     setState(() {});
     // With another source there may be what was missing.
-    final store = widget.fonts;
     if (store == null || store.source == _fontSource) return;
     _fontSource = store.source;
     if (_controller.document case final document?) {
@@ -1966,6 +1972,7 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   }
 
   FontSource? _fontSource;
+  List<FontFamily>? _deviceFonts;
 
   Future<void> _manageFonts() {
     final store = widget.fonts!;

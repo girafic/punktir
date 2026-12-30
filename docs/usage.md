@@ -202,6 +202,7 @@ What is open already only comes to the front, on macOS and the iPad also from an
 | Help > Release notes | what is new in this version. The window opens by itself after an update |
 | Settings > Updates, Help > Check for updates | Punktir looks for a newer version once a day and points to it in the dashboard. It only asks GitHub which release is the latest, and it does not install anything by itself: “Download” opens the page of the release. You can turn that off in the settings. Not on the iPad |
 | File > Fonts | shows where the fonts of the file come from and which are missing. Pick your own files here, or choose where fonts are downloaded from. That is also in the settings of the dashboard: from the Penpot server, as in the browser, from Bunny Fonts, from Google, or not at all. What has been downloaded once stays on the device. On the iPad, “Search this device” also looks among the fonts you have installed |
+| Text > Font | fonts in the file, of the team, installed on this device, and all of Penpot's. Installed ones are only there for whoever has them: Penpot in the browser shows a substitute. If others need the font, add it to those of the team in the dashboard |
 | File > Recent files | the last ten files, in the dashboard under “On this device” the last five |
 | Double-click a `.penpot` file in the file manager | opens it as a tab in the window you used last. On Windows and Linux Punktir has to be installed for that |
 | Drag a file onto the window | opens a `.penpot` file, places images and SVG at that spot. “Open with” in Finder or Explorer works too |
@@ -241,7 +242,7 @@ What you type stays above the on-screen keyboard. A real keyboard works as on th
 
 **Files on Android** stay where they are too, on the device or in a cloud storage whose app offers its files. Save writes to the same place, a new file and every export ask where to put it. Unsaved work is there again at the next start here as well.
 
-**Fonts on the iPad:** the fonts of iPadOS are always there. The ones you have installed with other apps, listed in Settings > General > Fonts, are only given to an app that asks for them by name. File > Fonts > Search this device does that for the missing ones, and iPadOS may ask you for permission. From then on they come by themselves. The editor does not copy them: if you remove a font from the iPad, it is missing here too.
+**Fonts on the iPad:** the fonts of iPadOS are always there. The ones you have installed with other apps, listed in Settings > General > Fonts, are only given to an app that asks for them by name. File > Fonts > Search this device does that for the missing ones, and iPadOS may ask you for permission. From then on they come by themselves. The editor does not copy them: if you remove a font from the iPad, it is missing here too. In the list of fonts, only those of iPadOS are under “On this iPad”.
 
 ## Comments
 

@@ -1,9 +1,9 @@
-// Shows which fonts of the device the editor gets hold of, for the iPad:
+// Shows which fonts of the device the editor gets hold of:
 //
 //   flutter run -t tool/check_fonts.dart
 //
-// It prints every family with its styles, in the simulator also into the file
-// `OUT`, and opens the demo with a text in a font of the system and another one
+// It prints everything that is installed and some families with their styles,
+// with `--dart-define=OUT=…` also into that file, and opens the demo with a text in a font of the system and another one
 // in a font that does not exist. File > Fonts has to say so.
 
 import 'dart:io';
@@ -42,6 +42,14 @@ void _tell(String line) {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final listing = Stopwatch()..start();
+  final all = await SystemFonts.all();
+  _tell('${all.length} families, ${listing.elapsedMilliseconds} ms');
+  for (final (:family, :cuts) in all) {
+    _tell(
+      '  $family: ${[for (final cut in cuts) '${cut.weight}${cut.italic ? 'i' : ''}'].join(' ')}',
+    );
+  }
   for (final family in _families) {
     final watch = Stopwatch()..start();
     final files = await SystemFonts.of(family);
@@ -76,11 +84,11 @@ Future<void> main() async {
     for (final shape in controller.page!.objects.values)
       if (shape.type == ShapeType.text) shape.id,
   ];
-  for (final (index, family) in ['Georgia', 'No such font'].indexed) {
+  for (final (index, family) in ['No such font', 'Georgia'].indexed) {
     controller
       ..select([texts[index]])
       ..formatText('Font', {
-        'fontId': 'custom-$index',
+        'fontId': index == 1 ? 'device-georgia' : 'custom-$index',
         'fontFamily': family,
         'fontVariantId': 'regular',
         'fontWeight': '400',

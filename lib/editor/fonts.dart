@@ -22,6 +22,39 @@ class FontFamily {
     String? name,
   }) : name = name ?? family;
 
+  /// One that is installed on this device, with its styles [cuts].
+  factory FontFamily.installed(String family, Iterable<CutStyle> cuts) =>
+      FontFamily(
+        id:
+            '$_device'
+            '${family.toLowerCase().replaceAll(_noLetters, '-')}',
+        family: family,
+        variants: [
+          for (final (:weight, :italic)
+              in cuts.toList()..sort(
+                (a, b) => a.weight != b.weight
+                    ? a.weight - b.weight
+                    : (a.italic ? 1 : 0) - (b.italic ? 1 : 0),
+              ))
+            FontVariant(
+              weight != 400
+                  ? '$weight${italic ? 'italic' : ''}'
+                  : italic
+                  ? 'italic'
+                  : 'regular',
+              weight,
+              italic: italic,
+            ),
+        ],
+      );
+
+  static const String _device = 'device-';
+  static final RegExp _noLetters = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+  /// Whether [fontId] stands for an installed font. Penpot does not know those
+  /// and shows a substitute, as for a deleted one of the team.
+  static bool isInstalled(String fontId) => fontId.startsWith(_device);
+
   /// `fontId` in the file, for example `gfont-work-sans`.
   final String id;
 
@@ -150,6 +183,7 @@ class FontCatalog {
     this.fonts = const [sourceSans],
     this.team = const [],
     this.teamId,
+    this.device = const [],
   ]);
 
   /// Reads `assets/gfonts.txt`: per line the name and the styles as a bit mask,
@@ -170,6 +204,10 @@ class FontCatalog {
   /// That team. A file on this device has none.
   final String? teamId;
 
+  /// Fonts that are installed here and that Penpot does not offer. They are not
+  /// in [fonts], because nobody else has to have them.
+  final List<FontFamily> device;
+
   FontCatalog withTeam(String? id, List<FontFamily> team) => FontCatalog(
     [
       for (final font in fonts)
@@ -178,7 +216,17 @@ class FontCatalog {
     ],
     team,
     id,
+    device,
   );
+
+  /// [device] without what Penpot has as well.
+  FontCatalog withDevice(List<FontFamily> device) {
+    final known = {for (final font in fonts) font.name.toLowerCase()};
+    return FontCatalog(fonts, team, teamId, [
+      for (final font in device)
+        if (!known.contains(font.name.toLowerCase())) font,
+    ]);
+  }
 
   static FontFamily _google(String family, String bits) {
     final mask = int.parse(bits, radix: 16);
@@ -205,7 +253,7 @@ class FontCatalog {
       family.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
 
   FontFamily? operator [](String id) {
-    for (final font in fonts) {
+    for (final font in FontFamily.isInstalled(id) ? device : fonts) {
       if (font.id == id) return font;
     }
     return null;
@@ -238,7 +286,9 @@ class FontCatalog {
               id: id,
               family: family,
               // A team font can have the same name as one from Google.
-              name: tr('{0} (team)', [family]),
+              name: FontFamily.isInstalled(id)
+                  ? family
+                  : tr('{0} (team)', [family]),
               variants: [
                 ...so,
                 FontVariant(

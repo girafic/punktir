@@ -11,6 +11,10 @@ abstract final class FontRequests {
   /// Gets every style that is needed and says whether it is still on its way.
   static bool Function(FontCut cut)? handler;
 
+  /// Looks for the installed fonts. That takes a moment, so it only happens
+  /// once someone could choose one.
+  static void Function()? lister;
+
   /// Families that are currently being loaded.
   static Set<String> loading = const {};
 

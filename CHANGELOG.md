@@ -2,6 +2,10 @@
 
 Punktir follows Penpot 2.20.0.
 
+## 0.54.0
+
+- The list of fonts has a group with everything that is installed: “On this Mac”, “On this computer” or “On this iPad”. Penpot does not have that, and in the browser or on a device without the font there is a substitute. The sidebar says so.
+
 ## 0.53.0
 
 - There is an installer for Windows. It does not need an administrator, puts Punktir into the Start menu and opens `.penpot` files with a double click.

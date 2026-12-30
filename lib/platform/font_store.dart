@@ -60,15 +60,18 @@ class FontStore extends ChangeNotifier {
     Future<Directory> Function()? folder,
     Future<Uint8List> Function(Uri uri)? fetch,
     Future<List<FontFile>> Function(String family) device = SystemFonts.of,
+    Future<List<InstalledFont>> Function() list = SystemFonts.all,
     Future<Set<String>> Function(Set<String> families)? ask,
   }) : _folder = folder ?? _standard,
        _fetch = fetch ?? _get,
        _device = device,
+       _list = list,
        _ask = ask ?? (SystemFonts.mustAsk ? SystemFonts.ask : null);
 
   final Future<Directory> Function() _folder;
   final Future<Uint8List> Function(Uri uri) _fetch;
   final Future<List<FontFile>> Function(String family) _device;
+  final Future<List<InstalledFont>> Function() _list;
   final Future<Set<String>> Function(Set<String> families)? _ask;
 
   late final FontCatalog _catalog;
@@ -98,6 +101,30 @@ class FontStore extends ChangeNotifier {
   final Set<FontCut> _waiting = {};
   final Set<String> _unreachable = {};
   final Set<String> _unlisted = {};
+
+  /// Everything that is installed on this device, sorted by name. Empty until
+  /// someone could choose a font.
+  List<FontFamily> get device => _onDevice;
+  List<FontFamily> _onDevice = const [];
+  bool _isListed = false;
+
+  Future<void> _listDevice() async {
+    if (_isListed) return;
+    _isListed = true;
+    try {
+      final fonts = [
+        for (final (:family, :cuts) in await _list())
+          // The system hides these too.
+          if (!family.startsWith('.') && cuts.isNotEmpty)
+            FontFamily.installed(family, cuts),
+      ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      if (_isDisposed) return;
+      _onDevice = List.unmodifiable(fonts);
+      notifyListeners();
+    } on Exception catch (error) {
+      debugPrint('Installed fonts: $error');
+    }
+  }
 
   /// Families whose files come from the system.
   final Set<String> _installed = {};
@@ -138,6 +165,7 @@ class FontStore extends ChangeNotifier {
       await _readIndex();
     }();
     FontRequests.handler = _want;
+    FontRequests.lister = _listDevice;
   }
 
   bool _isStarted = false;
@@ -278,8 +306,11 @@ class FontStore extends ChangeNotifier {
       }
     }
     // The canvas has the font already. But only its file knows the outlines, which
-    // paths and PDFs need.
-    if (fontIsAvailable(family)) await _loadInstalled(family);
+    // paths and PDFs need. Windows knows some under another name.
+    if (fontIsAvailable(family) ||
+        cuts.any((cut) => FontFamily.isInstalled(cut.fontId))) {
+      await _loadInstalled(family);
+    }
   }
 
   /// `false` if there is nothing to load.
@@ -746,6 +777,7 @@ class FontStore extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     if (FontRequests.handler == _want) FontRequests.handler = null;
+    if (FontRequests.lister == _listDevice) FontRequests.lister = null;
     super.dispose();
   }
 }

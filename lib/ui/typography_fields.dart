@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../editor/editor_controller.dart';
@@ -35,6 +36,7 @@ class TypographyFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    FontRequests.lister?.call();
     final fontId = values['fontId'];
     final family = values['fontFamily'];
     final missing = family is String && !fontIsAvailable(family);
@@ -62,6 +64,14 @@ class TypographyFields extends StatelessWidget {
                     'Missing on this device, the canvas shows a substitute '
                     'font. See “File > Fonts”.',
                   ),
+            style: PpTheme.of(context).type.bodySmallMuted,
+          )
+        else if (fontId is String && FontFamily.isInstalled(fontId))
+          Text(
+            tr(
+              'Only on devices with this font. Penpot in the browser shows a '
+              'substitute, unless the font is among those of the team.',
+            ),
             style: PpTheme.of(context).type.bodySmallMuted,
           ),
         Row(
@@ -166,9 +176,11 @@ class TypographyFields extends StatelessWidget {
     if (id is! String) return null;
     final known = controller.fonts[id];
     if (known != null) return known.name;
-    return values['fontFamily'] is String
-        ? tr('{0} (team)', [values['fontFamily']])
-        : id;
+    return switch (values['fontFamily']) {
+      final String family when FontFamily.isInstalled(id) => family,
+      final String family => tr('{0} (team)', [family]),
+      _ => id,
+    };
   }
 
   List<PpOption> _fontOptions() => [
@@ -176,10 +188,19 @@ class TypographyFields extends StatelessWidget {
       PpOption(font.id, font.name, group: tr('In this file')),
     for (final font in controller.fonts.team)
       PpOption(font.id, font.name, group: tr('Team fonts')),
+    for (final font in controller.fonts.device)
+      PpOption(font.id, font.name, group: _deviceLabel),
     for (final font in controller.fonts.fonts)
       if (!controller.fonts.team.contains(font))
         PpOption(font.id, font.name, group: tr('All fonts')),
   ];
+
+  static String get _deviceLabel => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS => tr('On this Mac'),
+    TargetPlatform.iOS => tr('On this iPad'),
+    TargetPlatform.android => tr('On this device'),
+    _ => tr('On this computer'),
+  };
 
   void _pickFont(PpOption option) {
     final font = _findFont(option.id);

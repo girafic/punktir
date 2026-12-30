@@ -35,6 +35,7 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     RegisterGeneratedPlugins(registry: controller)
     bridge.attach(to: controller, window: self)
     ImageClipboard.attach(to: controller.engine.binaryMessenger)
+    InstalledFonts.attach(to: controller.engine.binaryMessenger)
     PluginWebViewFactory.register(with: controller.registrar(forPlugin: "PluginWebView"))
     EditorWindows.shared.add(self)
   }

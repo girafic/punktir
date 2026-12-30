@@ -5,7 +5,7 @@ name: Live run
 # [live macos] or [live android] in the commit message. With [app only] the long
 # test is skipped and only the finished app starts. With [clipboard] or
 # [plugins] only that test runs, with [packages] the installers for Linux and
-# Windows are built and tried.
+# Windows are built and tried, with [fonts] the app lists what is installed.
 on:
   push:
     branches-ignore: [ci-result, 'ci-live-*']
@@ -38,7 +38,7 @@ jobs:
           cache: true
       - name: Operate and draw
         id: test
-        if: ${{ !contains(github.event.head_commit.message, '[app only]') && !contains(github.event.head_commit.message, '[packages]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[app only]') && !contains(github.event.head_commit.message, '[packages]') && !contains(github.event.head_commit.message, '[fonts]') }}
         continue-on-error: true
         env: { MESSAGE: "${{ github.event.head_commit.message }}" }
         run: |
@@ -70,7 +70,7 @@ jobs:
       - name: Start the finished app
         id: start
         env: { MESSAGE: "${{ github.event.head_commit.message }}" }
-        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') && !contains(github.event.head_commit.message, '[packages]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') && !contains(github.event.head_commit.message, '[packages]') && !contains(github.event.head_commit.message, '[fonts]') }}
         continue-on-error: true
         run: |
           mkdir -p build/live
@@ -207,6 +207,38 @@ jobs:
               say "settings: $(cat "$f")"
               pkill Punktir || true ;;
           esac
+      - name: List the installed fonts
+        id: fonts
+        if: contains(github.event.head_commit.message, '[fonts]')
+        continue-on-error: true
+        run: |
+          mkdir -p build/live
+          out="$PWD/build/live/fonts.txt"
+          case "$TARGET" in
+            # The sandbox stays on, it decides what the app gets.
+            macos) out="$HOME/Library/Containers/de.girafic.punktir/Data/fonts.txt" ;;
+            windows) out="$(cygpath -m "$out")" ;;
+          esac
+          flutter build $TARGET --release -t tool/check_fonts.dart --dart-define=OUT="$out" 2>&1 | tail -40 | tee build/live/build.txt
+          listed() { for i in $(seq 1 60); do [ -f "$out" ] && break; sleep 2; done; sleep 12; }
+          case "$TARGET" in
+            linux)
+              Xvfb :77 -screen 0 1600x1000x24 & sleep 2
+              export DISPLAY=:77
+              ./build/linux/x64/release/bundle/punktir > build/live/output.txt 2>&1 & app=$!
+              listed; import -window root build/live/fonts.png; kill $app ;;
+            windows)
+              ./build/windows/x64/runner/Release/punktir.exe > build/live/output.txt 2>&1 & app=$!
+              listed
+              powershell -NoProfile -ExecutionPolicy Bypass -File tool/live/windows.ps1 shot build/live/fonts.png || true
+              taskkill //IM punktir.exe //F || true ;;
+            macos)
+              open -a "$PWD/build/macos/Build/Products/Release/Punktir.app"
+              listed; cp "$out" build/live/fonts.txt
+              screencapture -x build/live/fonts.png || true
+              pkill Punktir || true ;;
+          esac
+          [ -s build/live/fonts.txt ]
       - name: Build, install and remove the packages
         id: packages
         if: contains(github.event.head_commit.message, '[packages]')
@@ -229,7 +261,7 @@ jobs:
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          echo "$GITHUB_SHA test=${{ steps.test.outcome }} start=${{ steps.start.outcome }} packages=${{ steps.packages.outcome }}" > build/live/status.txt
+          echo "$GITHUB_SHA test=${{ steps.test.outcome }} start=${{ steps.start.outcome }} packages=${{ steps.packages.outcome }} fonts=${{ steps.fonts.outcome }}" > build/live/status.txt
           git checkout -q --orphan live && git rm -rfq --cached .
           git add -f build/live && git commit -qm "Live run $TARGET for $GITHUB_SHA"
           git push -f origin HEAD:refs/heads/ci-live-$TARGET

@@ -1612,6 +1612,18 @@ void main() {
     final store = FontStore(
       folder: () async => folder,
       device: (_) async => const [],
+      list: () async => const [
+        (
+          family: 'Avenir Next',
+          cuts: {
+            (weight: 400, italic: false),
+            (weight: 700, italic: false),
+            (weight: 700, italic: true),
+          },
+        ),
+        (family: 'Futura', cuts: {(weight: 500, italic: false)}),
+        (family: 'Helvetica Neue', cuts: {(weight: 400, italic: false)}),
+      ],
       fetch: (uri) => throw const SocketException('off'),
     );
     addTearDown(store.dispose);
@@ -1643,6 +1655,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fonts'));
     await shoot(tester, '49-fonts');
+    await tester.tap(find.text('DONE'));
+    await tester.pumpAndSettle();
+
+    controller.select([texts[0]]);
+    await tester.pumpAndSettle();
+    final field = find.byWidgetPredicate(
+      (widget) => widget is PpSelect && widget.label == 'Font Family',
+    );
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    await shoot(tester, '49-installed-fonts');
+    await tester.tap(find.text('Futura'));
+    await tester.pumpAndSettle();
+    await shoot(tester, '49-installed-font');
   });
 
   testWidgets('Pixel grid', (tester) async {

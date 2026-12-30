@@ -29,6 +29,7 @@
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		9A7E10000000000000000002 /* PluginWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10000000000000000001 /* PluginWebView.swift */; };
+		9A7E10080000000000000002 /* InstalledFonts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10080000000000000001 /* InstalledFonts.swift */; };
 		9A7E10010000000000000002 /* quickjs.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10010000000000000001 /* quickjs.c */; settings = {COMPILER_FLAGS = "-w -O2 -funsigned-char -D_GNU_SOURCE"; }; };
 		9A7E10020000000000000002 /* libregexp.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10020000000000000001 /* libregexp.c */; settings = {COMPILER_FLAGS = "-w -O2 -funsigned-char -D_GNU_SOURCE"; }; };
 		9A7E10030000000000000002 /* libunicode.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10030000000000000001 /* libunicode.c */; settings = {COMPILER_FLAGS = "-w -O2 -funsigned-char -D_GNU_SOURCE"; }; };
@@ -89,6 +90,7 @@
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		9A7E10000000000000000001 /* PluginWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginWebView.swift; sourceTree = "<group>"; };
+		9A7E10080000000000000001 /* InstalledFonts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InstalledFonts.swift; path = ../../ios/Runner/InstalledFonts.swift; sourceTree = "<group>"; };
 		9A7E10010000000000000001 /* quickjs.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = quickjs.c; path = ../../native/quickjs/quickjs.c; sourceTree = "<group>"; };
 		9A7E10020000000000000001 /* libregexp.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = libregexp.c; path = ../../native/quickjs/libregexp.c; sourceTree = "<group>"; };
 		9A7E10030000000000000001 /* libunicode.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = libunicode.c; path = ../../native/quickjs/libunicode.c; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				9A7E10000000000000000001 /* PluginWebView.swift */,
+				9A7E10080000000000000001 /* InstalledFonts.swift */,
 				9A7E10010000000000000001 /* quickjs.c */,
 				9A7E10020000000000000001 /* libregexp.c */,
 				9A7E10030000000000000001 /* libunicode.c */,
@@ -380,6 +383,7 @@
 			files = (
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				9A7E10000000000000000002 /* PluginWebView.swift in Sources */,
+				9A7E10080000000000000002 /* InstalledFonts.swift in Sources */,
 				9A7E10010000000000000002 /* quickjs.c in Sources */,
 				9A7E10020000000000000002 /* libregexp.c in Sources */,
 				9A7E10030000000000000002 /* libunicode.c in Sources */,

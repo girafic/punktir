@@ -52,6 +52,8 @@ Penpot 2.20.0 is the reference for everything below. File names ending in `.cljs
 
 **Fonts of the device.** The canvas draws with them right away, but paths and PDFs need their files. On the desktop and Android `platform/system_fonts.dart` finds these in the usual folders. iPadOS has no such folders, so `ios/Runner/InstalledFonts.swift` hands out the tables of a font, and `FontFile.assemble` puts them together again. Fonts installed by other apps need the permission in `Runner.entitlements` and a request by name (`CTFontManagerRequestFonts`), which is valid until the app ends. `FontStore` therefore remembers the names, never the files, and only repeats requests that worked before, because iPadOS shows a dialog for every name it does not know.
 
+**Installed fonts in the list.** Penpot has nothing like it, a browser does not tell what is installed. They get a `fontId` that starts with `device-`. For Penpot that is an unknown font, like a deleted one of the team, so it draws a substitute. The Mac is asked for its fonts, because programs such as Adobe Fonts provide theirs from anywhere. It uses the same Swift file as the iPad. The other systems read the names and weights from the files, without loading them whole. That only happens once a text is selected, and `FontCatalog` leaves out what Penpot offers anyway.
+
 ## Geometry
 
 **Boolean shapes are calculated here.** `geometry/combine.dart` splits all edges where they cross and keeps what has the area on exactly one side. The method differs from Penpot's, the result does not: compared with the 31 boolean shapes of four real files and with 6,000 random combinations. `bools.dart` recalculates after every change to a part, before the layout.

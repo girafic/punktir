@@ -419,6 +419,7 @@ void main() {
     final store = FontStore(
       folder: () async => folder,
       device: (_) async => const [],
+      list: () async => const [],
       ask: (families) async {
         searched.add(families);
         return const {};

@@ -197,10 +197,10 @@ class _Profile {
       '${builds.isEmpty ? '-' : builds.last.toStringAsFixed(1)}'
       '${later.isEmpty ? '' : ', ${later.length} slow frames after it'}',
     );
-    if (samples != null) _tell(samples, total * count);
+    if (samples != null) _tell(name, samples, total * count);
   }
 
-  void _tell(vm.CpuSamples samples, double time) {
+  void _tell(String step, vm.CpuSamples samples, double time) {
     final functions = samples.functions ?? const [];
     String nameOf(int index) {
       final function = functions[index].function;
@@ -217,7 +217,9 @@ class _Profile {
         _ => ('$function', null),
       };
       final file = functions[index].resolvedUrl?.split('/').last ?? '';
-      return '${owner == null ? '' : '$owner.'}$name  ($file)';
+      // The hash tables of Dart have endless names.
+      final short = owner?.split('&').last;
+      return '${short == null ? '' : '$short.'}$name ($file)';
     }
 
     final self = <int, int>{}, whole = <int, int>{};
@@ -237,11 +239,30 @@ class _Profile {
       final lines = [
         for (final MapEntry(:key, :value) in sorted)
           if (!ours ||
-              (functions[key].resolvedUrl ?? '').contains('package:punktir'))
+              (functions[key].resolvedUrl ?? '').contains('punktir/lib/') ||
+              (functions[key].resolvedUrl ?? '').startsWith('package:punktir'))
             '    ${(value * each).round().toString().padLeft(6)} ms  ${nameOf(key)}',
       ];
       say('  $title');
       lines.take(most).forEach(say);
+    }
+
+    // Every stack from the outside in with the number of times it was seen, as
+    // tools for flame graphs like it.
+    final folded = <String, int>{};
+    for (final sample in all) {
+      final stack = sample.stack ?? const [];
+      folded.update(
+        stack.reversed.map(nameOf).join(';'),
+        (n) => n + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    final folder = Platform.environment['PROFILE_STACKS'];
+    if (folder != null) {
+      File('$folder/${step.replaceAll(' ', '-')}.folded').writeAsStringSync(
+        [for (final MapEntry(:key, :value) in folded.entries) '$key $value\n'].join(),
+      );
     }
 
     say('  ${all.length} samples');

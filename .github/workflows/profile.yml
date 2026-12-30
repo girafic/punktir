@@ -28,7 +28,8 @@ jobs:
           mkdir -p out
           curl -sfL -o stress.penpot https://github.com/girafic/punktir/releases/download/v0.51.0/punktir-stress-test.penpot
           flutter build linux --profile -t tool/profile.dart 2>&1 | tail -30 | tee out/build.txt
-          export PROFILE_FILE="$PWD/stress.penpot" PROFILE_LOG="$PWD/out/profile.txt"
+          export PROFILE_FILE="$PWD/stress.penpot" PROFILE_LOG="$PWD/out/profile.txt" PROFILE_STACKS="$PWD/out/stacks"
+          mkdir -p out/stacks
           export FLUTTER_ENGINE_SWITCHES=2
           export FLUTTER_ENGINE_SWITCH_1=enable-dart-profiling=true
           export FLUTTER_ENGINE_SWITCH_2=dart-flags=--max_profile_depth=512

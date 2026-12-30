@@ -14,11 +14,7 @@ import 'theme.dart';
 
 /// What is new in a version, the text for the window after an update.
 class News {
-  const News({
-    required this.version,
-    required this.pages,
-    this.summary,
-  });
+  const News({required this.version, required this.pages, this.summary});
 
   final String version;
 

@@ -190,7 +190,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await shoot(tester, '1-news-start');
-    for (final (index, page) in allNews.first.pages.indexed) {
+    final pages = allNews.expand((news) => news.pages);
+    for (final (index, page) in pages.indexed) {
       await tester.tap(find.text('CONTINUE'));
       await tester.pump();
       await shoot(tester, '1-news-${page.picture}');

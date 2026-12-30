@@ -15,7 +15,7 @@ The app for macOS is signed and checked by Apple. The others are not signed by a
 - **Windows:** start the installer, it does not need an administrator. If SmartScreen appears, choose “More info”, then “Run anyway”. Plugins also need [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), which is a part of Windows 11.
 - **Debian, Ubuntu, Mint:** `sudo apt install ./punktir-VERSION-linux-x64.deb`
 - **Fedora:** `sudo dnf install ./punktir-VERSION-linux-x64.rpm`
-- **openSUSE:** `sudo zypper install --allow-unsigned-rpm ./punktir-VERSION-linux-x64.rpm`
+- **openSUSE:** `sudo zypper install --allow-unsigned-rpm ./punktir-VERSION-linux-x64.rpm`. For plugins, install `libwebkit2gtk-4_1-0` if it is missing.
 - **Without installing:** `punktir-VERSION-windows-x64.zip` and `punktir-VERSION-linux-x64.tar.gz` only need to be unpacked. Start `punktir.exe` or `./punktir` in the folder. Linux needs GTK 3 and glibc 2.35 or later, plugins also WebKitGTK 4.1, for example the package `webkit2gtk-4.1` on Arch.
 - **Android:** open the file and allow the installation from this source. The key of this app is not final: before a later version, you may have to uninstall this one. Files you saved on the device stay, logins and settings do not.
 

@@ -71,7 +71,7 @@ Version: $version
 Architecture: amd64
 Maintainer: girafic <1187276+girafic@users.noreply.github.com>
 Installed-Size: $(du -ks "$deb/usr" | cut -f1)
-Depends: $needs
+Depends: $needs, desktop-file-utils, shared-mime-info
 Recommends: libwebkit2gtk-4.1-0, libgl1, libegl1, xdg-utils
 Section: graphics
 Priority: optional

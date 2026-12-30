@@ -19,6 +19,9 @@ Vendor:         girafic
 Recommends:     libwebkit2gtk-4.1.so.0()(64bit)
 Recommends:     xdg-utils
 Requires:       hicolor-icon-theme
+# They tell the desktop about the app and its files.
+Requires:       desktop-file-utils
+Requires:       shared-mime-info
 
 %description
 Punktir opens, edits and saves the files of Penpot, the open design tool. It

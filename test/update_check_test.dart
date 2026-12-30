@@ -189,7 +189,10 @@ void main() {
       await tester.ensureVisible(button);
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(find.text('Punktir 0.52.0 is the latest version.'), findsOneWidget);
+      expect(
+        find.text('Punktir 0.52.0 is the latest version.'),
+        findsOneWidget,
+      );
       latest = null;
       await tester.tap(button);
       await tester.pumpAndSettle();

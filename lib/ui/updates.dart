@@ -34,7 +34,7 @@ class UpdateNote extends StatelessWidget {
       margin: const EdgeInsets.all(Sp.m),
       padding: const EdgeInsets.all(Sp.m),
       decoration: BoxDecoration(
-        color: colors.backgroundTertiary,
+        border: Border.all(color: colors.backgroundQuaternary),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -57,7 +57,7 @@ class UpdateNote extends StatelessWidget {
               ),
             ],
           ),
-          PpButton(label: tr('Download'), primary: true, onTap: _download),
+          PpButton(label: tr('Download'), onTap: _download),
         ],
       ),
     );

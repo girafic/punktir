@@ -138,8 +138,7 @@ class UpdateCheck extends ChangeNotifier {
     ];
     final (a, b) = (parts(one), parts(other));
     for (var i = 0; i < a.length || i < b.length; i++) {
-      final difference =
-          (i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0);
+      final difference = (i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0);
       if (difference != 0) return difference > 0;
     }
     return false;

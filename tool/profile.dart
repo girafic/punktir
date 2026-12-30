@@ -70,6 +70,8 @@ class _Profile {
     final document = await PenpotPackage.read(await file.readAsBytes());
     binding.addTimingsCallback(_frames.addAll);
     controller.open(document);
+    // Drawing everything for the first time takes long here.
+    await Future<void>.delayed(const Duration(seconds: 15));
     await _settle();
     final page = controller.page!;
     say(

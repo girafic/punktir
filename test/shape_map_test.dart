@@ -149,6 +149,30 @@ void main() {
         expect(other.glideSince(page), isNull);
       }
 
+      // Moved once more, nothing in between has to be worked out.
+      expect(second.glidedOn(['b'], const Offset(1, 1)), isNull);
+      expect(page.glidedOn(['a'], const Offset(1, 1)), isNull);
+      final further = second.glidedOn(['a'], const Offset(1, 1))!;
+      final again = PageGlide(second, ['a']);
+      expect(again.ids, same(glide.ids));
+      final other = again.by(const Offset(1, 1));
+      for (final next in [further, other]) {
+        expect(next['c']!.selrect.topLeft, place + const Offset(8, 2));
+        expect(next['b'], same(page['b']));
+        expect(next.glideSince(second)?.way, const Offset(1, 1));
+        expect(second.glideSince(next)?.way, const Offset(-1, -1));
+        expect(
+          {for (final shape in next.changedSince(second)) shape.id},
+          {'a', 'c', 'd'},
+        );
+      }
+      expect(further.glideSince(page)?.way, const Offset(8, 2));
+      // Something else moves on top of it.
+      final both = PageGlide(second, ['b']).by(const Offset(0, 5));
+      expect(both['c']!.selrect.topLeft, place + const Offset(7, 1));
+      expect(both['b']!.selrect.top, page['b']!.selrect.top + 5);
+      expect(both.glideSince(second)?.way, const Offset(0, 5));
+
       // With a change, it is an ordinary page again.
       page = second.withShapes({'b': at('b', 200)});
       expect(page.glideSince(second), isNull);

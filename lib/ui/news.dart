@@ -51,7 +51,7 @@ List<News> get allNews => [
     version: '0.53.0',
     summary: tr(
       'On Windows and Linux you can install Punktir now, and .penpot files open '
-      'with a double click.',
+      'with a double click. Very large selections are much faster too.',
     ),
     pages: [
       NewsPage(
@@ -69,6 +69,18 @@ List<News> get allNews => [
         closing: tr(
           'You can still use it without installing. Your settings stay the '
           'same either way.',
+        ),
+      ),
+      NewsPage(
+        picture: 'large',
+        title: tr('Thousands of layers at once'),
+        text: tr(
+          'Select everything on a huge page and move it with the mouse or the '
+          'arrow keys: Punktir no longer stops for that.',
+        ),
+        closing: tr(
+          'We tried it with 1,745 boards and more than 100,000 layers. Every '
+          'step used to take about a second there.',
         ),
       ),
     ],

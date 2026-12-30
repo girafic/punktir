@@ -7,6 +7,8 @@ Punktir follows Penpot 2.20.0.
 - There is an installer for Windows. It does not need an administrator, puts Punktir into the Start menu and opens `.penpot` files with a double click.
 - There are packages for Linux: `.deb` for Debian, Ubuntu and their relatives, `.rpm` for Fedora and openSUSE. They add Punktir to the menu and open `.penpot` files too.
 - On Windows and Linux, a file that you open while Punktir is running becomes a tab in the window you used last, as on macOS. Before, each one got a window of its own.
+- Very large selections are much faster. Selecting, dragging and nudging 1,745 boards with 105,872 layers used to stop for about a second with every step. The sidebar now looks at such a selection a little at a time, so texts and selected colors appear a moment later.
+- No file gets lost if you open several while the first one is still loading.
 - The ZIP for Windows and the archive for Linux are still there, for those who do not want to install anything.
 
 ## 0.52.0

@@ -71,3 +71,37 @@ scenes.files = {
     return box(0, 0, W, H, 0, `fill="#B79CEB"`) + window + files + flight + at(px, py, pointer(44));
   },
 };
+
+// A frame around very many boards, and all of them follow at once.
+scenes.large = {
+  seconds: 5, still: 3.2,
+  draw(t) {
+    const colors = [C.red, C.blue, C.green, C.violet, C.orange];
+    const grow = ease(part(t, 0.4, 1.7)), end = ease(part(t, 4.3, 4.9));
+    const drag = ease(part(t, 2.2, 2.95)) * (1 - end);
+    const by = [38 * drag, 46 * drag];
+    const columns = 6, rows = 10, step = 36;
+    const from = [36, 40], to = [from[0] + columns * step + 2, from[1] + rows * step + 2];
+    const tip = [mix(from[0], to[0], grow), mix(from[1], to[1], grow)];
+    const shows = part(t, 0.3, 0.45) * (1 - part(t, 4.35, 4.6));
+    const boards = [...Array(rows)].map((_, y) => [...Array(columns)].map((_, x) => {
+      const [left, top] = [from[0] + 5 + x * step, from[1] + 5 + y * step];
+      const isIn = left + 14 < tip[0] && top + 14 < tip[1] && shows > 0;
+      const tall = (x * 7 + y * 5) % 3 === 0;
+      return `<g transform="translate(${by[0]} ${by[1]})">` +
+        box(left, top, 28, 28, 5, `fill="${C.paper}"`) +
+        box(left + 5.5, top + 5.5, tall ? 8 : 17, tall ? 17 : 8, 2.5, `fill="${colors[(x * 3 + y * 2) % 5]}"`) +
+        (isIn ? box(left - 2, top - 2, 32, 32, 7, `fill="none" stroke="${C.mint}" stroke-width="2.6" opacity="${shows}"`) : '') + '</g>';
+    }).join('')).join('');
+    const frame = box(from[0], from[1], tip[0] - from[0], tip[1] - from[1], 10, dots(5, C.mint, 2.4));
+    const fades = 1 - part(t, 1.75, 1.95);
+    // From the corner of the frame onto a board, and with it.
+    const grip = [from[0] + 4.5 * step, from[1] + 6.5 * step];
+    const over = ease(part(t, 1.75, 2.15));
+    const home = [from[0] - 6, from[1] - 4];
+    const at1 = [mix(tip[0], grip[0], over) + by[0], mix(tip[1], grip[1], over) + by[1]];
+    const pointed = [mix(at1[0], home[0], end), mix(at1[1], home[1], end)];
+    return box(0, 0, W, H, 0, `fill="#2B3A67"`) + boards +
+      `<g opacity="${shows * fades}">${frame}</g>` + at(pointed[0], pointed[1], pointer(40));
+  },
+};

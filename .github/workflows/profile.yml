@@ -1,0 +1,44 @@
+name: Profile
+
+# Where the time goes with a very large file, see tool/profile.dart. Runs with
+# [profile] in the commit message and puts the result on the branch ci-profile.
+on:
+  push:
+    branches-ignore: [ci-result, ci-profile, 'ci-live-*']
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    if: contains(github.event.head_commit.message, '[profile]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Measure
+        run: |
+          mkdir -p out
+          curl -sfL -o stress.penpot https://github.com/girafic/punktir/releases/download/v0.51.0/punktir-stress-test.penpot
+          flutter build linux --profile -t tool/profile.dart 2>&1 | tail -30 | tee out/build.txt
+          export PROFILE_FILE="$PWD/stress.penpot" PROFILE_LOG="$PWD/out/profile.txt"
+          export FLUTTER_ENGINE_SWITCHES=2
+          export FLUTTER_ENGINE_SWITCH_1=enable-dart-profiling=true
+          export FLUTTER_ENGINE_SWITCH_2=dart-flags=--max-profile-depth=512
+          timeout 900 xvfb-run -a -s '-screen 0 1600x1000x24' build/linux/x64/profile/bundle/punktir > out/output.txt 2>&1 || true
+          tail -5 out/output.txt
+      - name: Store the result
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git checkout -q --orphan result && git rm -rfq --cached .
+          git add -f out && git commit -qm "Profile for $GITHUB_SHA"
+          git push -f origin HEAD:refs/heads/ci-profile

@@ -25,6 +25,8 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # For tool/profile.dart.
+  vm_service: any
 
 flutter:
   # The app carries them with the licenses of Flutter and all packages.

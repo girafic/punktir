@@ -75,6 +75,21 @@ class TeamFont {
     ],
   );
 
+  /// What [of] makes [fonts] from.
+  static List<Json> rowsOf(Iterable<TeamFont> fonts) => [
+    for (final font in fonts)
+      for (final cut in font.cuts)
+        {
+          'id': cut.id,
+          'fontId': font.id,
+          'fontFamily': font.family,
+          'fontWeight': cut.weight,
+          'fontStyle': cut.italic ? 'italic' : 'normal',
+          'variantName': cut.name,
+          'ttfFileId': ?cut.fileId,
+        },
+  ];
+
   /// Summarizes what the server names per style.
   static List<TeamFont> of(Iterable<Json> rows) {
     final cuts = <String, List<TeamFontCut>>{};

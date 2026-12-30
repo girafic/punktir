@@ -61,6 +61,39 @@ class RemoteQuestion implements Exception {
   final Set<String> libraries;
 }
 
+/// What is known about the state that the server has. With it, the work on a
+/// file goes on after a restart, even without a connection.
+class RemoteStand {
+  const RemoteStand({
+    required this.base,
+    required this.name,
+    required this.revision,
+    this.libraries = const {},
+    this.uploaded = const {},
+    this.missing = const {},
+    this.isAgreed = false,
+  });
+
+  /// See [RemoteDocument.base].
+  final PenpotDocument base;
+
+  /// Name of the file there. The one in [base] can be newer.
+  final String name;
+
+  /// The one in [base] can be older.
+  final FileRevision revision;
+  final Map<String, FileRevision> libraries;
+
+  /// See [RemoteDocument.uploaded].
+  final Map<String, String> uploaded;
+
+  /// Images in [base] that the server does not have.
+  final Set<String> missing;
+
+  /// See [RemoteDocument.isAgreed].
+  final bool isAgreed;
+}
+
 /// An open file that is on a Penpot server.
 ///
 /// It remembers the state that the server has. Only the difference to it is
@@ -71,10 +104,39 @@ class RemoteDocument {
     required this.file,
     required PenpotDocument document,
     bool isNew = false,
-  }) : _hasBackup = isNew,
+  }) : _isAgreed = isNew,
        _isBackupFresh = isNew {
     _adopt(document);
   }
+
+  /// Goes on with what this device has kept of [file]. Before the first save,
+  /// there is a new version to go back to.
+  RemoteDocument.kept({
+    required this.client,
+    required this.file,
+    required RemoteStand stand,
+  }) : _isAgreed = stand.isAgreed,
+       _isBackupFresh = false {
+    _adopt(stand.base);
+    _name = stand.name;
+    _revision = stand.revision;
+    _libraries.addAll(stand.libraries);
+    _uploaded.addAll(stand.uploaded);
+    _media = _media.difference(stand.missing);
+  }
+
+  /// Everything that [RemoteDocument.kept] needs.
+  RemoteStand get stand => RemoteStand(
+    base: _base,
+    name: _name,
+    revision: _revision,
+    libraries: {..._libraries},
+    uploaded: {..._uploaded},
+    missing: _mediaOf(
+      _base,
+    ).difference(_media).difference(_uploaded.keys.toSet()),
+    isAgreed: _isAgreed,
+  );
 
   /// Continues the work on [uploaded] in the file that was created by
   /// uploading. The server has handed out [ids] for it.
@@ -179,9 +241,13 @@ class RemoteDocument {
   /// Identifies this window when saving and in the live connection.
   final String session = newId();
 
-  /// Whether a version to go back to has been created already.
-  bool get hasBackup => _hasBackup;
-  bool _hasBackup;
+  /// Whether the user has agreed to changing the file on the server. From then
+  /// on, it is saved by itself.
+  bool get isAgreed => _isAgreed;
+  bool _isAgreed;
+
+  /// The server cannot be reached to save now, but the user wants to.
+  void agree() => _isAgreed = true;
 
   /// Whether the last version contains everything that others have saved.
   bool _isBackupFresh;
@@ -348,7 +414,7 @@ class RemoteDocument {
     if (!_isBackupFresh) {
       onProgress?.call(tr('Creating version…'));
       await client.createVersion(file.id, versionLabel);
-      _hasBackup = _isBackupFresh = true;
+      _isAgreed = _isBackupFresh = true;
     }
     if (changes.changes.isNotEmpty) {
       await _upload(document, changes.changes, onProgress);

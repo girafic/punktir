@@ -39,11 +39,12 @@ Future<HttpAnswer> sendOverNetwork(HttpAsk ask) async {
       ],
     );
   } on HandshakeException {
-    throw PenpotServerException(tr("The server's certificate is not valid."));
+    // In a hotel or on a train, this comes until someone has signed in there.
+    throw ServerUnreachable(tr("The server's certificate is not valid."));
   } on SocketException {
     throw ServerUnreachable();
   } on HttpException catch (error) {
-    throw PenpotServerException(
+    throw ServerUnreachable(
       tr('The connection was lost: {0}', [error.message]),
     );
   } finally {

@@ -210,6 +210,9 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
 
   /// Like [refresh], without a network everything stays the same.
   Future<void> poll() async {
+    final remote = _remote;
+    // There was no connection when the file was opened.
+    if (remote != null && _me == null) return _start(remote);
     try {
       await refresh();
     } on Object catch (error) {
@@ -465,11 +468,32 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
   Future<void> follow(PenpotDocument before, PenpotDocument after) async {
     final remote = _remote;
     if (remote == null) return;
+    // There was no connection when the file was opened.
+    if (_me == null) await _start(remote);
+    if (!identical(remote, _remote)) return;
+    final moved = movedIn(before, after, remote.file.id, _threads.values);
+    if (moved.isEmpty) return;
+    _threads = {
+      ..._threads,
+      for (final (:id, pageId: _, :boardId, :at) in moved)
+        id: _threads[id]!.copyWith(position: at, boardId: boardId),
+    };
+    notifyListeners();
+    await _change((remote) => moveThreads(remote, moved));
+  }
+
+  /// Which [threads] of the file [fileId] are elsewhere in [after].
+  static List<PinnedThread> movedIn(
+    PenpotDocument before,
+    PenpotDocument after,
+    String fileId,
+    Iterable<CommentThread> threads,
+  ) {
     PenpotPage? pageIn(PenpotDocument document, String id) => document.pages
-        .where((page) => page.id == id && page.fileId == remote.file.id)
+        .where((page) => page.id == id && page.fileId == fileId)
         .firstOrNull;
     final moved = <PinnedThread>[];
-    for (final thread in _threads.values) {
+    for (final thread in threads) {
       final now = pageIn(after, thread.pageId);
       if (now == null || thread.boardId == kRootId) continue;
       final board = now[thread.boardId] == null ? kRootId : thread.boardId;
@@ -479,19 +503,7 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
       }
       moved.add((id: thread.id, pageId: thread.pageId, boardId: board, at: at));
     }
-    if (moved.isEmpty) return;
-    _threads = {
-      ..._threads,
-      for (final (:id, pageId: _, :boardId, :at) in moved)
-        id: _threads[id]!.copyWith(position: at, boardId: boardId),
-    };
-    notifyListeners();
-    await _change((remote) async {
-      for (final (:id, pageId: _, :boardId, :at) in moved) {
-        await remote.client.moveThread(id, position: at, boardId: boardId);
-      }
-      await remote.pin(moved);
-    });
+    return moved;
   }
 
   // --- Bubbles --------------------------------------------------------------
@@ -537,4 +549,15 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
         (ring.isEven ? math.pi / capacity : 0);
     return Offset.fromDirection(angle, ring * _ringGap);
   }
+}
+
+/// Tells the server where the threads [moved] are now.
+Future<void> moveThreads(
+  RemoteDocument remote,
+  List<PinnedThread> moved,
+) async {
+  for (final (:id, pageId: _, :boardId, :at) in moved) {
+    await remote.client.moveThread(id, position: at, boardId: boardId);
+  }
+  await remote.pin(moved);
 }

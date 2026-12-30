@@ -56,10 +56,10 @@ class PenpotServerException implements Exception {
   String toString() => message;
 }
 
-/// Nothing at all came from the server. It can work later.
+/// Penpot has not answered. It can work later.
 class ServerUnreachable extends PenpotServerException {
-  ServerUnreachable()
-    : super(tr('The server cannot be reached. Are you connected?'));
+  ServerUnreachable([String? reason])
+    : super(reason ?? tr('The server cannot be reached. Are you connected?'));
 }
 
 /// The file on the server is no longer the one the changes are based on.
@@ -1014,6 +1014,12 @@ class PenpotClient {
       throw PenpotServerException(Webhook.reasonOf(_reason(answer.text)));
     }
     if (_reasons[code] case final reason?) throw PenpotServerException(reason);
+    // What stands in front of Penpot says so while that one is being updated.
+    if (status >= 502 && status <= 504) {
+      throw ServerUnreachable(
+        tr('Penpot is not available right now. Please try again later.'),
+      );
+    }
     throw PenpotServerException(switch (status) {
       403 when _wall.hasMatch(answer.text) => tr(
         'Cloudflare blocks the app before Penpot sees it. This has nothing '

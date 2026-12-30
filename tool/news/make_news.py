@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Films the pictures of the window “What's new”, see `lib/ui/news.dart`.
 
-    python3 tool/news/make_news.py 0.53.0 [scene …] [--sheet sheet.png]
+    python3 tool/news/make_news.py 0.54.0 [scene …] [--sheet sheet.png]
 
 The scenes of a version are in `<version>.js` beside this file, what they share
 is in `stage.js`. Every scene becomes an animated WebP in `assets/news/` that

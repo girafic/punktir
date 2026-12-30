@@ -181,6 +181,8 @@ What is open already only comes to the front, on macOS and the iPad also from an
 
 **After a crash** or a power failure, unsaved changes are there again at the next start. While you work, the editor writes them aside a few seconds after every pause, on your own device only. Your file changes when you save it, not before. If the app ends once more while it opens them, it asks before the next attempt.
 
+**Without a connection,** files from a Penpot server that you opened before are still there, see [Penpot server](connections.md#penpot-server).
+
 ## View, pages and files
 
 | Input | Effect |

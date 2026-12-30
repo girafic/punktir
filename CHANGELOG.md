@@ -4,6 +4,11 @@ Punktir follows Penpot 2.20.0.
 
 ## 0.54.0
 
+- Files from a Penpot server open without a connection. The last 20 you opened stay on this device, together with the state of the server they are based on. You go on working, and the header says “Offline”.
+- As soon as the server is back, your changes go there, merged with what others have done. That also happens for files you have closed, at the latest when Punktir starts again. As always, Penpot creates a version before that.
+- You can close a file and quit without a connection. Before, Punktir insisted on saving first.
+- After a crash, unsaved changes to a file on the server go on in that file. Before, they came back as a copy on the device.
+- You can turn this off under “Offline” in the settings. Nothing stays on the device if you do not want to stay signed in. Signing out removes the copies, except for changes that the server does not have yet.
 - The list of fonts has a group with everything that is installed: “On this Mac”, “On this computer” or “On this iPad”. Penpot does not have that, and in the browser or on a device without the font there is a substitute. The sidebar says so.
 
 ## 0.53.0

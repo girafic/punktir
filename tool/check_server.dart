@@ -747,6 +747,7 @@ class _ServerCheck {
           'id': newId(),
           'name': 'Light',
           'group': 'Mode',
+          'description': '',
           'selectedTokenSets': {'ground': 'enabled'},
         },
       ],

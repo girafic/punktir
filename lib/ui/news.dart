@@ -48,11 +48,44 @@ class NewsPage {
 /// together with their pictures when they get too large.
 List<News> get allNews => [
   News(
-    version: '0.53.0',
+    version: '0.54.0',
     summary: tr(
-      'On Windows and Linux you can install Punktir now, and .penpot files open '
-      'with a double click. Very large selections are much faster too.',
+      'Files from your Penpot server open without a connection too, and your '
+      'installed fonts are in the list of fonts.',
     ),
+    pages: [
+      NewsPage(
+        picture: 'offline',
+        title: tr('Go on without the server'),
+        text: tr(
+          'The files you opened last stay on this device. On a train or during '
+          'an outage you go on working in them.',
+        ),
+        points: [
+          tr('Your changes go to the server as soon as it is back.'),
+          tr('What others have done meanwhile is merged with them.'),
+          tr('Without a connection, the files are under “On this device”.'),
+        ],
+        closing: tr(
+          'You can turn this off in the settings. Then nothing stays here.',
+        ),
+      ),
+      NewsPage(
+        picture: 'installed',
+        title: tr('Your own fonts are in the list'),
+        text: tr(
+          'Everything that is installed on this device has a group of its own '
+          'in the list of fonts, with all its styles.',
+        ),
+        closing: tr(
+          'Penpot in the browser shows a substitute for them. If others need '
+          'the font, add it to those of your team.',
+        ),
+      ),
+    ],
+  ),
+  News(
+    version: '0.53.0',
     pages: [
       NewsPage(
         picture: 'files',

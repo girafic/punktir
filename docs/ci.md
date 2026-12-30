@@ -13,6 +13,7 @@ More runs start on request, by adding a tag to the commit message:
 | `[build]` | `build.yml` | Builds and packs the apps for Android, Linux, Windows and macOS (`tool/pack.sh`), starts them once and tries the installers. They are attached to the run as artifacts. Can also be started by hand |
 | `[release]` | `release.yml` | Builds the apps, starts them once, and puts them into a draft under “Releases”. Its text comes from `CHANGELOG.md` and `.github/install.md` |
 | `[penpot]` | `penpot.yml` | Replays the changes that the editor sends to a server with Penpot's own code (2.20.0), see `tool/penpot/check.clj`. Can also be started by hand |
+| `[server]` | `penpot.yml` | Starts a whole Penpot 2.20.0 in Docker, with Penpot's own compose file, and runs the app of `tool/check_server.dart` in it: two editors, live connection, libraries, dashboard, working offline and more. The findings are in `.ci/server.txt` on the branch `ci-penpot` |
 
 `[skip ci]` skips all of them, as usual on GitHub.
 

@@ -25,6 +25,7 @@ class LiveSync extends ChangeNotifier {
     required this.onQuestion,
     required this.isBusy,
     this.onRight,
+    this.onLine,
   }) {
     _editor.addListener(_onEdit);
   }
@@ -46,6 +47,9 @@ class LiveSync extends ChangeNotifier {
 
   /// Something has happened to what the account may do with the file.
   final ValueChanged<LiveRight>? onRight;
+
+  /// The server cannot be reached any more, or again.
+  final VoidCallback? onLine;
 
   /// Whether something is running that needs the file.
   final bool Function() isBusy;
@@ -76,8 +80,19 @@ class LiveSync extends ChangeNotifier {
   }
 
   /// There is something new on the server that did not arrive by itself.
-  bool get isBehind => _hasFailed && _hasNews;
+  bool get isBehind => _hasFailed && _hasNews && !_isOffline;
   bool _hasFailed = false;
+
+  /// Whether the server cannot be reached. The work goes on here meanwhile.
+  bool get isOffline => _isOffline;
+  bool _isOffline = false;
+
+  /// A single request can always get lost.
+  int _misses = 0;
+
+  /// The state here can be from long ago. Before saving, the editor has to know
+  /// what the others have done since then.
+  bool _isUnsure = false;
 
   final List<LiveNews> _incoming = [];
   bool _needsReload = false;
@@ -95,6 +110,11 @@ class LiveSync extends ChangeNotifier {
   /// The server does not accept something. The editor only reports this once.
   bool _isRefused = false;
 
+  void _refuse(PenpotServerException error) {
+    if (!_isRefused) onNotice(error.message);
+    _isRefused = true;
+  }
+
   /// Libraries whose change the user does not want to save. As long as they are
   /// changed, the editor saves nothing by itself.
   final Set<String> _declined = {};
@@ -107,35 +127,88 @@ class LiveSync extends ChangeNotifier {
     _room = null;
     _incoming.clear();
     _declined.clear();
-    _needsReload = _hasFailed = _isRefused = false;
+    _needsReload = _hasFailed = _isRefused = _isOffline = _isUnsure = false;
+    _misses = 0;
     _quietUntil = DateTime(0);
     _pollTimer?.cancel();
     _saveTimer?.cancel();
     _retryTimer?.cancel();
     _waitTimer?.cancel();
     if (remote != null) {
-      if (remote.client.isLive) {
-        _room = LiveRoom(
-          client: remote.client,
-          file: remote.file,
-          session: remote.session,
-          onChange: (change) {
-            _incoming.add((library: null, change: change));
-            unawaited(_catchUp());
-          },
-          onLibrary: (id, change) {
-            if (!remote.base.entries.containsKey('files/$id.json')) return;
-            _incoming.add((library: id, change: change));
-            unawaited(_catchUp());
-          },
-          onOpen: () => unawaited(_check()),
-          onRestored: () => unawaited(_check()),
-          onRight: (right) => onRight?.call(right),
-        );
-      }
+      _openRoom(remote);
       _pollTimer = Timer.periodic(_poll, (_) => unawaited(_look()));
     }
     notifyListeners();
+  }
+
+  void _openRoom(RemoteDocument remote) {
+    if (!remote.client.isLive) return;
+    _room = LiveRoom(
+      client: remote.client,
+      file: remote.file,
+      session: remote.session,
+      onChange: (change) {
+        _incoming.add((library: null, change: change));
+        unawaited(_catchUp());
+      },
+      onLibrary: (id, change) {
+        if (!remote.base.entries.containsKey('files/$id.json')) return;
+        _incoming.add((library: id, change: change));
+        unawaited(_catchUp());
+      },
+      onOpen: () => unawaited(_check()),
+      onRestored: () => unawaited(_check()),
+      onRight: (right) => onRight?.call(right),
+    );
+  }
+
+  /// The attached file comes from this device. With [isOffline] that is because
+  /// its server cannot be reached.
+  void resume({required bool isOffline}) {
+    if (_remote == null) return;
+    _isUnsure = true;
+    if (isOffline) {
+      _cut();
+    } else {
+      unawaited(_check());
+    }
+  }
+
+  /// Someone has logged in again.
+  void renew(PenpotClient client) {
+    final remote = _remote;
+    if (remote == null || identical(remote.client, client)) return;
+    remote.client = client;
+    _room?.dispose();
+    _room = null;
+    _openRoom(remote);
+    _isRefused = false;
+    notifyListeners();
+    unawaited(_check());
+  }
+
+  void _missed() {
+    if (++_misses > 1) _cut();
+  }
+
+  void _cut() {
+    _isUnsure = true;
+    if (_isOffline) return;
+    _isOffline = true;
+    _saveTimer?.cancel();
+    notifyListeners();
+    onLine?.call();
+  }
+
+  void _reached() {
+    _misses = 0;
+    _isUnsure = false;
+    if (_isOffline) {
+      _isOffline = false;
+      notifyListeners();
+      onLine?.call();
+    }
+    _planSave();
   }
 
   @override
@@ -171,7 +244,8 @@ class LiveSync extends ChangeNotifier {
     if (_isWorking || isBusy()) return;
     if (_hasNews) {
       if (!_hasFailed && _isFree) await _catchUp();
-    } else if (!_isLive && !DateTime.now().isBefore(_quietUntil)) {
+    } else if ((!_isLive || _isOffline || _isUnsure) &&
+        !DateTime.now().isBefore(_quietUntil)) {
       await _check();
     }
   }
@@ -209,12 +283,17 @@ class LiveSync extends ChangeNotifier {
     final remote = _remote;
     if (remote == null || _isRestoring) return;
     try {
-      if (!await remote.hasNews() || !identical(remote, _remote)) return;
-      _needsReload = true;
-      await _catchUp();
+      final hasNews = await remote.hasNews();
+      if (!identical(remote, _remote)) return;
+      if (hasNews) _needsReload = true;
+      _reached();
+      if (hasNews) await _catchUp();
+    } on ServerUnreachable {
+      if (identical(remote, _remote)) _missed();
+    } on LoginRefused catch (error) {
+      if (identical(remote, _remote)) _refuse(error);
     } on Object {
-      // Without a network it stays silent, it will be noticed when saving
-      // anyway.
+      // It will be noticed when saving anyway.
     }
   }
 
@@ -261,10 +340,12 @@ class LiveSync extends ChangeNotifier {
         _hasFailed = false;
         notifyListeners();
       }
+      if (_isOffline && !_hasNews) _reached();
     } on Object catch (error) {
       debugPrint('Applying changes: $error');
       if (!identical(remote, _remote)) return;
       _needsReload = _hasFailed = true;
+      if (error is ServerUnreachable) _missed();
       notifyListeners();
       _retryTimer?.cancel();
       _retryTimer = Timer(_retryDelay, () => unawaited(_catchUp()));
@@ -327,6 +408,7 @@ class LiveSync extends ChangeNotifier {
     _hasFailed = false;
     onLoaded();
     notifyListeners();
+    _reached();
   }
 
   // --- Own things -----------------------------------------------------------
@@ -335,7 +417,9 @@ class LiveSync extends ChangeNotifier {
     final remote = _remote;
     if (!_savesItself ||
         remote == null ||
-        !remote.hasBackup ||
+        _isOffline ||
+        _isUnsure ||
+        !remote.isAgreed ||
         !_editor.mayEdit ||
         !_editor.isDirty) {
       _saveTimer?.cancel();
@@ -347,7 +431,7 @@ class LiveSync extends ChangeNotifier {
 
   Future<void> _save(RemoteDocument remote) async {
     if (!identical(remote, _remote) || !_editor.isDirty) return;
-    if (!_isFree || _isWorking || _needsReload) return _planSave();
+    if (!_isFree || _isWorking || _needsReload || _isUnsure) return _planSave();
     final document = _editor.document!;
     final before = remote.base;
     _isWorking = true;
@@ -370,11 +454,12 @@ class LiveSync extends ChangeNotifier {
     } on RemoteConflict {
       _needsReload = true;
     } on RemoteRefusal catch (error) {
-      if (!_isRefused) onNotice(error.message);
-      _isRefused = true;
-      return;
+      return _refuse(error);
     } on Object catch (error) {
       debugPrint('Saving: $error');
+      if (!identical(remote, _remote)) return;
+      if (error is ServerUnreachable) _missed();
+      if (error is LoginRefused) _refuse(error);
       _retryTimer?.cancel();
       _retryTimer = Timer(_retryDelay, _planSave);
       return;
@@ -404,6 +489,7 @@ class LiveSync extends ChangeNotifier {
   void saved() {
     _isRefused = false;
     _declined.clear();
+    _reached();
     if (_remote?.isStale ?? false) {
       _needsReload = true;
       unawaited(_catchUp());

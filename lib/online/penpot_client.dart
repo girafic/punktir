@@ -62,6 +62,11 @@ class ServerUnreachable extends PenpotServerException {
     : super(reason ?? tr('The server cannot be reached. Are you connected?'));
 }
 
+/// The server does not accept the login any more.
+class LoginRefused extends PenpotServerException {
+  const LoginRefused(super.message);
+}
+
 /// The file on the server is no longer the one the changes are based on.
 class RemoteConflict extends PenpotServerException {
   RemoteConflict()
@@ -410,7 +415,7 @@ class PenpotClient {
     // Without a valid login, an empty profile comes instead of an error.
     final id = '${profile['id'] ?? ''}';
     if (id.isEmpty || id.startsWith('00000000-0000-0000-0000')) {
-      throw PenpotServerException(_expired);
+      throw LoginRefused(_expired);
     }
     return (
       id: id,
@@ -1020,13 +1025,16 @@ class PenpotClient {
         tr('Penpot is not available right now. Please try again later.'),
       );
     }
+    if (status == 401 || status == 403 && !_wall.hasMatch(answer.text)) {
+      throw LoginRefused(
+        isSession ? _expired : tr('The server rejects the access token.'),
+      );
+    }
     throw PenpotServerException(switch (status) {
-      403 when _wall.hasMatch(answer.text) => tr(
+      403 => tr(
         'Cloudflare blocks the app before Penpot sees it. This has nothing '
         'to do with your login. Please try again a little later.',
       ),
-      401 || 403 when isSession => _expired,
-      401 || 403 => tr('The server rejects the access token.'),
       >= 300 && < 400 => tr(
         'The server redirects. Please enter exactly the address Penpot has '
         'in the browser.',

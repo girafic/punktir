@@ -7,6 +7,7 @@ import '../online/dashboard.dart';
 import '../online/dashboard_desk.dart';
 import '../platform/font_store.dart';
 import '../platform/links.dart';
+import '../platform/offline_files.dart';
 import '../platform/settings.dart';
 import 'controls.dart';
 import 'dashboard_account.dart';
@@ -30,6 +31,8 @@ class Dashboard extends StatefulWidget {
     this.fonts,
     required this.actions,
     required this.device,
+    required this.kept,
+    this.offline,
   });
 
   final DashboardDesk desk;
@@ -39,6 +42,10 @@ class Dashboard extends StatefulWidget {
 
   /// The page “On this device”.
   final WidgetBuilder device;
+
+  /// What there is without the server.
+  final WidgetBuilder kept;
+  final OfflineFiles? offline;
 
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -262,13 +269,21 @@ class _DashboardState extends State<Dashboard> {
     // The settings apply to the app and need no server.
     if (problem != null && _desk.section != DashSection.options) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: Sp.l,
-          children: [
-            Text(problem, textAlign: TextAlign.center, style: type.titleSmall),
-            PpButton(label: tr('Try again'), onTap: _desk.refresh),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(Sp.l),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Sp.l,
+            children: [
+              Text(
+                problem,
+                textAlign: TextAlign.center,
+                style: type.titleSmall,
+              ),
+              PpButton(label: tr('Try again'), onTap: _desk.refresh),
+              if (_desk.isUnreachable) widget.kept(context),
+            ],
+          ),
         ),
       );
     }
@@ -320,6 +335,7 @@ class _DashboardState extends State<Dashboard> {
             desk: _desk,
             settings: widget.settings,
             fonts: widget.fonts,
+            offline: widget.offline,
             menus: _menus,
           ),
         };

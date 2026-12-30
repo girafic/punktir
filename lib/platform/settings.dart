@@ -72,6 +72,10 @@ class AppSettings extends ChangeNotifier {
   bool get autoSave => _values['autoSave'] != false;
   set autoSave(bool value) => _put('autoSave', value);
 
+  /// Whether files from the server stay on this device, see `OfflineFiles`.
+  bool get keepsOffline => _values['offline'] != false;
+  set keepsOffline(bool value) => _put('offline', value);
+
   bool get hidesResolved => _values['hidesResolved'] == true;
   set hidesResolved(bool value) => _put('hidesResolved', value);
 

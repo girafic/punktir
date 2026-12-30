@@ -429,6 +429,11 @@ class OfflineFiles extends ChangeNotifier {
     for (final MapEntry(:key, :value) in packages.entries) {
       await File('${folder.path}/$key').writeAsBytes(await value(), flush: true);
     }
+    for (final name in [about.server, ?about.mine]) {
+      final file = File('${folder.path}/$name');
+      // Another window was faster, or someone has removed it.
+      if (!file.existsSync()) throw FileSystemException('', file.path);
+    }
     final fresh = File('${folder.path}/$_about.new');
     await fresh.writeAsString(jsonEncode(about.toJson()), flush: true);
     await fresh.rename('${folder.path}/$_about');
@@ -518,6 +523,15 @@ class OfflineFiles extends ChangeNotifier {
     all: true,
   );
 
+  /// Drops the changes to the file [fileId] that the server does not have.
+  Future<void> discard(String? account, String fileId) => _queue(() async {
+    if (_all.isEmpty) await _read();
+    final file = find(account, fileId);
+    if (file == null || !file.hasChanges) return;
+    _replace(await _write(file.copyWith(keepsChanges: false), const {}));
+    await _tell();
+  });
+
   /// Someone has logged out of [account]. What the server does not have yet
   /// stays until the next login there.
   Future<void> forget(PenpotAccount account) =>
@@ -536,6 +550,7 @@ class OfflineFiles extends ChangeNotifier {
   Timer? _timer;
   bool _isSending = false;
   final Map<String, DateTime> _notBefore = {};
+  void Function()? _unfollow;
 
   /// Sends the changes to files that nobody has open, as soon as their server
   /// is there. [onSent] gets the file and what both sides had changed.
@@ -543,16 +558,25 @@ class OfflineFiles extends ChangeNotifier {
     PenpotAccounts accounts, {
     required void Function(OfflineFile file, Set<String> overruled) onSent,
   }) {
-    _timer ??= Timer.periodic(
-      _pause,
-      (_) => unawaited(send(accounts, onSent: onSent)),
-    );
-    unawaited(load().then((_) => send(accounts, onSent: onSent)));
+    void look() => unawaited(send(accounts, onSent: onSent));
+    void again() {
+      // Someone may have logged in again.
+      _notBefore.clear();
+      look();
+    }
+
+    stop();
+    _timer = Timer.periodic(_pause, (_) => look());
+    accounts.addListener(again);
+    _unfollow = () => accounts.removeListener(again);
+    unawaited(load().then((_) => look()));
   }
 
   void stop() {
     _timer?.cancel();
     _timer = null;
+    _unfollow?.call();
+    _unfollow = null;
   }
 
   Future<void> send(
@@ -623,26 +647,34 @@ class OfflineFiles extends ChangeNotifier {
         mine,
       );
       await sender.send();
-      // Someone may have opened it in the meantime, then its tab goes on.
-      final later = await _readIn(folder);
-      if (later == null || later.mine != now.mine) return null;
       final stand = sender.remote.stand;
-      final server = _fresh('server');
-      await _put(
-        OfflineFile(
-          account: now.account,
-          file: now.file,
-          opened: now.opened,
-          stand: RemoteFacts.of(stand),
-          server: server,
-          origin: now.origin,
-          pageId: now.pageId,
-          mayEdit: now.mayEdit,
-          fonts: now.fonts,
-        ),
-        {server: () => PenpotPackage.write(stand.base)},
-      );
-      return sender.overruled;
+      final bytes = await PenpotPackage.write(stand.base);
+      return await _queue(() async {
+        // Someone may have opened it in the meantime, then its tab goes on.
+        final later = await _readIn(folder);
+        if (later == null || later.mine != now.mine || !later.isClosed) {
+          return null;
+        }
+        final server = _fresh('server');
+        _replace(
+          await _write(
+            OfflineFile(
+              account: now.account,
+              file: now.file,
+              opened: now.opened,
+              stand: RemoteFacts.of(stand),
+              server: server,
+              origin: now.origin,
+              pageId: now.pageId,
+              mayEdit: now.mayEdit,
+              fonts: now.fonts,
+            ),
+            {server: () async => bytes},
+          ),
+        );
+        await _tell();
+        return sender.overruled;
+      });
     } finally {
       if (claim.existsSync()) await claim.delete();
     }
@@ -661,6 +693,11 @@ class OfflineFiles extends ChangeNotifier {
 
   static String _fresh(String kind) =>
       '${DateTime.now().microsecondsSinceEpoch}-${_count++}-$kind$_ending';
+}
+
+/// Nothing is to stay on this device.
+class OfflineOff implements Exception {
+  const OfflineOff();
 }
 
 /// Keeps the copy of an open file up to date.
@@ -696,7 +733,8 @@ class OfflineCopy {
   }
 
   /// Whether the server had something new since the last time.
-  bool get isBehind => !_isOver && !identical(_base, _remote.base);
+  bool get isBehind =>
+      !_isOver && _files._isOn() && !identical(_base, _remote.base);
 
   /// Writes what is new. [mine] is the document with changes that the server
   /// does not have yet. If the package with the state of the server is at hand,
@@ -705,8 +743,18 @@ class OfflineCopy {
     PenpotDocument? mine,
     Uint8List? bytes,
     bool isClosed = false,
-  }) {
+  }) async {
+    try {
+      await _write(mine, bytes, isClosed);
+    } on FileSystemException {
+      // The files from before may be gone, now everything is written again.
+      await _write(mine, null, isClosed);
+    }
+  }
+
+  Future<void> _write(PenpotDocument? mine, Uint8List? bytes, bool isClosed) {
     if (_isOver) return Future.value();
+    if (!_files._isOn()) throw const OfflineOff();
     final stand = _remote.stand;
     final file = _remote.file;
     final packages = <String, Future<Uint8List> Function()>{};
@@ -767,7 +815,6 @@ class OfflineCopy {
     PenpotDocument? base,
     PenpotDocument? mine,
   ) async {
-    final (oldAbout, oldBase, oldMine) = (_about, _base, _mine);
     _about = about;
     _base = base;
     _mine = mine;
@@ -775,11 +822,8 @@ class OfflineCopy {
       await _files._put(about, packages);
     } on Object {
       // The next one writes everything again.
-      if (identical(_about, about)) {
-        _about = oldAbout;
-        _base = oldBase;
-        _mine = oldMine;
-      }
+      _about = null;
+      _base = _mine = null;
       rethrow;
     }
   }

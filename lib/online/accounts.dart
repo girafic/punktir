@@ -74,6 +74,9 @@ class PenpotAccounts extends ChangeNotifier {
 
   /// Without it, nothing comes from the server by itself.
   final LiveOpen? open;
+
+  /// Someone has logged out of an account here.
+  void Function(PenpotAccount account)? onRemoved;
   final LoginStore store;
 
   /// The one used last comes first.
@@ -254,6 +257,7 @@ class PenpotAccounts extends ChangeNotifier {
     if (!_all.remove(account)) return;
     account.client.onRenewed = null;
     notifyListeners();
+    onRemoved?.call(account);
     account.isKept = false;
     await _put(account);
     try {

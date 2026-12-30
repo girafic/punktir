@@ -126,6 +126,14 @@ class PenpotConnection extends ChangeNotifier {
     if (_current == null) _use(account);
   }
 
+  /// Works with the account [id] although its server cannot confirm it right
+  /// now. Then there is only what this device has kept.
+  Future<void> goOn(String? id) async {
+    await accounts.load();
+    final account = accounts.byId(id);
+    if (_current == null && account != null) _use(account);
+  }
+
   /// Logs out. If there are other accounts, it goes on with one of them.
   Future<void> disconnect() async {
     if (_current case final current?) await accounts.remove(current);

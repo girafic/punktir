@@ -17,6 +17,7 @@ import '../platform/documents.dart';
 import '../platform/file_gateway.dart';
 import '../platform/font_store.dart';
 import '../platform/key_map.dart';
+import '../platform/offline_files.dart';
 import '../platform/recent_files.dart';
 import '../platform/server_access.dart';
 import '../platform/settings.dart';
@@ -48,6 +49,7 @@ class EditorTabs extends StatefulWidget {
     this.accounts,
     this.recent,
     this.fonts,
+    this.offline,
     this.files = const [],
     this.pack,
     this.kept,
@@ -84,6 +86,9 @@ class EditorTabs extends StatefulWidget {
   /// Loads missing fonts. Without it, only the bundled and installed ones are
   /// there.
   final FontStore? fonts;
+
+  /// Files from the server that are on this device.
+  final OfflineFiles? offline;
 
   @override
   State<EditorTabs> createState() => _EditorTabsState();
@@ -179,6 +184,10 @@ class _EditorTabsState extends State<EditorTabs>
     WidgetsBinding.instance.addObserver(this);
     DesktopWindow.others.addListener(_onOthers);
     unawaited(_plugins?.load());
+    if (widget.offline case final offline?) {
+      _accounts.onRemoved = _onLogout;
+      offline.start(_accounts, onSent: _onSent);
+    }
     final loading = _recent?.load();
     if (widget.sharesFolder) {
       _folder = SharedFolder()
@@ -187,6 +196,9 @@ class _EditorTabsState extends State<EditorTabs>
         ..follow('penpot-server.json', _accounts.follow);
       if (_plugins case final plugins?) {
         _folder!.follow('plugins.json', plugins.follow);
+      }
+      if (widget.offline case final offline?) {
+        _folder!.follow(OfflineFiles.mark, offline.follow);
       }
       unawaited(_folder!.start());
     }
@@ -212,6 +224,44 @@ class _EditorTabsState extends State<EditorTabs>
     });
   }
 
+  /// The changes from an earlier time are on the server now.
+  void _onSent(OfflineFile file, Set<String> overruled) {
+    final names = overruled.take(3).map((name) => tr('“{0}”', [name]));
+    desk.active.view?.tell(
+      [
+        tr('The server has your changes to “{0}” now.', [file.name]),
+        if (names.isNotEmpty)
+          tr(
+            'For {0}{1} your version applies, both of you had changed '
+            'something there.',
+            [
+              names.join(', '),
+              overruled.length > 3
+                  ? tr(' and {0} more', [overruled.length - 3])
+                  : '',
+            ],
+          ),
+      ].join(' '),
+    );
+  }
+
+  void _onLogout(PenpotAccount account) {
+    final offline = widget.offline!;
+    final left = [
+      for (final file in offline.of([account]))
+        if (file.hasChanges) tr('“{0}”', [file.name]),
+    ];
+    unawaited(offline.forget(account));
+    if (left.isEmpty) return;
+    desk.active.view?.tell(
+      tr(
+        'The server does not have your changes to {0} yet. They stay on this '
+        'device until you sign in with this account again.',
+        [left.join(', ')],
+      ),
+    );
+  }
+
   /// Only once per version. Other windows learn about it from the settings.
   void _tellNews() {
     final context = desk.active.navigator.currentContext;
@@ -231,6 +281,9 @@ class _EditorTabsState extends State<EditorTabs>
       if (!mounted || context == null || !context.mounted) return;
       if (wasOpening && !await _triesAgain(context, pack.title ?? '')) {
         await keeper.forget(key);
+        if (pack.file case final file?) {
+          await widget.offline?.discard(pack.account, file.id);
+        }
         continue;
       }
       if (!mounted) return;
@@ -272,6 +325,7 @@ class _EditorTabsState extends State<EditorTabs>
     _server?.dispose();
     _plugins?.dispose();
     _keeper?.dispose();
+    widget.offline?.stop();
     desk
       ..removeListener(_onTabs)
       ..dispose();
@@ -300,11 +354,14 @@ class _EditorTabsState extends State<EditorTabs>
     final kept = widget.kept;
     if (kept == null || _hasLeft) return;
     unawaited(
-      Documents.finish(
-        () async => kept.keep([
+      Documents.finish(() async {
+        await kept.keep([
           for (final tab in desk.tabs) ?await tab.view?.packUnsaved(),
-        ]),
-      ),
+        ]);
+        for (final tab in desk.tabs) {
+          await tab.view?.keepCopy();
+        }
+      }),
     );
   }
 
@@ -454,6 +511,11 @@ class _EditorTabsState extends State<EditorTabs>
         if (!await _mayClose(tab)) return AppExitResponse.cancel;
       }
       await _keeper?.leave();
+      // Copies of large files can take a moment.
+      await widget.offline?.idle.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {},
+      );
       return AppExitResponse.exit;
     } on Object catch (error, stack) {
       debugPrintStack(stackTrace: stack, label: '$error');
@@ -748,6 +810,7 @@ class _EditorTabsState extends State<EditorTabs>
     server: _server,
     plugins: _plugins,
     fonts: widget.fonts,
+    offline: widget.offline,
   );
 }
 

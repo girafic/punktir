@@ -107,6 +107,18 @@ class LiveServer {
   int vern = 0;
   final List<String> commands = [];
 
+  /// Nobody reaches the server.
+  bool get isDown => _isDown;
+  bool _isDown = false;
+  set isDown(bool value) {
+    _isDown = value;
+    if (!value) return;
+    for (final channel in [...channels.values]) {
+      unawaited(channel.close());
+    }
+    channels.clear();
+  }
+
   /// Versions of all files, the latest first.
   final List<Json> versions = [];
   final Map<String, PenpotDocument> _stands = {};
@@ -184,6 +196,7 @@ class LiveServer {
   );
 
   Future<LiveChannel> open(Uri uri, Map<String, String> headers) async {
+    if (isDown) throw ServerUnreachable();
     if (!'${headers['cookie']}'.startsWith('auth-token=')) {
       throw StateError('No session.');
     }
@@ -228,6 +241,7 @@ class LiveServer {
   }
 
   Future<HttpAnswer> send(HttpAsk ask) async {
+    if (isDown) throw ServerUnreachable();
     if (ask.method == 'GET') {
       return HttpAnswer(200, packed ?? await PenpotPackage.write(_exported()));
     }

@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../online/account.dart';
 import '../online/dashboard_desk.dart';
 import '../platform/font_store.dart';
+import '../platform/offline_files.dart';
 import '../platform/settings.dart';
 import 'canvas_menu.dart';
 import 'controls.dart';
@@ -14,6 +15,7 @@ import 'dashboard_menus.dart';
 import 'dashboard_team.dart';
 import 'dialogs.dart';
 import 'font_dialog.dart';
+import 'offline_list.dart';
 import 'theme.dart';
 import 'updates.dart';
 
@@ -26,12 +28,14 @@ class DashAccountPage extends StatelessWidget {
     required this.menus,
     required this.settings,
     this.fonts,
+    this.offline,
   });
 
   final DashboardDesk desk;
   final DashboardMenus menus;
   final AppSettings settings;
   final FontStore? fonts;
+  final OfflineFiles? offline;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,7 @@ class DashAccountPage extends StatelessWidget {
       return _AccessKeys(desk: desk, menus: menus);
     }
     if (desk.section == DashSection.options) {
-      return _Options(settings: settings, fonts: fonts);
+      return _Options(settings: settings, fonts: fonts, offline: offline);
     }
     if (profile == null) return _wait(context, tr('Loading your account…'));
     return switch (desk.section) {
@@ -342,10 +346,15 @@ class _AccountPhoto extends StatelessWidget {
 /// Language and theme, `settings/options.cljs` in Penpot, and where fonts come
 /// from. Here all of it only applies on this device and at once.
 class _Options extends StatelessWidget {
-  const _Options({required this.settings, required this.fonts});
+  const _Options({
+    required this.settings,
+    required this.fonts,
+    required this.offline,
+  });
 
   final AppSettings settings;
   final FontStore? fonts;
+  final OfflineFiles? offline;
 
   static Widget _section(BuildContext context, String title) =>
       PpHeadline(title, color: PpTheme.of(context).colors.foregroundPrimary);
@@ -385,6 +394,10 @@ class _Options extends StatelessWidget {
         if (fonts case final fonts?) ...[
           _section(context, tr('Fonts')),
           FontSourceField(store: fonts),
+        ],
+        if (offline case final offline?) ...[
+          _section(context, tr('Offline')),
+          OfflineField(files: offline, settings: settings),
         ],
         if (UpdateScope.of(context) case final updates?) ...[
           _section(context, tr('Updates')),

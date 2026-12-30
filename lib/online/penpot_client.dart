@@ -56,10 +56,15 @@ class PenpotServerException implements Exception {
   String toString() => message;
 }
 
-/// Nothing at all came from the server. It can work later.
+/// Penpot has not answered. It can work later.
 class ServerUnreachable extends PenpotServerException {
-  ServerUnreachable()
-    : super(tr('The server cannot be reached. Are you connected?'));
+  ServerUnreachable([String? reason])
+    : super(reason ?? tr('The server cannot be reached. Are you connected?'));
+}
+
+/// The server does not accept the login any more.
+class LoginRefused extends PenpotServerException {
+  const LoginRefused(super.message);
 }
 
 /// The file on the server is no longer the one the changes are based on.
@@ -410,7 +415,7 @@ class PenpotClient {
     // Without a valid login, an empty profile comes instead of an error.
     final id = '${profile['id'] ?? ''}';
     if (id.isEmpty || id.startsWith('00000000-0000-0000-0000')) {
-      throw PenpotServerException(_expired);
+      throw LoginRefused(_expired);
     }
     return (
       id: id,
@@ -1014,13 +1019,22 @@ class PenpotClient {
       throw PenpotServerException(Webhook.reasonOf(_reason(answer.text)));
     }
     if (_reasons[code] case final reason?) throw PenpotServerException(reason);
+    // What stands in front of Penpot says so while that one is being updated.
+    if (status >= 502 && status <= 504) {
+      throw ServerUnreachable(
+        tr('Penpot is not available right now. Please try again later.'),
+      );
+    }
+    if (status == 401 || status == 403 && !_wall.hasMatch(answer.text)) {
+      throw LoginRefused(
+        isSession ? _expired : tr('The server rejects the access token.'),
+      );
+    }
     throw PenpotServerException(switch (status) {
-      403 when _wall.hasMatch(answer.text) => tr(
+      403 => tr(
         'Cloudflare blocks the app before Penpot sees it. This has nothing '
         'to do with your login. Please try again a little later.',
       ),
-      401 || 403 when isSession => _expired,
-      401 || 403 => tr('The server rejects the access token.'),
       >= 300 && < 400 => tr(
         'The server redirects. Please enter exactly the address Penpot has '
         'in the browser.',

@@ -210,6 +210,12 @@ abstract interface class TabView {
   /// Whether that goes to a server by itself.
   bool get savesItself;
 
+  /// Brings the copy of a file from the server up to date, see `OfflineFiles`.
+  Future<void> keepCopy();
+
+  /// Shows [text] for a moment.
+  void tell(String text);
+
   List<McpTool> get tools;
 }
 

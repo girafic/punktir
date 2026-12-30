@@ -132,13 +132,17 @@ class DashboardDesk extends ChangeNotifier {
     try {
       await _online.restore();
       _problem = null;
+      _isUnreachable = false;
     } on ServerUnreachable catch (error) {
       _problem = error.message;
+      _isUnreachable = true;
       if (!_isDisposed) _retryTimer = Timer(retryDelay, restore);
     } on PenpotServerException catch (error) {
       _problem = error.message;
+      _isUnreachable = false;
     } on Object catch (error) {
       _problem = tr('This did not work: {0}', [error]);
+      _isUnreachable = false;
     }
     _isStarting = false;
     notifyListeners();
@@ -153,6 +157,10 @@ class DashboardDesk extends ChangeNotifier {
   /// Why nothing could be loaded.
   String? get problem => _problem;
   String? _problem;
+
+  /// Whether that is because the server does not answer.
+  bool get isUnreachable => _isUnreachable;
+  bool _isUnreachable = false;
 
   bool _isDisposed = false;
 
@@ -433,10 +441,18 @@ class DashboardDesk extends ChangeNotifier {
       }
       if (!isCurrent()) return;
       _problem = null;
+      _isUnreachable = false;
       if (_everywhere == null) unawaited(_loadEverywhere(client));
     } on PenpotServerException catch (error) {
       if (!isCurrent()) return;
       _problem = error.message;
+      _isUnreachable = error is ServerUnreachable;
+      if (_isUnreachable && !_isDisposed) {
+        _retryTimer?.cancel();
+        _retryTimer = Timer(retryDelay, () {
+          if (isCurrent()) unawaited(refresh());
+        });
+      }
     }
     notifyListeners();
   }

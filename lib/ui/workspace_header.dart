@@ -30,6 +30,7 @@ class FileHeader extends StatefulWidget {
     required this.onDashboardTab,
     this.onOrigin,
     this.isShared = false,
+    this.isOffline = false,
   });
 
   final EditorController controller;
@@ -49,6 +50,9 @@ class FileHeader extends StatefulWidget {
 
   /// Whether others in the team can use the file as a library.
   final bool isShared;
+
+  /// Whether the server of the file cannot be reached.
+  final bool isOffline;
   final List<MenuEntry> Function() menu;
 
   @override
@@ -137,6 +141,32 @@ class _FileHeaderState extends State<FileHeader> {
                   ),
           ),
           const SizedBox(width: Sp.xs),
+          if (widget.isOffline)
+            Padding(
+              padding: const EdgeInsets.only(right: Sp.xs),
+              child: PpTooltip(
+                message: tr(
+                  'The server cannot be reached. Your changes stay on this '
+                  'device until it is back.',
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Sp.s,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: colors.accentWarning),
+                  ),
+                  child: Text(
+                    tr('Offline'),
+                    style: theme.type.bodySmall.copyWith(
+                      color: colors.accentWarning,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (widget.isShared)
             Semantics(
               container: true,

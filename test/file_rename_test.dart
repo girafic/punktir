@@ -185,7 +185,7 @@ void main() {
     expect(changes.single['id'], star().id);
 
     // The file has just come from here, it needs no version before that.
-    expect(remote.hasBackup, isTrue);
+    expect(remote.isAgreed, isTrue);
     await remote.save(editor.document!);
     expect(server.commands, isNot(contains('create-file-snapshot')));
     final (_, sent) = server.asks.lastWhere((ask) => ask.$1 == 'update-file');

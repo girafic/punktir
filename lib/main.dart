@@ -8,6 +8,7 @@ import 'l10n/l10n.dart';
 import 'online/accounts.dart';
 import 'platform/desktop_window.dart';
 import 'platform/font_store.dart';
+import 'platform/offline_files.dart';
 import 'platform/recent_files.dart';
 import 'platform/server_access.dart';
 import 'platform/settings.dart';
@@ -51,6 +52,7 @@ Future<void> main(List<String> arguments) async {
       sharesFolder: SharedFolder.isSupported,
       showsNews: true,
       fonts: FontStore(),
+      offline: OfflineFiles(isOn: () => settings.keepsOffline),
       settings: settings,
       updates: UpdateCheck.isSupported
           ? (UpdateCheck(settings, current: kAppVersion)..start())
@@ -71,6 +73,7 @@ class EditorApp extends StatefulWidget {
     this.accounts,
     this.recent,
     this.fonts,
+    this.offline,
     this.settings,
     this.updates,
     this.files = const [],
@@ -86,6 +89,9 @@ class EditorApp extends StatefulWidget {
   final PenpotAccounts? accounts;
   final RecentFiles? recent;
   final FontStore? fonts;
+
+  /// Without them, files from the server need a connection.
+  final OfflineFiles? offline;
 
   /// Without it the app remembers nothing.
   final AppSettings? settings;
@@ -179,6 +185,7 @@ class _EditorAppState extends State<EditorApp> {
         accounts: widget.accounts,
         recent: widget.recent,
         fonts: widget.fonts,
+        offline: widget.offline,
         files: widget.files,
         pack: widget.pack,
         kept: widget.kept,

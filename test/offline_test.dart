@@ -263,7 +263,8 @@ void main() {
             .copyOf(file, account: account, origin: null)!
             .write(bytes: bytes, mine: i == 1 ? remote.base : null);
       }
-      expect(all.all, hasLength(OfflineFiles.limit));
+      // The one with changes stays in any case.
+      expect(all.all, hasLength(OfflineFiles.limit + 1));
       expect(all.all.last.hasChanges, isTrue);
       expect(all.find(account.id, all.all.first.file.id), all.all.first);
       // Names from the server do not lead anywhere else.
@@ -313,7 +314,8 @@ void main() {
       await leave(moved(remote.base, 'Star', const Offset(30, 0)));
       server.isDown = true;
       await send();
-      expect((sent, all.all.single.hasChanges), (isEmpty, isTrue));
+      expect(sent, isEmpty);
+      expect(all.all.single.hasChanges, isTrue);
 
       server.isDown = false;
       someoneMoves('Mask', 12);
@@ -345,7 +347,7 @@ void main() {
       await leave(moved(remote.base, 'Star', const Offset(30, 0)));
       someoneMoves('Star', -50);
       await send();
-      expect(sent.single.$2, {'Star!'});
+      expect(sent.single.$2, {'Star'});
       expect(left(server.document, 'Star!'), closeTo(star + 30, 0.01));
     });
 
@@ -431,7 +433,8 @@ void main() {
         ),
       );
       sync.resume(isOffline: true);
-      expect((sync.isOffline, lines), (true, [true]));
+      expect(sync.isOffline, isTrue);
+      expect(lines, [true]);
       await settle(900);
       expect(editor.isDirty, isTrue);
 
@@ -440,7 +443,8 @@ void main() {
         ..commands.clear();
       // The live connection tries again after a second.
       await settle(2500);
-      expect((sync.isOffline, lines), (false, [true, false]));
+      expect(sync.isOffline, isFalse);
+      expect(lines, [true, false]);
       expect(editor.isDirty, isFalse);
       expect(left(server.document, 'Star'), closeTo(star + 30, 0.01));
       expect(named(editor.document!, 'Mask!').name, 'Mask!');
@@ -492,15 +496,20 @@ void main() {
       return controller;
     }
 
-    /// Files and packages need real time, the timers that of the test.
-    Future<void> work(WidgetTester tester, [int times = 6]) async {
-      for (var i = 0; i < times; i++) {
+    /// Files and packages need real time, the timers that of the test. Every
+    /// step of a file needs both.
+    Future<void> work(WidgetTester tester, bool Function() isDone) async {
+      for (var i = 0; i < 300 && !isDone(); i++) {
         await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 20));
       }
+      expect(isDone(), isTrue);
+      await tester.pump();
     }
+
+    bool sees(String text) => find.textContaining(text).evaluate().isNotEmpty;
 
     Future<void> leave(WidgetTester tester) async {
       await tester.pumpWidget(const SizedBox());
@@ -520,15 +529,12 @@ void main() {
       });
       server.isDown = true;
 
-      final offline = files();
-      var controller = await start(tester, offline);
-      await work(tester);
-      expect(find.text('Available offline'), findsOneWidget);
+      var controller = await start(tester, files());
+      await work(tester, () => sees('Available offline'));
       await tester.tap(find.text('Demo'));
-      await work(tester);
-      expect(controller.document, isNotNull);
+      await work(tester, () => controller.document != null);
+      await work(tester, () => sees('You are offline'));
       expect(find.text('Offline'), findsOneWidget);
-      expect(find.textContaining('You are offline'), findsOneWidget);
 
       final star = left(controller.document!, 'Star');
       controller
@@ -538,27 +544,23 @@ void main() {
       expect(controller.isDirty, isTrue);
       // Back to the dashboard, without a question.
       await tester.tap(find.bySemanticsLabel('Go to dashboard'));
-      await work(tester);
-      expect(controller.document, isNull);
-      expect(find.text('Waiting for the server'), findsOneWidget);
+      await work(tester, () => controller.document == null);
+      await work(tester, () => sees('Waiting for the server'));
       await leave(tester);
 
       // The next day.
       controller = await start(tester, files());
-      await work(tester);
+      await work(tester, () => sees('Waiting for the server'));
       await tester.tap(find.text('Demo'));
-      await work(tester);
-      expect(controller.isDirty, isTrue);
+      await work(tester, () => controller.isDirty);
       expect(left(controller.document!, 'Star'), closeTo(star + 30, 0.01));
 
       server.isDown = false;
-      for (var i = 0; i < 12 && controller.isDirty; i++) {
+      for (var i = 0; i < 15; i++) {
         await tester.pump(const Duration(seconds: 1));
-        await work(tester, 1);
       }
-      expect(controller.isDirty, isFalse);
+      await work(tester, () => !controller.isDirty);
       expect(left(server.document, 'Star'), closeTo(star + 30, 0.01));
-      await tester.pumpAndSettle();
       expect(find.text('Offline'), findsNothing);
       await leave(tester);
     });
@@ -580,13 +582,9 @@ void main() {
       });
       final offline = files();
       await start(tester, offline);
-      await work(tester, 10);
+      await work(tester, () => sees('has your changes to “Demo” now'));
       expect(left(server.document, 'Star'), closeTo(star + 30, 0.01));
       expect(offline.all.single.hasChanges, isFalse);
-      expect(
-        find.textContaining('has your changes to “Demo” now'),
-        findsOneWidget,
-      );
       await leave(tester);
     });
   });

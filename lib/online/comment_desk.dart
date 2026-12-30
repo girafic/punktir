@@ -173,20 +173,24 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
   }
 
   Future<void> _start(RemoteDocument remote) async {
+    _isCut = false;
     // One can still work without comments, so it stays silent.
     try {
-      final (me, members) = await (
-        remote.client.me(),
-        remote.client.members(remote.file.teamId),
-      ).wait;
+      final others = remote.client.members(remote.file.teamId)..ignore();
+      final me = await remote.client.me();
+      final members = await others;
       if (!identical(remote, _remote)) return;
       _me = me;
       _members = members;
       await refresh();
     } on Object catch (error) {
       debugPrint('Comments: $error');
+      _isCut = _me == null && error is ServerUnreachable;
     }
   }
+
+  /// There was no connection when the file was opened.
+  bool _isCut = false;
 
   /// Loads the state of the threads again, that of the open one too.
   Future<void> refresh() async {
@@ -211,8 +215,7 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
   /// Like [refresh], without a network everything stays the same.
   Future<void> poll() async {
     final remote = _remote;
-    // There was no connection when the file was opened.
-    if (remote != null && _me == null) return _start(remote);
+    if (remote != null && _isCut) return _start(remote);
     try {
       await refresh();
     } on Object catch (error) {
@@ -468,8 +471,7 @@ class CommentDesk extends ChangeNotifier implements PersonPhotos {
   Future<void> follow(PenpotDocument before, PenpotDocument after) async {
     final remote = _remote;
     if (remote == null) return;
-    // There was no connection when the file was opened.
-    if (_me == null) await _start(remote);
+    if (_isCut) await _start(remote);
     if (!identical(remote, _remote)) return;
     final moved = movedIn(before, after, remote.file.id, _threads.values);
     if (moved.isEmpty) return;

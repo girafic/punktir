@@ -16,7 +16,7 @@ jobs:
   linux:
     if: contains(github.event.head_commit.message, '[live linux]')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env: { TARGET: linux }
     defaults: { run: { shell: bash } }
     steps: &steps
@@ -144,8 +144,9 @@ jobs:
               app=build/macos/Build/Products/Release/Punktir.app
               shot() { screencapture -x "build/live/$1.png" || true; }
               window_info() { osascript -e 'tell application "System Events" to tell process "Punktir" to get {name, position, size} of window 1' 2>&1; }
-              open -a "$PWD/$app" "$file"; sleep 10
-              say "$(window_info)"
+              # These machines can be slow, so wait until the window is there.
+              window() { for i in $(seq 1 30); do window_info | grep -q error || break; sleep 2; done; sleep 5; say "after $((i*2)) s: $(window_info)"; }
+              open -a "$PWD/$app" "$file"; window
               shot 5-opened
               menu() { osascript -e "tell application \"System Events\" to tell process \"Punktir\" to $1" 2>&1 | tee -a build/live/start.txt || true; }
               menu 'get name of every menu bar item of menu bar 1'
@@ -173,21 +174,21 @@ jobs:
               # the sandbox has to hand out the file for saving.
               sleep 6; pkill -9 Punktir || true; sleep 2
               before=$(cksum < "$file")
-              open -a "$PWD/$app" || true; sleep 8
-              say "$(window_info)"
+              open -a "$PWD/$app" || true; window
               shot 9-rescued
               osascript -e 'tell application "System Events" to keystroke "s" using command down'; sleep 2
               shot 9-saved; saved
               pkill Punktir || true; sleep 2
-              open -a "$PWD/$app" || true; sleep 6
+              open -a "$PWD/$app" || true; window
               shot 9-restart
               menu 'click menu item 1 of menu 1 of menu item "Recent files" of menu 1 of menu bar item "File" of menu bar 1'; sleep 5
               say "$(window_info)"
               shot 10-recent
               pkill Punktir || true; sleep 2
               older "$HOME/Library/Containers/de.girafic.punktir/Data/Library/Application Support"
-              open -a "$PWD/$app" || true; sleep 8
+              open -a "$PWD/$app" || true; window
               shot 11-news-1; sleep 1; shot 11-news-2
+              say "settings: $(cat "$f")"
               pkill Punktir || true ;;
           esac
       - name: Store the result

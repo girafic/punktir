@@ -54,11 +54,15 @@ class DartUiRenderer implements CanvasRenderer {
 
   final TilePolicy _policy = TilePolicy();
   late final TileCache tiles = TileCache(
-    draw: _drawRoots,
+    draw: _drawTile,
     onReady: _repaint.ping,
     onSettled: _onSettled,
   );
   String? _pageKey;
+
+  /// How far the page has moved as a whole since the tiles were begun. They do
+  /// not know about it: for them, only the view is somewhere else.
+  Offset _drift = Offset.zero;
 
   /// State of the last frame.
   PenpotPage? _page;
@@ -168,6 +172,7 @@ class DartUiRenderer implements CanvasRenderer {
     _pieces.clear();
     _evictWhere((_) => true);
     tiles.clear();
+    _drift = Offset.zero;
     _policy.reset();
     _page = null;
     _skipId = null;
@@ -239,10 +244,10 @@ class DartUiRenderer implements CanvasRenderer {
       final isDrawn = tiles.paint(
         canvas,
         size,
-        camera,
+        camera.panned(_drift * camera.zoom),
         ratio: ratio,
         ground: ground,
-        content: _contentBounds,
+        content: _contentBounds.shift(-_drift),
       );
       if (isDrawn) return;
     } else {
@@ -268,6 +273,10 @@ class DartUiRenderer implements CanvasRenderer {
     final before = _page;
     if (identical(page, before) && skipId == _skipId) return;
     _roots = null;
+    if (before != null && skipId == _skipId && _drifts(page, before)) {
+      _page = page;
+      return;
+    }
     if (before != null && pageColor(before) != pageColor(page)) {
       _pieces.forgetBackdrops();
     }
@@ -288,10 +297,51 @@ class DartUiRenderer implements CanvasRenderer {
       }
       final areas = now.withBlurs();
       _pieces.touch(areas);
-      tiles.touch(areas);
+      _touch(areas);
     }
     _page = page;
     _skipId = skipId;
+  }
+
+  /// If most of the page moves as a whole, the tiles move along, and only what
+  /// stays behind counts as changed. Otherwise every step would draw nearly
+  /// everything anew.
+  bool _drifts(PenpotPage page, PenpotPage before) {
+    if (tiles.isEmpty || _pieces.hasBackdrops) return false;
+    final known = page.glideSince(before);
+    if (known == null) return false;
+    final (:glide, :way) = known;
+    if (glide.ids.length * 2 < page.objects.length ||
+        glide.roots.any((id) => page[id]?.parentId != kRootId)) {
+      return false;
+    }
+    final moving = glide.roots.toSet();
+    final resting = [
+      for (final id in page.root.children)
+        if (!moving.contains(id)) id,
+    ];
+    void touchResting(PenpotPage page) {
+      final areas = _ChangedAreas(
+        page,
+        ShapePainter(page, _images, cache: _pieces),
+      );
+      resting.forEach(areas.add);
+      _touch(areas.areas);
+    }
+
+    touchResting(before);
+    _pieces.follow(page);
+    _drift += way;
+    touchResting(page);
+    return true;
+  }
+
+  void _touch(List<Rect> areas) =>
+      tiles.touch([for (final area in areas) area.shift(-_drift)]);
+
+  void _drawTile(Canvas canvas, Rect area, {required bool isExact}) {
+    canvas.translate(_drift.dx, _drift.dy);
+    _drawRoots(canvas, area.shift(_drift), isExact: isExact);
   }
 
   /// A board with this many shapes is dragged as an image.

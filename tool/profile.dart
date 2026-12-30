@@ -5,8 +5,8 @@
 //   PROFILE_FILE=punktir-stress-test.penpot build/linux/x64/profile/bundle/punktir
 //
 // For every step it says how long the thread of the interface works on it, and
-// on which functions. Drawing does not count, these machines have no graphics
-// card for it.
+// on which functions. The drawing itself is only good for comparisons, these
+// machines have no graphics card for it.
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:isolate';
@@ -193,6 +193,9 @@ class _Profile {
     final builds = [
       for (final frame in _frames) frame.buildDuration.inMicroseconds / 1000,
     ]..sort();
+    final drawn = [
+      for (final frame in _frames) frame.rasterDuration.inMilliseconds,
+    ]..sort();
     final before = own.elapsedMicroseconds / 1000 / count;
     final middle = builds.isEmpty ? 0.0 : builds[builds.length ~/ 2];
     final longest = builds.isEmpty ? 0.0 : builds.last;
@@ -201,7 +204,8 @@ class _Profile {
       '\n## $name: ${(before + frame).round()} ms, ${before.round()} before the '
       'frame and ${frame.round()} for it'
       '${count == 1 ? '' : ' (at most ${longest.round()})'}, '
-      '${total.round()} until it is on the screen',
+      '${total.round()} until it is on the screen, drawing '
+      '${drawn.isEmpty ? '-' : drawn[drawn.length ~/ 2]}',
     );
     if (samples != null) _tell(name, samples, total * count);
     // The interface may still have something to do afterwards.

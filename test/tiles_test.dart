@@ -365,6 +365,78 @@ void main() {
     }
   });
 
+  test('when the page moves as a whole, its tiles move along', () async {
+    // What blurs its background has to be drawn anew.
+    page = page.withChanges(
+      changed: {
+        kRootId: page.root.patched({
+          'shapes': [
+            for (final id in page.root.children)
+              if (id != 'Pane') id,
+          ],
+        }),
+        for (final shape in page.objects.values)
+          if (shape.backgroundBlur > 0 && shape.id != 'Pane')
+            shape.id: shape.patched(const {}, remove: const ['backgroundBlur']),
+      },
+      removed: {for (final shape in page.subtreeOf('Pane')) shape.id},
+    );
+    final renderer = DartUiRenderer(alwaysTiles: true);
+    addTearDown(renderer.dispose);
+    const camera = Camera(pan: Offset(8, 4), zoom: 0.5);
+    await drawn(renderer, camera);
+    await settle(renderer.tiles);
+
+    final all = PageGlide(page, page.root.children);
+    final made = renderer.tiles.made;
+    for (final way in const [Offset(6, 4), Offset(-20, 10), Offset(40, 0)]) {
+      page = all.by(way);
+      expectSame(await drawn(renderer, camera), await fresh(camera), '$way');
+      expect(renderer.tiles.isUpToDate, isTrue);
+    }
+    expect(renderer.tiles.made, made);
+
+    // Then it is a page like any other.
+    Future<void> expectRight(String what) async {
+      expectSame(await drawn(renderer, camera), await fresh(camera), what);
+      await settle(renderer.tiles);
+      expectSame(await drawn(renderer, camera), await fresh(camera), '$what, done');
+    }
+
+    page = page.withShapes({
+      'Board 0.1.4': moved('Board 0.1.4', const Offset(40, 22)),
+    });
+    await expectRight('a change');
+    const near = Camera(pan: Offset(-60, -60), zoom: 2);
+    await drawn(renderer, near);
+    await settle(renderer.tiles);
+    expectSame(await drawn(renderer, near), await fresh(near), 'up close');
+
+    // Something stays behind, below and above what moves.
+    make('Below', const Rect.fromLTWH(60, 60, 500, 90), fill: '#ff0000');
+    final others = [
+      for (final id in page.root.children)
+        if (id != 'Below') id,
+    ];
+    for (final order in [
+      ['Below', ...others],
+      [...others, 'Below'],
+    ]) {
+      page = page.withShapes({
+        kRootId: page.root.patched({'shapes': order}),
+      });
+      await expectRight('the order');
+      final before = page;
+      final most = PageGlide(page, others);
+      for (final way in const [Offset(10, 6), Offset(-30, 24), Offset(50, 2)]) {
+        page = most.by(way);
+        await expectRight('${order.first} by $way');
+      }
+      page = before;
+      await expectRight('back');
+    }
+  });
+
   test('a large board is dragged as an image', () async {
     for (var i = 0; i < 300; i++) {
       make(

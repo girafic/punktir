@@ -20,6 +20,7 @@ import 'package:punktir/platform/font_store.dart';
 import 'package:punktir/platform/recent_files.dart';
 import 'package:punktir/ui/controls.dart';
 import 'package:punktir/ui/native_menu.dart';
+import 'package:punktir/ui/shell.dart';
 import 'package:punktir/ui/theme.dart';
 import 'package:punktir/ui/viewport.dart';
 
@@ -175,6 +176,27 @@ void main() {
     );
     await settle(tester, () => controller.document != null);
   }, variant: onMac);
+
+  testWidgets('loses no file while another one loads', (tester) async {
+    final others = [
+      for (final name in ['b', 'c'])
+        file.copySync('${file.parent.path}/$name.penpot').path,
+    ];
+    await start(tester, files: [file.path]);
+    // Three double clicks in a row, one of them on what is loading already.
+    await drop([others.first], null);
+    await drop([file.path], null);
+    await drop([others.last], null);
+    int tabs() =>
+        find.byType(EditorShell, skipOffstage: false).evaluate().length;
+    await settle(tester, () => controller.document != null && tabs() == 3);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(tabs(), 3);
+    await tester.pump(const Duration(seconds: 6));
+  }, variant: everywhere);
 
   testWidgets('puts dropped images and SVG in their place', (tester) async {
     await start(tester, files: [file.path]);

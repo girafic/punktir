@@ -8,6 +8,10 @@
 # away afterwards.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# With a session bus of its own that ends together with this script.
+if [ "$1" = linux ] && [ -z "${PUNKTIR_SESSION:-}" ]; then
+  PUNKTIR_SESSION=1 exec dbus-run-session -- bash tool/live/packages.sh "$@"
+fi
 
 pictures=${2:-}
 work=$(mktemp -d)
@@ -40,13 +44,14 @@ case "$1" in
     if command -v appstreamcli > /dev/null; then
       check "app stores can read it" 'appstreamcli validate --no-net /usr/share/metainfo/de.girafic.punktir.metainfo.xml'
     fi
-    if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then eval "$(dbus-launch --sh-syntax)"; fi
-    Xvfb :78 -screen 0 1600x1000x24 & screen=$!
-    export DISPLAY=:78; sleep 2; openbox & sleep 1
+    # Whatever keeps the output open would keep the caller waiting.
+    Xvfb :78 -screen 0 1600x1000x24 > /dev/null 2>&1 & screen=$!
+    export DISPLAY=:78; sleep 2; openbox > /dev/null 2>&1 & sleep 1
+    open_file() { timeout 60 gio open "$1" > /dev/null 2>&1; }
     count() { pgrep -x punktir | wc -l; }
-    gio open "$work/First.penpot"; sleep 12; shot 1-first
+    open_file "$work/First.penpot"; sleep 12; shot 1-first
     check "it opens" 'wmctrl -l | grep -q "First – Punktir"'
-    gio open "$work/Second file.penpot"; sleep 5; shot 2-second
+    open_file "$work/Second file.penpot"; sleep 5; shot 2-second
     check "the next one opens in the same window" '[ "$(count)" = 1 ] && wmctrl -l | grep -q "Second file – Punktir"'
     # A relative path, and a file that is open already.
     (cd "$work" && timeout 20 punktir First.penpot); sleep 3; shot 3-again
@@ -54,10 +59,10 @@ case "$1" in
     # A second window, used last. When it closes, the first one goes on.
     punktir > /dev/null 2>&1 & sleep 10
     check "without a file there is another window" '[ "$(count)" = 2 ]'
-    gio open "$work/Second file.penpot"; sleep 5; shot 4-other
+    open_file "$work/Second file.penpot"; sleep 5; shot 4-other
     check "files go to the window used last" '[ "$(wmctrl -l | grep -c "Second file – Punktir")" = 1 ] && [ "$(wmctrl -l | grep -c "First – Punktir")" = 1 ]'
     kill "$(pgrep -nx punktir)"; sleep 2
-    gio open "$work/Second file.penpot"; sleep 5; shot 5-back
+    open_file "$work/Second file.penpot"; sleep 5; shot 5-back
     check "after that to the one that is left" '[ "$(count)" = 1 ] && wmctrl -l | grep -q "Second file – Punktir"'
     wmctrl -l; pkill -x punktir || true; kill $screen || true
     sudo apt-get remove -yq punktir

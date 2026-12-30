@@ -19,7 +19,7 @@ for image in "${images[@]}"; do
     fedora*) install="dnf install -yq /out/*.rpm && dnf install -yq xorg-x11-server-Xvfb procps-ng" ;;
     opensuse*) install="zypper -nq --no-gpg-checks install --allow-unsigned-rpm /out/*.rpm && zypper -nq install xorg-x11-server-Xvfb procps" ;;
   esac
-  if docker run --rm -v "$PWD/out:/out:ro" "$image" bash -c "
+  if timeout 400 docker run --rm -v "$PWD/out:/out:ro" "$image" bash -c "
     ($install) > /tmp/install.txt 2>&1 || { tail -20 /tmp/install.txt; echo 'cannot be installed'; exit 1; }
     ldd /usr/lib/punktir/punktir /usr/lib/punktir/lib/*.so | grep 'not found' && exit 1
     grep -q '^application/penpot=.*de.girafic.punktir.desktop' /usr/share/applications/mimeinfo.cache || { echo 'does not open files'; exit 1; }

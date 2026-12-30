@@ -1000,6 +1000,29 @@ class _EditorShellState extends State<EditorShell> implements TabView {
     '.svg',
   ];
 
+  /// What [_openAll] is working on. Someone may click a file more than twice.
+  final Set<String> _arriving = {};
+
+  Future<void> _openAll(
+    Iterable<String> paths,
+    FutureOr<void> Function(TabStart start) open,
+  ) async {
+    for (final path in paths) {
+      if (_tabs.showAt(DeviceFileStart.placeOf(path)) || !_arriving.add(path)) {
+        continue;
+      }
+      try {
+        final start = DeviceFileStart(await FileGateway.openAt(path));
+        if (mounted) await open(start);
+      } on FileSystemException catch (error) {
+        // The others can still open.
+        if (mounted) _notify(tr('This did not work: {0}', [error]));
+      } finally {
+        _arriving.remove(path);
+      }
+    }
+  }
+
   /// Files from the system: open Penpot files, put images and SVG at the
   /// position [at] in the window.
   @override
@@ -1022,13 +1045,12 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       return;
     }
     if (design.isNotEmpty) {
+      // This tab may still be loading something, and nothing must get lost.
+      // Files from the system then get tabs of their own right away.
       unawaited(
-        _guard(() async {
-          for (final path in design) {
-            if (_tabs.showAt(DeviceFileStart.placeOf(path))) continue;
-            await _goTo(DeviceFileStart(await FileGateway.openAt(path)));
-          }
-        }),
+        _busy
+            ? _openAll(design, (start) => _tabs.open(start, from: widget.tab))
+            : _guard(() => _openAll(design, _goTo)),
       );
       return;
     }

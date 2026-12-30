@@ -203,6 +203,7 @@ What is open already only comes to the front, on macOS and the iPad also from an
 | Settings > Updates, Help > Check for updates | Punktir looks for a newer version once a day and points to it in the dashboard. It only asks GitHub which release is the latest, and it does not install anything by itself: “Download” opens the page of the release. You can turn that off in the settings. Not on the iPad |
 | File > Fonts | shows where the fonts of the file come from and which are missing. Pick your own files here, or choose where fonts are downloaded from. That is also in the settings of the dashboard: from the Penpot server, as in the browser, from Bunny Fonts, from Google, or not at all. What has been downloaded once stays on the device. On the iPad, “Search this device” also looks among the fonts you have installed |
 | File > Recent files | the last ten files, in the dashboard under “On this device” the last five |
+| Double-click a `.penpot` file in the file manager | opens it as a tab in the window you used last. On Windows and Linux Punktir has to be installed for that |
 | Drag a file onto the window | opens a `.penpot` file, places images and SVG at that spot. “Open with” in Finder or Explorer works too |
 | Double-click a file name, page or layer | rename it. Context menu of a page: duplicate, delete |
 | Pages: drag / Shift or Mod + click | reorder / select several to delete them together. An empty page called “---” is a separator |

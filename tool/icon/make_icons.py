@@ -131,8 +131,9 @@ def installer() -> None:
         image.save(folder / f"side-{round(100 * scale)}.bmp")
         size = round(55 * scale)
         image = Image.new("RGB", (size, size), "white")
-        logo = render(ROUNDED, size)
-        image.paste(logo, (0, 0), logo)
+        inner = round(40 * scale)
+        logo = render(ROUNDED, inner)
+        image.paste(logo, ((size - inner) // 2, (size - inner) // 2), logo)
         image.save(folder / f"corner-{round(100 * scale)}.bmp")
 
 

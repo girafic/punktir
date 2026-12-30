@@ -48,11 +48,33 @@ class NewsPage {
 /// together with their pictures when they get too large.
 List<News> get allNews => [
   News(
-    version: '0.52.0',
+    version: '0.53.0',
     summary: tr(
-      'From now on, Punktir tells you when there is a new version. And after '
-      'an update, this window shows you what has changed.',
+      'On Windows and Linux you can install Punktir now, and .penpot files open '
+      'with a double click.',
     ),
+    pages: [
+      NewsPage(
+        picture: 'files',
+        title: tr('A double click is enough'),
+        text: tr(
+          'There is an installer for Windows now, and packages for Debian, '
+          'Ubuntu, Fedora and openSUSE. With them, .penpot files open with a '
+          'double click.',
+        ),
+        points: [
+          tr('Punktir is in the Start menu or in the menu of your desktop.'),
+          tr('More files open as tabs in the same window, as on the Mac.'),
+        ],
+        closing: tr(
+          'You can still use it without installing. Your settings stay the '
+          'same either way.',
+        ),
+      ),
+    ],
+  ),
+  News(
+    version: '0.52.0',
     pages: [
       if (UpdateCheck.isSupported)
         NewsPage(

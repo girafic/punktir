@@ -378,8 +378,15 @@ class _EditorTabsState extends State<EditorTabs>
 
   /// Files from the system go to the tab in front. It opens another one if it
   /// has a file already.
-  void _receive(List<String> paths, Offset? at) =>
-      desk.active.view?.receive(paths, at);
+  void _receive(List<String> paths, Offset? at) {
+    if (desk.active.view case final view?) return view.receive(paths, at);
+    // The tab has only just opened, it is there with the next frame.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) _receive(paths, at);
+      })
+      ..ensureVisualUpdate();
+  }
 
   // --- Closing --------------------------------------------------------------
 

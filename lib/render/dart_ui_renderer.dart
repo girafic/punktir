@@ -61,7 +61,8 @@ class DartUiRenderer implements CanvasRenderer {
   String? _pageKey;
 
   /// How far the page has moved as a whole since the tiles were begun. They do
-  /// not know about it: for them, only the view is somewhere else.
+  /// not know about it: for them, everything is still where it was, and only the
+  /// view is somewhere else.
   Offset _drift = Offset.zero;
 
   /// State of the last frame.
@@ -340,7 +341,7 @@ class DartUiRenderer implements CanvasRenderer {
       tiles.touch([for (final area in areas) area.shift(-_drift)]);
 
   void _drawTile(Canvas canvas, Rect area, {required bool isExact}) {
-    canvas.translate(_drift.dx, _drift.dy);
+    canvas.translate(-_drift.dx, -_drift.dy);
     _drawRoots(canvas, area.shift(_drift), isExact: isExact);
   }
 
@@ -429,6 +430,7 @@ class DartUiRenderer implements CanvasRenderer {
     _pieces.clear();
     _evictWhere((_) => true);
     tiles.clear();
+    _drift = Offset.zero;
     _policy.reset();
     if (images) _images.clear();
   }

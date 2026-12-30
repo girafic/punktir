@@ -400,7 +400,11 @@ void main() {
     Future<void> expectRight(String what) async {
       expectSame(await drawn(renderer, camera), await fresh(camera), what);
       await settle(renderer.tiles);
-      expectSame(await drawn(renderer, camera), await fresh(camera), '$what, done');
+      expectSame(
+        await drawn(renderer, camera),
+        await fresh(camera),
+        '$what, done',
+      );
     }
 
     page = page.withShapes({

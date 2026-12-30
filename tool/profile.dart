@@ -54,10 +54,7 @@ class _Profile {
     final info = await developer.Service.controlWebServer(enable: true);
     if (info.serverUri case final uri?) {
       _isolate = developer.Service.getIsolateId(Isolate.current)!;
-      final path = [
-        ...uri.pathSegments.where((part) => part.isNotEmpty),
-        'ws',
-      ];
+      final path = [...uri.pathSegments.where((part) => part.isNotEmpty), 'ws'];
       _service = await vmServiceConnectUri(
         '${uri.replace(scheme: 'ws', pathSegments: path)}',
       );
@@ -109,7 +106,11 @@ class _Profile {
     });
     await _steps('draw a frame around all', 30, (i) {
       _move(
-        Offset.lerp(corner, area.bottomRight - const Offset(8, 8), (i + 1) / 30)!,
+        Offset.lerp(
+          corner,
+          area.bottomRight - const Offset(8, 8),
+          (i + 1) / 30,
+        )!,
       );
     });
     await _step('let go of it', () => _pointer(PointerUpEvent.new, _at));
@@ -142,12 +143,13 @@ class _Profile {
     _at = at;
     GestureBinding.instance.handlePointerEvent(
       Function.apply(event, const [], {
-        #position: at,
-        #kind: PointerDeviceKind.mouse,
-        #pointer: 7,
-        #viewId: binding.platformDispatcher.views.first.viewId,
-        if (event == PointerDownEvent.new) #buttons: kPrimaryButton,
-      }) as PointerEvent,
+            #position: at,
+            #kind: PointerDeviceKind.mouse,
+            #pointer: 7,
+            #viewId: binding.platformDispatcher.views.first.viewId,
+            if (event == PointerDownEvent.new) #buttons: kPrimaryButton,
+          })
+          as PointerEvent,
     );
   }
 
@@ -281,7 +283,9 @@ class _Profile {
     final folder = Platform.environment['PROFILE_STACKS'];
     if (folder != null) {
       File('$folder/${step.replaceAll(' ', '-')}.folded').writeAsStringSync(
-        [for (final MapEntry(:key, :value) in folded.entries) '$key $value\n'].join(),
+        [
+          for (final MapEntry(:key, :value) in folded.entries) '$key $value\n',
+        ].join(),
       );
     }
 

@@ -28,6 +28,8 @@ class Updates {
 // would stay in use. The installer opens the new one then. Returns whether that
 // is so. If it is the installer that starts the app, that is in |arguments|,
 // and it goes away from there.
+//
+// The library of Flutter may be missing right then, so nothing here may use it.
 bool IsBeingReplaced(std::vector<std::string>* arguments);
 
 #endif  // RUNNER_UPDATES_H_

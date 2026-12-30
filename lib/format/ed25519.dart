@@ -18,10 +18,7 @@ final BigInt _d =
 final BigInt _d2 = _d * BigInt.two % _prime;
 
 /// The square root of -1.
-final BigInt _root = BigInt.two.modPow(
-  (_prime - BigInt.one) >> 2,
-  _prime,
-);
+final BigInt _root = BigInt.two.modPow((_prime - BigInt.one) >> 2, _prime);
 
 /// A point on the curve: x = [x] / [z], y = [y] / [z], [t] = x · y · [z].
 typedef _Point = ({BigInt x, BigInt y, BigInt z, BigInt t});

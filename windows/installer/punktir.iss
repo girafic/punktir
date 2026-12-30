@@ -52,6 +52,7 @@ WizardSmallImageFile=corner-100.bmp,corner-150.bmp,corner-200.bmp
 Compression=lzma2/max
 SolidCompression=yes
 ShowLanguageDialog=auto
+SetupLogging=yes
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"

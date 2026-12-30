@@ -60,6 +60,14 @@ add_subdirectory("${CMAKE_SOURCE_DIR}/../native" "${CMAKE_BINARY_DIR}/native")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# While the installer replaces the app, these files are gone for a moment. The
+# program has to start without them to notice that, see runner/updates.cpp.
+target_link_libraries(${BINARY_NAME} PRIVATE "delayimp.lib")
+target_link_options(${BINARY_NAME} PRIVATE "/DELAYLOAD:flutter_windows.dll")
+foreach(plugin ${FLUTTER_PLUGIN_LIST})
+  target_link_options(${BINARY_NAME} PRIVATE "/DELAYLOAD:${plugin}_plugin.dll")
+endforeach()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

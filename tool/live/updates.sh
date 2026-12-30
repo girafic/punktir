@@ -163,6 +163,7 @@ else
   "$app/punktir.exe" & sleep 1; shot 3-meanwhile
   check "a start in between does not get in the way" 'within 60 is_new'
   check "and the app opens after that" 'within 30 runs'
+  cp "$(cygpath "$LOCALAPPDATA")"/Temp/Setup\ Log*.txt "$pictures/" || true
   sleep 12; shot 4-after; titles; quit; within 20 gone || true; sleep 15
 
   # Changed after it has been checked.
@@ -179,8 +180,8 @@ else
   "$app/punktir.exe" & sleep 12; shot 5-two; titles
   check "there are two windows" '[ "$(count)" = 2 ]'
   within 60 loaded || true; sleep 3; shot 6-ready
-  read -r x y <<< "${UPDATE_BUTTON:-150 600}"
-  win click "$x" "$y"; sleep 2; shot 7-restart
+  # “Restart now”, in the window that comes up on this small screen.
+  win click 217 577; sleep 2; shot 7-restart
   check "the button installs it too" 'within 60 is_new'
   sleep 2; shot 8-installed
   check "and opens the app again" 'within 60 runs'

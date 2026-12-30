@@ -48,11 +48,30 @@ class NewsPage {
 /// together with their pictures when they get too large.
 List<News> get allNews => [
   News(
+    version: '0.55.0',
+    summary: tr('On macOS and Windows, Punktir installs new versions itself.'),
+    pages: [
+      NewsPage(
+        picture: 'install',
+        title: tr('New versions install themselves'),
+        text: tr(
+          'Up to now you had to download and install every version yourself. '
+          'On macOS, and on Windows with the installer, one click is enough '
+          'from now on.',
+        ),
+        points: [
+          tr('You go on working while the new version is loading.'),
+          tr('It is there after the next start, or right away if you like.'),
+          tr('After a restart, your files open again.'),
+        ],
+        closing: tr(
+          'In the settings you can choose that Punktir does it without asking.',
+        ),
+      ),
+    ],
+  ),
+  News(
     version: '0.54.0',
-    summary: tr(
-      'Files from your Penpot server open without a connection too, and your '
-      'installed fonts are in the list of fonts.',
-    ),
     pages: [
       NewsPage(
         picture: 'offline',

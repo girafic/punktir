@@ -2,6 +2,13 @@
 
 Punktir follows Penpot 2.20.0.
 
+## 0.55.0
+
+- Punktir can install new versions itself, on macOS and on Windows if you have used the installer. “Install” in the dashboard or under Help loads it while you go on working. It is there after the next start, or with “Restart now” right away. Your files open again then.
+- “Install new versions automatically” in the settings does that without asking. It is off until you turn it on.
+- Every update is signed, and Punktir only takes those with the right signature.
+- On Linux, on Android and with the ZIP for Windows, “Download” still opens the page of the release.
+
 ## 0.54.0
 
 - Files from a Penpot server open without a connection. The last 20 you opened stay on this device, together with the state of the server they are based on. You go on working, and the header says “Offline”.

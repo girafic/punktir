@@ -21,6 +21,7 @@ import 'package:punktir/ui/controls.dart';
 import 'package:punktir/ui/kept_tabs.dart';
 import 'package:punktir/ui/tab_host.dart';
 import 'package:punktir/ui/updates.dart';
+import 'package:punktir/ui/viewport.dart';
 
 /// Installing newer versions. tool/updates/feed.py has made the list, with a
 /// key that is only for this.
@@ -114,10 +115,7 @@ void main() {
       expect(file.version, '0.56.0');
       expect('${file.url}', endsWith('punktir-0.56.0-windows-x64-setup.exe'));
       expect(file.size, _setup.length);
-      expect(
-        isSignedWith(base64Decode(_key), _setup, file.signature),
-        isTrue,
-      );
+      expect(isSignedWith(base64Decode(_key), _setup, file.signature), isTrue);
       expect('${read(_feed, 'macos')!.url}', endsWith('.dmg'));
       expect(read(_feed, 'linux'), isNull);
     });
@@ -179,7 +177,10 @@ void main() {
       final result = updater();
       await result.start();
       await result.fetch('0.56.0');
-      expect(result.state, const UpdateState(UpdateStep.ready, version: '0.56.0'));
+      expect(
+        result.state,
+        const UpdateState(UpdateStep.ready, version: '0.56.0'),
+      );
       return result;
     }
 
@@ -290,10 +291,13 @@ void main() {
       final updated = updater(current: '0.56.0');
       await updated.start();
       expect(updated.state, UpdateState.none);
-      expect([
-        for (final file in Directory('${folder.path}/updates').listSync())
-          file.uri.pathSegments.last,
-      ], ['lock']);
+      expect(
+        [
+          for (final file in Directory('${folder.path}/updates').listSync())
+            file.uri.pathSegments.last,
+        ],
+        ['lock'],
+      );
     });
 
     test('a restart closes the other windows first', () async {
@@ -389,7 +393,10 @@ void main() {
       final windows = updater(current: '0.56.0');
       await windows.start();
       await windows.fetch('0.57.0');
-      expect(windows.state.problem, 'This release has nothing for your system.');
+      expect(
+        windows.state.problem,
+        'This release has nothing for your system.',
+      );
       // Quiet attempts say nothing.
       windows.forget();
       await windows.fetch('0.57.0', isQuiet: true);
@@ -471,8 +478,9 @@ void main() {
 
   test('both systems trust the same key and the same list', () {
     final plist = File('macos/Runner/Info.plist').readAsStringSync();
-    String value(String key) =>
-        RegExp('<key>$key</key>\\s*<string>(.*)</string>').firstMatch(plist)![1]!;
+    String value(String key) => RegExp(
+      '<key>$key</key>\\s*<string>(.*)</string>',
+    ).firstMatch(plist)![1]!;
     expect(value('SUPublicEDKey'), updateKey);
     expect(value('SUFeedURL'), '$updateFeed');
     expect(
@@ -675,7 +683,10 @@ void main() {
         expect(answer, AppExitResponse.exit);
       }
 
-      bool hasFile() => title.startsWith(RegExp('Home|Demo'));
+      // The file is called “Home.penpot”, its content “Demo”.
+      bool hasFile() =>
+          title.startsWith('Demo') &&
+          find.byType(EditorViewport).evaluate().isNotEmpty;
 
       await open('1-a', files: [path]);
       await run(hasFile);

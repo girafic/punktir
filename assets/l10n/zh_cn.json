@@ -875,6 +875,7 @@
   "Redo": "重做",
   "Reference in {{0}} is not valid or is not in any active set.": "{{0}} 中的引用无效，或不属于任何活动令牌集",
   "Relative to": "相对于",
+  "Release notes": "发布说明",
   "Reload": "重新加载页面",
   "Remap all tokens that use “{0}” to “{1}”?": "要将所有使用“`{0}`”的令牌重新映射到“`{1}`”吗？",
   "Remap tokens": "重新映射令牌",

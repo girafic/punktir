@@ -39,6 +39,17 @@ flutter test
 
 The pictures in the README come from `test/readme_test.dart`. If your change shows in them, copy the new ones from `build/shots/readme-*.png` to `docs/images/`.
 
+## A new version
+
+Every version tells people what is new, once in words and once in the window after the update:
+
+1. The version goes into `pubspec.yaml`, `lib/ui/theme.dart`, `README.md` and `.github/ISSUE_TEMPLATE/bug_report.yml`.
+2. `CHANGELOG.md` gets a section, which becomes the text of the release.
+3. `lib/ui/news.dart` gets an entry with a page for everything people will notice.
+4. Every page gets a picture that moves: draw the scenes in `tool/news/<version>.js` and film them with `tool/news/make_news.py`. No words in them, they are the same for every language.
+
+`flutter test` fails if the entry or a picture is missing, and there is no release without them.
+
 ## Texts and translations
 
 The English text is in the code, in `tr('…')`. If you add one, add it to `tool/l10n/texts.json` too: with the key of Penpot's translation if there is one, otherwise with `null`, and with a German translation in `tool/l10n/own/de.json`. Then build the language files. The top of `tool/l10n/build.py` explains the format and the command.

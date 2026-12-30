@@ -906,6 +906,7 @@
   "Redo": "انجام دوباره",
   "Reference in {{0}} is not valid or is not in any active set.": "ارجاع در {{0}} معتبر نیست یا در هیچ مجموعهٔ فعالی نیست.",
   "Relative to": "نسبت به",
+  "Release notes": "یادداشت‌های انتشار",
   "Reload": "بارگیری دوبارهٔ صفحه",
   "Remap all tokens that use “{0}” to “{1}”?": "همهٔ توکن‌هایی را که از `{0}` استفاده می‌کنند به `{1}` نگاشت مجدد کنید؟",
   "Remap tokens": "نگاشت مجدد توکن‌ها",

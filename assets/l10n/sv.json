@@ -918,6 +918,7 @@
   "Redo": "Gör om",
   "Reference in {{0}} is not valid or is not in any active set.": "Referensen i {{0}} är ogiltig eller ingår inte i någon aktiv uppsättning.",
   "Relative to": "Relativ till",
+  "Release notes": "Releaseinformation",
   "Reload": "Ladda om sidan",
   "Remap all tokens that use “{0}” to “{1}”?": "Mappa om alla tokens som använder `{0}` till `{1}`?",
   "Remap tokens": "Ommappa tokens",

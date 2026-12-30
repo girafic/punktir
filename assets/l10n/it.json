@@ -831,6 +831,7 @@
   "Rectangle, ellipse, paths and boolean operations count as the same type.": "Rettangoli, ellissi, tracciati e operazioni booleane sono considerati dello stesso tipo.",
   "Redo": "Ripeti",
   "Relative to": "Relativo a",
+  "Release notes": "Note di versione",
   "Reload": "Ricarica pagina",
   "Remap all tokens that use “{0}” to “{1}”?": "Riassegnare tutti i token che usano `{0}` a `{1}`?",
   "Remap tokens": "Riassegna token",

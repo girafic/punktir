@@ -8,6 +8,7 @@ import '../platform/links.dart';
 import '../platform/update_check.dart';
 import 'controls.dart';
 import 'dialogs.dart';
+import 'news.dart';
 import 'theme.dart';
 
 /// Makes [UpdateCheck] known to the interface. Without it nothing about updates
@@ -168,6 +169,10 @@ class _UpdateFieldState extends State<UpdateField> {
                 label: _isBusy ? tr('Looking…') : tr('Check for updates'),
                 onTap: _isBusy ? null : () => unawaited(_look()),
               ),
+        PpButton(
+          label: tr('Release notes'),
+          onTap: () => unawaited(showNews(context)),
+        ),
         PpCheck(
           label: tr('Look for a new version once a day'),
           value: updates.settings.looksForUpdates,

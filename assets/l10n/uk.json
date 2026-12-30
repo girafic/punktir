@@ -821,6 +821,7 @@
   "Rectangle, ellipse, paths and boolean operations count as the same type.": "Прямокутник, еліпс, криві та логічні операції вважаються за той самий тип.",
   "Redo": "Повернутись до внесених змін",
   "Relative to": "Відносно",
+  "Release notes": "Примітки до випуску",
   "Reload": "Перезавантажити сторінку",
   "Remap all tokens that use “{0}” to “{1}”?": "Перерозподілити усі токени що використовуть `{0}` до `{1}`?",
   "Remap tokens": "Перерозподілити токени",

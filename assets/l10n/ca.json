@@ -901,6 +901,7 @@
   "Redo": "Refés",
   "Reference in {{0}} is not valid or is not in any active set.": "La referència de {{0}} no és vàlida o no és a cap set actiu.",
   "Relative to": "Relatiu a",
+  "Release notes": "Notes de la versió",
   "Reload": "Recarrega la pàgina",
   "Remap all tokens that use “{0}” to “{1}”?": "Voleu remapejar tots els tokens que utilitzen `{0}` a `{1}`?",
   "Remap tokens": "Remapeja els tokens",

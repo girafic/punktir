@@ -102,6 +102,7 @@ import 'library_dialog.dart';
 import 'library_panel.dart';
 import 'loader.dart';
 import 'native_menu.dart';
+import 'news.dart';
 import 'palette_bar.dart';
 import 'plugins.dart';
 import 'prototype_panel.dart';
@@ -4170,13 +4171,17 @@ class _EditorShellState extends State<EditorShell> implements TabView {
       MenuEntry(label, () => unawaited(openLink(address))),
     MenuEntry(tr('Keyboard shortcuts'), _toggleShortcuts, keys: '?', gap: true),
     MenuEntry(tr('Show demo'), _openDemo),
+    MenuEntry(
+      tr('Release notes'),
+      () => unawaited(showNews(context)),
+      gap: true,
+    ),
     if (UpdateScope.of(context) case final updates?)
       MenuEntry(
         updates.newer == null
             ? tr('Check for updates')
             : tr('{0} is available', ['$kAppName ${updates.newer}']),
         () => unawaited(lookForUpdates(context)),
-        gap: true,
       ),
   ];
 

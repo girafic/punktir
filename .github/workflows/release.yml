@@ -67,6 +67,8 @@ jobs:
           awk -v v="$version" '/^## /{on=($2==v); next} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md says nothing about $version"; exit 1; }
           sed "s/VERSION/$version/g" .github/install.md >> notes.md
+          # The window after the update belongs to every version.
+          grep -q "version: '$version'" lib/ui/news.dart || { echo "::error::lib/ui/news.dart says nothing about $version"; exit 1; }
           tar xzOf out/*-linux-x64.tar.gz punktir/LICENSES.txt > out/LICENSES.txt
           ls -l out
           for system in android.apk linux-x64.tar.gz macos.dmg windows-x64.zip; do

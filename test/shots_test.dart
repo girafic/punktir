@@ -41,6 +41,7 @@ import 'package:punktir/platform/settings.dart';
 import 'package:punktir/platform/update_check.dart';
 import 'package:punktir/ui/controls.dart';
 import 'package:punktir/ui/dialogs.dart';
+import 'package:punktir/ui/news.dart';
 import 'package:punktir/ui/prototype_viewer.dart';
 import 'package:punktir/ui/theme.dart';
 import 'package:punktir/ui/token_dialog.dart';
@@ -62,6 +63,7 @@ void main() {
     FontStore? fonts,
     AppSettings? settings,
     UpdateCheck? updates,
+    bool showsNews = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -83,6 +85,7 @@ void main() {
           fonts: fonts,
           settings: settings,
           updates: updates,
+          showsNews: showsNews,
         ),
       ),
     );
@@ -176,6 +179,28 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await shoot(tester, '1-settings');
+  });
+
+  testWidgets('News', (tester) async {
+    await start(
+      tester,
+      const Size(1280, 800),
+      settings: AppSettings()..seenVersion = '0.1.0',
+      showsNews: true,
+    );
+    await tester.pumpAndSettle();
+    await shoot(tester, '1-news-start');
+    for (final (index, page) in allNews.first.pages.indexed) {
+      await tester.tap(find.text('CONTINUE'));
+      await tester.pump();
+      await shoot(tester, '1-news-${page.picture}');
+      if (index > 1) continue;
+      tester.view.physicalSize = const Size(700, 900);
+      await tester.pump();
+      await shoot(tester, '1-news-${page.picture}-narrow');
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pump();
+    }
   });
 
   testWidgets('guides and snapping', (tester) async {

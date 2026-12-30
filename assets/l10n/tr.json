@@ -913,6 +913,7 @@
   "Redo": "Tekrarla",
   "Reference in {{0}} is not valid or is not in any active set.": "{{0}} içindeki referans geçerli değil veya herhangi bir etkin kümede bulunmuyor.",
   "Relative to": "Göreceli",
+  "Release notes": "Sürüm notları",
   "Reload": "Sayfayı yeniden yükle",
   "Remap all tokens that use “{0}” to “{1}”?": "`{0}` kullanan tüm tokenler `{1}` olarak yeniden eşlensin mi?",
   "Remap tokens": "Tokenleri yeniden eşle",

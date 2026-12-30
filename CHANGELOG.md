@@ -2,15 +2,13 @@
 
 Punktir follows Penpot 2.20.0.
 
-## 0.52.0
-
-- Punktir tells you when there is a new version. It asks GitHub once a day, and you can turn that off in the settings.
-
 ## 0.51.0
 
 - If the app or the computer crashes on macOS, Windows or Linux, your unsaved changes are there again at the next start. Tablets could do that already.
 - Copied text keeps its styles, within a file, between files and between Punktir and Penpot in the browser. Text layers can be pasted into a text as well. Mod + Shift + V still only brings the words.
 - The app no longer asks Google for fonts on its own. You choose the source under “Fonts” in the settings: the Penpot server you are signed in to, Bunny Fonts, Google, or nothing at all. Without a choice it is the Penpot server, and Bunny Fonts if there is none.
+- Punktir tells you when there is a new version. It asks GitHub once a day, and you can turn that off in the settings.
+- After an update, a window shows what is new. You can open it again under Help > Release notes.
 - Text from websites and other programs comes with its paragraphs, and tables with their columns.
 
 ## 0.50.1

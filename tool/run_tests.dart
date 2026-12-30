@@ -59,6 +59,7 @@ import '../test/live_test.dart' as live_test;
 import '../test/live_ui_test.dart' as live_ui_test;
 import '../test/main_update_test.dart' as main_update_test;
 import '../test/mcp_test.dart' as mcp_test;
+import '../test/news_test.dart' as news_test;
 import '../test/online_test.dart' as online_test;
 import '../test/package_test.dart' as package_test;
 import '../test/paint_test.dart' as paint_test;
@@ -87,6 +88,7 @@ import '../test/spec_test.dart' as spec_test;
 import '../test/stroke_path_test.dart' as stroke_path_test;
 import '../test/stroke_test.dart' as stroke_test;
 import '../test/structure_test.dart' as structure_test;
+import '../test/styled_text_test.dart' as styled_text_test;
 import '../test/svg_import_test.dart' as svg_import_test;
 import '../test/svg_path_test.dart' as svg_path_test;
 import '../test/swap_test.dart' as swap_test;
@@ -102,6 +104,8 @@ import '../test/token_source_test.dart' as token_source_test;
 import '../test/token_test.dart' as token_test;
 import '../test/touch_test.dart' as touch_test;
 import '../test/transfer_test.dart' as transfer_test;
+import '../test/unsaved_test.dart' as unsaved_test;
+import '../test/update_check_test.dart' as update_check_test;
 import '../test/variant_test.dart' as variant_test;
 import '../test/versions_test.dart' as versions_test;
 import '../test/widget_test.dart' as widget_test;
@@ -144,6 +148,7 @@ final Map<String, void Function()> _tests = {
   'live_ui': live_ui_test.main,
   'main_update': main_update_test.main,
   'mcp': mcp_test.main,
+  'news': news_test.main,
   'online': online_test.main,
   'package': package_test.main,
   'paint': paint_test.main,
@@ -172,6 +177,7 @@ final Map<String, void Function()> _tests = {
   'stroke_path': stroke_path_test.main,
   'stroke': stroke_test.main,
   'structure': structure_test.main,
+  'styled_text': styled_text_test.main,
   'svg_import': svg_import_test.main,
   'svg_path': svg_path_test.main,
   'swap': swap_test.main,
@@ -187,6 +193,8 @@ final Map<String, void Function()> _tests = {
   'token': token_test.main,
   'touch': touch_test.main,
   'transfer': transfer_test.main,
+  'unsaved': unsaved_test.main,
+  'update_check': update_check_test.main,
   'variant': variant_test.main,
   'versions': versions_test.main,
   'widget': widget_test.main,

@@ -892,6 +892,7 @@
   "Redo": "重做",
   "Reference in {{0}} is not valid or is not in any active set.": "{{0}} 中的參照無效，或不在任何已啟用的集合中。",
   "Relative to": "相對於",
+  "Release notes": "版本更新說明",
   "Reload": "重新載入頁面",
   "Remap all tokens that use “{0}” to “{1}”?": "要將所有使用 `{0}` 的 tokens 改為參照 `{1}` 嗎？",
   "Remap tokens": "重新對應 tokens",

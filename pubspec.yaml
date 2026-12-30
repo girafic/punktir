@@ -43,6 +43,7 @@ flutter:
     - assets/gfont-files.txt
     - assets/icons/
     - assets/l10n/
+    - assets/news/
     - assets/plugins/
   fonts:
     - family: Work Sans

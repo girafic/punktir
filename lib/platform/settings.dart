@@ -131,6 +131,30 @@ class AppSettings extends ChangeNotifier {
   };
   set skippedVersion(String? value) => _put('skippedVersion', value);
 
+  /// The version whose news someone has seen, see `showNews`.
+  String? get seenVersion => switch (_values['seenVersion']) {
+    final String version => version,
+    _ => null,
+  };
+  set seenVersion(String? value) => _put('seenVersion', value);
+
+  /// Whether the app has never run here before. Other versions leave at least
+  /// one of these behind.
+  static Future<bool> isFirstStart({Directory? folder}) async {
+    final data = folder ?? await getApplicationSupportDirectory();
+    return ![
+      for (final name in const [
+        'settings.json',
+        'recent-files.json',
+        'penpot-server.json',
+        'plugins.json',
+        'fonts',
+        'kept-tabs',
+      ])
+        FileSystemEntity.typeSync('${data.path}/$name'),
+    ].any((type) => type != FileSystemEntityType.notFound);
+  }
+
   /// Recently chosen colors, the latest first.
   List<String> get recentColors => [
     if (_values['recentColors'] case final List<Object?> colors)

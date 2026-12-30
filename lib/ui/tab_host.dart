@@ -21,12 +21,14 @@ import '../platform/recent_files.dart';
 import '../platform/server_access.dart';
 import '../platform/settings.dart';
 import '../platform/shared_folder.dart';
+import '../platform/update_check.dart';
 import '../plugins/plugin_desk.dart';
 import '../plugins/plugin_shelf.dart';
 import 'canvas_menu.dart';
 import 'controls.dart';
 import 'dialogs.dart';
 import 'kept_tabs.dart';
+import 'news.dart';
 import 'shell.dart';
 import 'tab_pack.dart';
 import 'tabs.dart';
@@ -50,6 +52,7 @@ class EditorTabs extends StatefulWidget {
     this.pack,
     this.kept,
     this.sharesFolder = false,
+    this.showsNews = false,
   });
 
   final AppSettings settings;
@@ -66,6 +69,9 @@ class EditorTabs extends StatefulWidget {
   /// Whether there can be other windows with the same data folder. Tests have
   /// their own files.
   final bool sharesFolder;
+
+  /// Whether a window tells what is new after an update.
+  final bool showsNews;
 
   /// With one, the app logs in right away if it has remembered something.
   final PenpotAccounts? accounts;
@@ -190,6 +196,7 @@ class _EditorTabsState extends State<EditorTabs>
         // Only that list knows how to reach files after a restart.
         await loading;
         await _goOn();
+        _tellNews();
       });
       return;
     }
@@ -201,7 +208,20 @@ class _EditorTabsState extends State<EditorTabs>
         await _rescue(keeper);
       }
       if (mounted) unawaited(_window?.start(widget.files));
+      _tellNews();
     });
+  }
+
+  /// Only once per version. Other windows learn about it from the settings.
+  void _tellNews() {
+    final context = desk.active.navigator.currentContext;
+    if (!widget.showsNews || context == null || !context.mounted) return;
+    final settings = widget.settings;
+    final seen = settings.seenVersion;
+    if (seen != null && !isNewerVersion(kAppVersion, seen)) return;
+    settings.seenVersion = kAppVersion;
+    final news = newsSince(seen);
+    if (news.isNotEmpty) unawaited(showNews(context, news));
   }
 
   /// Desktop: opens what a crash has left behind.

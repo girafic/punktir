@@ -31,6 +31,12 @@ class UpdateCheck extends ChangeNotifier {
     '/girafic/punktir/releases/latest',
   );
 
+  /// Everything that has changed.
+  static final Uri releases = Uri.https(
+    'github.com',
+    '/girafic/punktir/releases',
+  );
+
   static const Duration _pause = Duration(days: 1);
 
   final AppSettings settings;
@@ -57,7 +63,7 @@ class UpdateCheck extends ChangeNotifier {
   /// The latest version, `null` if this is the latest one as far as anyone
   /// knows.
   String? get newer => switch (settings.latestVersion) {
-    final latest? when _isNewer(latest, current) => latest,
+    final latest? when isNewerVersion(latest, current) => latest,
     _ => null,
   };
 
@@ -132,22 +138,23 @@ class UpdateCheck extends ChangeNotifier {
   static String? versionIn(String? address) =>
       _release.firstMatch(address ?? '')?[1];
 
-  static bool _isNewer(String one, String other) {
-    List<int> parts(String version) => [
-      for (final part in version.split('.')) int.tryParse(part) ?? 0,
-    ];
-    final (a, b) = (parts(one), parts(other));
-    for (var i = 0; i < a.length || i < b.length; i++) {
-      final difference = (i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0);
-      if (difference != 0) return difference > 0;
-    }
-    return false;
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
     settings.removeListener(_onSettings);
     super.dispose();
   }
+}
+
+/// Whether the version [one] came after [other].
+bool isNewerVersion(String one, String other) {
+  List<int> parts(String version) => [
+    for (final part in version.split('.')) int.tryParse(part) ?? 0,
+  ];
+  final (a, b) = (parts(one), parts(other));
+  for (var i = 0; i < a.length || i < b.length; i++) {
+    final difference = (i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0);
+    if (difference != 0) return difference > 0;
+  }
+  return false;
 }

@@ -904,6 +904,7 @@
   "Redo": "やり直し",
   "Reference in {{0}} is not valid or is not in any active set.": "{{0}}の参照が無効か、どのアクティブなセットにも含まれていません。",
   "Relative to": "基準",
+  "Release notes": "リリースノート",
   "Reload": "ページを再読み込み",
   "Remap all tokens that use “{0}” to “{1}”?": "`{0}`を使用しているすべてのトークンを`{1}`に再マッピングしますか？",
   "Remap tokens": "トークンを再マッピング",

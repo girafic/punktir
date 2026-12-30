@@ -842,6 +842,7 @@
   "Rectangle, ellipse, paths and boolean operations count as the same type.": "מרובע, אליפסה, נתיבים ופעולות בוליאניות נחשבים לאותו הסוג.",
   "Redo": "ביצוע מחדש",
   "Relative to": "יחסי אל",
+  "Release notes": "הודעות מהדורה",
   "Reload": "ריענון העמוד",
   "Remap all tokens that use “{0}” to “{1}”?": "למפות את כל האסימונים שמשתמשים ב־`{0}` ל־`{1}`?",
   "Remap tokens": "מיפוי אסימונים מחדש",

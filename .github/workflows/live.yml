@@ -79,6 +79,12 @@ jobs:
           before=$(cksum < "$file")
           say() { echo "$1" | tee -a build/live/start.txt; }
           saved() { [ "$(cksum < "$file")" != "$before" ] && say "saved" || say "NOT saved"; }
+          # As if an older version had run here, then the news come up.
+          older() {
+            f=$(find "$1" -name settings.json -path '*unktir*' 2> /dev/null | head -1)
+            say "settings: $(cat "$f")"
+            sed -i.bak 's/"seenVersion":"[^"]*"/"seenVersion":"0.50.1"/' "$f"
+          }
           case "$TARGET" in
             linux)
               Xvfb :77 -screen 0 1600x1000x24 & sleep 2
@@ -106,6 +112,10 @@ jobs:
               shot 8-rescued
               xdotool key ctrl+s sleep 2
               shot 9-saved; saved
+              kill $app; sleep 1
+              older "$HOME/.local/share"
+              ./build/linux/x64/release/bundle/punktir >> build/live/output.txt 2>&1 & app=$!
+              sleep 9; shot 10-news-1; sleep 1; shot 10-news-2
               kill $app ;;
             windows)
               ./build/windows/x64/runner/Release/punktir.exe "$(cygpath -w "$file")" > build/live/output.txt 2>&1 & app=$!
@@ -124,6 +134,10 @@ jobs:
               shot 8-rescued; titles
               win click 525 610; win ctrl s; sleep 2
               shot 9-saved; saved
+              taskkill //IM punktir.exe //F || true
+              sleep 2; older "$(cygpath "$APPDATA")"
+              ./build/windows/x64/runner/Release/punktir.exe >> build/live/output.txt 2>&1 & app=$!
+              sleep 11; shot 10-news-1; sleep 1; shot 10-news-2
               taskkill //IM punktir.exe //F || true ;;
             macos)
               brew install -q cliclick > /dev/null 2>&1 || true

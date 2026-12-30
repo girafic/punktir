@@ -909,6 +909,7 @@
   "Redo": "Rétablir",
   "Reference in {{0}} is not valid or is not in any active set.": "La référence dans {{0}} est invalide ou ne fait partie d'aucun ensemble actif.",
   "Relative to": "Relatif à",
+  "Release notes": "Notes de version",
   "Reload": "Recharger la page",
   "Remap all tokens that use “{0}” to “{1}”?": "Remapper tous les tokens qui utilisent `{0}` à `{1}` ?",
   "Remap tokens": "Remapper les tokens",

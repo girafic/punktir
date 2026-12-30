@@ -800,6 +800,7 @@
   "Rectangle, ellipse, paths and boolean operations count as the same type.": "직사각형, 타원, 경로 및 불린 연산 항목들은 동일한 유형으로 간주됩니다.",
   "Redo": "다시 실행",
   "Relative to": "기준",
+  "Release notes": "릴리즈 노트",
   "Reload": "페이지 새로고침",
   "Remap all tokens that use “{0}” to “{1}”?": "`{0}`을 사용하는 모든 토큰을 `{1}`로 재매핑하시겠습니까?",
   "Remap tokens": "토큰 재매핑",

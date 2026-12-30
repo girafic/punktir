@@ -29,7 +29,10 @@ Future<void> main(List<String> arguments) async {
   final window = await DesktopWindow.identify();
   // Before the first frame, otherwise the dark theme flashes up.
   final settings = AppSettings.stored();
+  final isFirst = await AppSettings.isFirstStart();
   await settings.load();
+  // Nothing is new for someone who has just installed it.
+  if (isFirst) settings.seenVersion = kAppVersion;
   await L10n.use(settings.language ?? AppLanguage.forSystem());
   // For the outlines of text. The interface does not need to wait for them.
   unawaited(FontFiles.load());
@@ -46,6 +49,7 @@ Future<void> main(List<String> arguments) async {
           ? KeptTabs()
           : KeptTabs(window: window.id, known: window.known),
       sharesFolder: SharedFolder.isSupported,
+      showsNews: true,
       fonts: FontStore(),
       settings: settings,
       updates: UpdateCheck.isSupported
@@ -73,6 +77,7 @@ class EditorApp extends StatefulWidget {
     this.pack,
     this.kept,
     this.sharesFolder = false,
+    this.showsNews = false,
   });
 
   final EditorController? controller;
@@ -92,10 +97,11 @@ class EditorApp extends StatefulWidget {
   /// afterwards.
   final List<String> files;
 
-  /// See [EditorTabs.pack], [EditorTabs.kept] and [EditorTabs.sharesFolder].
+  /// See the fields of [EditorTabs] with the same names.
   final TabPack? pack;
   final KeptTabs? kept;
   final bool sharesFolder;
+  final bool showsNews;
 
   @override
   State<EditorApp> createState() => _EditorAppState();
@@ -177,6 +183,7 @@ class _EditorAppState extends State<EditorApp> {
         pack: widget.pack,
         kept: widget.kept,
         sharesFolder: widget.sharesFolder,
+        showsNews: widget.showsNews,
         settings: _settings,
       ),
     );

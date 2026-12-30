@@ -2,9 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktir/editor/editor_controller.dart';
@@ -634,10 +632,14 @@ void main() {
         await work(tester, () => offline.all.single.hasChanges);
         // Its tab was still open.
         expect(offline.all.single.isClosed, isFalse);
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        // Which file it was is noted beside the other tabs.
+        final tabs = Directory('${folder.path}/kept-tabs');
+        await work(
+          tester,
+          () => tabs
+              .listSync(recursive: true)
+              .any((it) => it.path.endsWith('1-a.tab-0/0/tab.json')),
         );
-        await tester.pump();
         await leave(tester);
 
         offline = files();

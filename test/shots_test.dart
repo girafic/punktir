@@ -195,7 +195,9 @@ void main() {
       await tester.pump();
       await shoot(tester, '1-news-${page.picture}');
       if (index > 1) continue;
-      tester.view.physicalSize = const Size(700, 900);
+      tester.view.physicalSize = index == 0
+          ? const Size(500, 800)
+          : const Size(860, 520);
       await tester.pump();
       await shoot(tester, '1-news-${page.picture}-narrow');
       tester.view.physicalSize = const Size(1280, 800);

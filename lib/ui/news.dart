@@ -172,14 +172,20 @@ class _NewsWindowState extends State<_NewsWindow> {
   );
 
   static const Size _size = Size(888, 500);
-  static const double _pictureWidth = 324;
 
   Widget _frame(BuildContext context, BoxConstraints room) {
     final colors = PpTheme.of(context).colors;
-    // On an upright tablet or in a small window the picture is on top.
-    final isWide =
-        room.maxWidth >= _size.width + 2 * Sp.xl &&
-        room.maxHeight >= _size.height + 2 * Sp.xl;
+    // Smaller windows get a smaller one. Only when it gets really narrow, the
+    // picture is on top and loses its edges.
+    final isRow = room.maxWidth >= 620;
+    final width = math.min(
+      isRow ? _size.width : 480.0,
+      room.maxWidth - 2 * Sp.xl,
+    );
+    final height = math.min(
+      isRow ? _size.height : 640.0,
+      room.maxHeight - 2 * Sp.xl,
+    );
     final (version, page) = _index < 0
         ? (widget.news.first.version, null)
         : _pages[_index];
@@ -188,7 +194,7 @@ class _NewsWindowState extends State<_NewsWindow> {
       name: '$version-${page?.picture ?? 'start'}',
     );
     final content = Padding(
-      padding: EdgeInsets.all(isWide ? 40 : Sp.xxl),
+      padding: EdgeInsets.all(width == _size.width ? 40 : Sp.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -205,10 +211,8 @@ class _NewsWindowState extends State<_NewsWindow> {
     );
     return Center(
       child: Container(
-        width: isWide ? _size.width : math.min(480, room.maxWidth - 2 * Sp.xl),
-        height: isWide
-            ? _size.height
-            : math.min(640, room.maxHeight - 2 * Sp.xl),
+        width: width,
+        height: height,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: colors.backgroundPrimary,
@@ -218,11 +222,11 @@ class _NewsWindowState extends State<_NewsWindow> {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: colors.backgroundQuaternary, width: 2),
         ),
-        child: isWide
+        child: isRow
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(width: _pictureWidth, child: picture),
+                  AspectRatio(aspectRatio: 324 / 496, child: picture),
                   Expanded(child: content),
                 ],
               )

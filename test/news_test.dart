@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,13 +53,13 @@ void main() {
           codec.dispose();
         }
       }
-      expect(
-        {
-          for (final file in Directory('assets/news').listSync())
-            file.uri.pathSegments.last.replaceAll(RegExp(r'(-still)?\.webp$'), ''),
-        },
-        names,
-      );
+      expect({
+        for (final file in Directory('assets/news').listSync())
+          file.uri.pathSegments.last.replaceAll(
+            RegExp(r'(-still)?\.webp$'),
+            '',
+          ),
+      }, names);
       // Everyone downloads them. Older versions have to go at some point.
       expect(size, lessThan(5 << 20));
     });
@@ -85,6 +86,10 @@ void main() {
   group('The window', () {
     late AppSettings settings;
     setUp(() => settings = AppSettings());
+    const onDesktop = TargetPlatformVariant({
+      TargetPlatform.linux,
+      TargetPlatform.macOS,
+    });
 
     final title = find.text('What’s new in Punktir?');
 
@@ -141,7 +146,7 @@ void main() {
 
       await start(tester);
       expect(title, findsNothing);
-    });
+    }, variant: onDesktop);
 
     testWidgets('comes after versions that did not have it', (tester) async {
       await start(tester);
@@ -149,13 +154,13 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(title, findsNothing);
-    });
+    }, variant: onDesktop);
 
     testWidgets('does not come to someone who is new', (tester) async {
       settings.seenVersion = kAppVersion;
       await start(tester);
       expect(title, findsNothing);
-    });
+    }, variant: onDesktop);
 
     testWidgets('fits into small windows, without animation too', (
       tester,
@@ -172,6 +177,6 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(button('Let’s go'), findsOneWidget);
-    });
+    }, variant: onDesktop);
   });
 }

@@ -83,7 +83,7 @@ jobs:
           older() {
             f=$(find "$1" -name settings.json -path '*unktir*' 2> /dev/null | head -1)
             say "settings: $(cat "$f")"
-            sed -i.bak 's/"seenVersion":"[^"]*"/"seenVersion":"0.50.1"/' "$f"
+            sed -i.bak 's/"seenVersion":"[^"]*"/"seenVersion":"0.50.1"/' "$f" || true
           }
           case "$TARGET" in
             linux)
@@ -184,6 +184,10 @@ jobs:
               menu 'click menu item 1 of menu 1 of menu item "Recent files" of menu 1 of menu bar item "File" of menu bar 1'; sleep 5
               say "$(window_info)"
               shot 10-recent
+              pkill Punktir || true; sleep 2
+              older "$HOME/Library/Containers/de.girafic.punktir/Data/Library/Application Support"
+              open -a "$PWD/$app" || true; sleep 8
+              shot 11-news-1; sleep 1; shot 11-news-2
               pkill Punktir || true ;;
           esac
       - name: Store the result

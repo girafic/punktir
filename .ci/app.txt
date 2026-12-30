@@ -1,0 +1,304 @@
+
+(de.girafic.punktir:8905): dbind-WARNING **: 20:38:57.360: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+(de.girafic.punktir:8905): Atk-CRITICAL **: 20:38:59.408: atk_socket_embed: assertion 'plug_id != NULL' failed
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+SERVER Signed in as Demo User 82b558cd-c662-8194-8009-2d6f7554689c
+SERVER   with a password too: right
+SERVER Projects: Personal Projects/Drafts
+SERVER CASE Move, draw, delete
+SERVER   Step 1: 1 changes, 154 ms, equal
+SERVER   Step 2: 10 changes, 68 ms, equal
+SERVER   Undone: 8 changes, 72 ms, equal
+SERVER CASE Drag a large board
+SERVER   Step 1: 352 changes, 417 ms, equal
+SERVER   Step 2: 351 changes, 215 ms, equal
+SERVER   Step 3: 1 changes, 42 ms, equal
+SERVER   Undone: 2 changes, 56 ms, equal
+SERVER CASE Plugins
+SERVER   Step 1: 22 changes, 117 ms, equal
+SERVER   Step 2: 12 changes, 52 ms, equal
+SERVER   Step 3: 12 changes, 51 ms, equal
+SERVER   Undone: 6 changes, 47 ms, equal
+SERVER CASE Move elsewhere and group
+SERVER   Step 1: 5 changes, 37 ms, equal
+SERVER   Step 2: 9 changes, 56 ms, equal
+SERVER   Step 3: 1 changes, 59 ms, equal
+SERVER   Undone: 14 changes, 41 ms, equal
+SERVER CASE Pages
+SERVER   Step 1: 46 changes, 70 ms, equal
+SERVER   Step 2: 3 changes, 40 ms, equal
+SERVER   Undone: 45 changes, 56 ms, equal
+SERVER CASE Library
+SERVER   Step 1: 15 changes, 40 ms, equal
+SERVER   Step 2: 5 changes, 44 ms, equal
+SERVER   Step 3: 4 changes, 57 ms, equal
+SERVER   Step 4: 12 changes, 63 ms, equal
+SERVER   Undone: 5 changes, 43 ms, equal
+SERVER CASE Layouts and shapes
+SERVER   Step 1: 9 changes, 32 ms, equal
+SERVER   Step 2: 3 changes, 51 ms, equal
+SERVER   Step 3: 7 changes, 46 ms, equal
+SERVER   Step 4: 3 changes, 46 ms, equal
+SERVER   Undone: 19 changes, 44 ms, equal
+SERVER CASE Text as a path
+SERVER   Step 1: 3 changes, 115 ms, equal
+SERVER   Step 2: 1 changes, 101 ms, equal
+SERVER   Step 3: 4 changes, 51 ms, equal
+SERVER   Step 4: 2 changes, 47 ms, equal
+SERVER   Undone: 8 changes, 51 ms, equal
+SERVER CASE Copies and variants
+SERVER   Step 1: 13 changes, 36 ms, equal
+SERVER   Step 2: 5 changes, 96 ms, equal
+SERVER   Step 3: 16 changes, 45 ms, equal
+SERVER   Step 4: 10 changes, 27 ms, equal
+SERVER   Undone: 7 changes, 48 ms, equal
+SERVER CASE Design tokens
+SERVER   Step 1: 0 changes, 55 ms, equal
+SERVER   Step 2: 1 changes, 63 ms, equal
+SERVER   Step 3: 0 changes, 432 ms, equal
+SERVER   Step 4: 0 changes, 63 ms, equal
+SERVER   Step 5: 0 changes, 85 ms, equal
+SERVER   Step 6: 0 changes, 57 ms, equal
+SERVER   Step 7: 0 changes, 82 ms, equal
+SERVER   Step 8: 0 changes, 90 ms, equal
+SERVER   Undone: 1 changes, 89 ms, equal
+SERVER CASE Images, SVG and name
+SERVER   Step 1: 2 changes, 132 ms, equal
+SERVER   Step 2: 8 changes, 34 ms, equal
+SERVER   Step 3: 0 changes, 61 ms, equal
+SERVER   Undone: 4 changes, 84 ms, equal
+SERVER CASE Two editors
+SERVER   new state noticed: right
+SERVER   not the own one: right
+SERVER   erkannt: The file has been changed on the server in the meantime. Everything there stays as it is.
+SERVER   overruled: {Title 2}
+SERVER   merged: right
+SERVER   Saved merged: 5 changes, 85 ms, equal
+SERVER   Undo only takes back own changes: right
+SERVER   Undone: 5 changes, 82 ms, equal
+SERVER   versions: Before the changes in the editor, Before the changes in the editor
+SERVER CASE Tokens from a library
+SERVER   own tokens: right
+SERVER   converted
+SERVER   From the library: 0 changes, 110 ms, equal
+SERVER   its tokens: right
+SERVER   Other Set: 0 changes, 48 ms, equal
+SERVER   Own again: 0 changes, 75 ms, equal
+SERVER   own again: right
+SERVER CASE Shared library
+SERVER   not shared yet: right
+SERVER   List: Check blocks, 1 components, 1 colors, 1 typographies
+SERVER   shared: right
+SERVER   linked: right
+SERVER   Color and component: 4 changes, 81 ms, equal
+SERVER   Updates after 1020 ms, loaded completely 0 times: Check blocks, 1 components, 1 colors
+SERVER   updates are offered: right
+SERVER   not taken over yet: right
+SERVER   taken over: right
+SERVER   in the copy too: right
+SERVER   Afterwards: 0 changes, 0 ms, equal
+SERVER   counts as taken over: right
+SERVER   no more updates: right
+SERVER   template known: right
+SERVER   In the library after 1121 ms, loaded completely 0 times
+SERVER   main component changed: right
+SERVER   not reloaded here: right
+SERVER   nothing to offer: right
+SERVER   Afterwards: 0 changes, 0 ms, equal
+SERVER   counts as taken over: right
+SERVER   version of the library: right
+SERVER   back too: right
+SERVER   updates again: right
+SERVER   ignored until 2026-12-30 20:39:28.095Z
+SERVER   ignored: right
+SERVER      400 link-file-to-library: {"type":"validation","code":"circular-library-reference","hint":"linking this library would create a circular dependency"}
+SERVER   not in a circle: right
+SERVER   who uses it: right
+SERVER   Unlinked: 0 changes, 0 ms, equal
+SERVER   unlinked: right
+SERVER   no longer shared: right
+SERVER CASE Versions
+SERVER   created: right
+SERVER   named and locked: right
+SERVER   unlocked: right
+SERVER   Changed: 6 changes, 76 ms, equal
+SERVER   Preview after 67 ms: equal
+SERVER   still new here: right
+SERVER   restored: right
+SERVER   after 110 ms
+SERVER   as at the beginning: right
+SERVER   in the other window too: right
+SERVER   loaded: 1 and 1 times
+SERVER   only loaded once: right
+SERVER   List: Autosaved December 30, 2026, Before the changes in the editor, Beginning
+SERVER   state before kept: right
+SERVER   it contains what is new: right
+SERVER   pinned: right
+SERVER   deleted: right
+SERVER   Afterwards: 1 changes, 21 ms, equal
+SERVER   without a message: right
+SERVER CASE Share links
+SERVER   none yet: right
+SERVER   created: right
+SERVER   http://localhost:9001/#/view?file-id=82b558cd-c662-8194-8009-2d6f964b8b89&page-id=a5b567a6-61d1-5282-8726-0cb0e9d3182b&section=interactions&index=0&share-id=30b11fbb-eb1e-4825-83d4-a10a8a4de9a6
+SERVER      404 get-view-only-bundle: {"type":"not-found","code":"object-not-found","hint":"object not found"}
+SERVER   closed without a link: right
+SERVER   with a link only the one page: right
+SERVER      404 get-view-only-bundle: {"type":"not-found","code":"object-not-found","hint":"object not found"}
+SERVER   deleted: right
+SERVER CASE SVG, drawn by Penpot
+SERVER   without references
+SERVER CASE Dashboard
+SERVER   own team: right
+SERVER   two projects: right
+SERVER   pinned: right
+SERVER   new file opens: right
+SERVER   imported: right
+SERVER   uploaded as “Demo”
+SERVER      The file has been duplicated.
+SERVER   renamed and duplicated: right
+SERVER   Thumbnail: right
+SERVER   drawn in 2737 ms
+SERVER      2 files are now in “Fair”.
+SERVER   moved: right
+SERVER   Library: right
+SERVER   its components have pictures: right
+SERVER   found: right
+SERVER   match can be opened: right
+SERVER   two teams: right
+SERVER      The project is now in “Check team”.
+SERVER   project in the other team: right
+SERVER      “New File 1” is now in “Drafts”.
+SERVER   file in the other team: right
+SERVER      The project has been duplicated.
+SERVER   project duplicated: right
+SERVER      2 files have been deleted.
+SERVER      The project has been deleted.
+SERVER   in the trash: right
+SERVER      “Check tile” has been restored.
+SERVER   back again: right
+SERVER      “Check tile (copy)” has been deleted forever.
+SERVER   gone for good: right
+SERVER   without errors: right
+SERVER CASE Team fonts
+SERVER   none yet: right
+SERVER   three read: right
+SERVER   uploaded in 4716 ms
+SERVER   two fonts, three styles: right
+SERVER   comes back as a readable file: right
+SERVER   downloads: Source Sans Pro.zip, Work Sans-400.ttf
+SERVER   download: right
+SERVER   renamed: right
+SERVER   style added: right
+SERVER      “House font check Italic” has been deleted.
+SERVER   style deleted: right
+SERVER      “House font check” has been deleted.
+SERVER   font deleted: right
+SERVER CASE Team
+SERVER   created: right
+SERVER   only me: right
+SERVER   no invitation: right
+SERVER      2 invitations have been sent.
+SERVER   two invitations: right
+SERVER   role changed: right
+SERVER   Link: right
+SERVER      The invitation has been sent again.
+SERVER   sent again: right
+SERVER      2 invitations have been revoked.
+SERVER   withdrawn: right
+SERVER   renamed: right
+SERVER   Image: right
+SERVER   no webhook: right
+SERVER      400 create-webhook: {"type":"validation","code":"webhook-validation","hint":"blocked-request:uri host could not be resolved","webhookUri":"https:\/\/punktir.invalid\/hook"}
+SERVER   webhook: Connection error, URL not reachable
+SERVER   reason for a webhook: right
+SERVER   Number: right
+SERVER      The team “Check renamed” has been deleted.
+SERVER   deleted: right
+SERVER CASE Comments
+SERVER   Account Demo User 82b558cd-c662-8194-8009-2d6f7554689c, can be mentioned: Demo User 82b558cd-c662-8194-8009-2d6f7554689c
+SERVER   created on the board: right
+SERVER   notifications: right
+SERVER   reply: right
+SERVER   resolved: right
+SERVER   In the page: {frameId: a11e3210-1ebc-5365-8789-f5af410f10f6, position: {x: 730.0, y: 40.0}}
+SERVER   Board moved: 10 changes, 99 ms, equal
+SERVER   moved along: right
+SERVER   In the page: {frameId: a11e3210-1ebc-5365-8789-f5af410f10f6, position: {x: 830.0, y: 90.0}}
+SERVER   state known: right
+SERVER   dragged freely: right
+SERVER   reply deleted: right
+SERVER   deleted: right
+SERVER CASE Upload and continue
+SERVER   file found: right
+SERVER   nothing pending: right
+SERVER   Undo: right
+SERVER   Undone: 8 changes, 66 ms, equal
+SERVER CASE Live
+SERVER   Move, draw, delete: both there: right
+SERVER   cursor: right
+SERVER   Move, draw, delete: 106, 612 ms, loaded completely 0 times, equal
+SERVER   Drag a large board: both there: right
+SERVER   Drag a large board: 106, 618, 614 ms, loaded completely 0 times, equal
+SERVER   Plugins: both there: right
+SERVER   Plugins: 103, 613, 613 ms, loaded completely 1 times, equal
+SERVER   Move elsewhere and group: both there: right
+SERVER   Move elsewhere and group: 0, 612, 612 ms, loaded completely 0 times, equal
+SERVER   Pages: both there: right
+SERVER   Pages: 104, 613 ms, loaded completely 0 times, equal
+SERVER   Library: both there: right
+SERVER   Library: 104, 613, 612, 612 ms, loaded completely 3 times, equal
+SERVER   Layouts and shapes: both there: right
+SERVER   Layouts and shapes: 103, 613, 613, 612 ms, loaded completely 0 times, equal
+SERVER   Text as a path: both there: right
+SERVER   Text as a path: 107, 612, 613, 614 ms, loaded completely 0 times, equal
+SERVER   Copies and variants: both there: right
+SERVER   Copies and variants: 104, 613, 612, 613 ms, loaded completely 2 times, equal
+SERVER   Design tokens: both there: right
+SERVER   Design tokens: 103, 612, 611, 612, 612, 612, 614, 714 ms, loaded completely 8 times, equal
+SERVER   Images, SVG and name: both there: right
+SERVER   Images, SVG and name: 103, 612, 511 ms, loaded completely 1 times, equal
+SERVER CASE Without the server
+SERVER   waits as long as it is down: right
+SERVER   sent afterwards: right
+SERVER   both are there: right
+Live connection: The server cannot be reached. Are you connected?
+Live connection: The server cannot be reached. Are you connected?
+Live connection: The server cannot be reached. Are you connected?
+SERVER   nothing sent: right
+SERVER   back after 2549 ms, [true, false]
+SERVER   Merged: 0 changes, 0 ms, equal
+SERVER   caught up: right
+SERVER CASE Several accounts
+SERVER   each with its own projects: right
+SERVER   switched: right
+SERVER   the first one is left: right
+SERVER CASE Account
+SERVER   address: right
+SERVER      Your name has been saved.
+SERVER   Name: right
+SERVER   Image: right
+SERVER   picture deleted: right
+SERVER      The notification settings have been saved.
+SERVER   Notifications: right
+SERVER   token in the list: right
+SERVER   token is valid: right
+SERVER      The access token “Check” is no longer valid.
+SERVER   token deleted: right
+SERVER      400 update-profile-password: {"type":"validation","code":"old-password-not-match"}
+SERVER      Old password is incorrect
+SERVER   wrong old password: right
+SERVER      400 update-profile-password: {"type":"validation","code":"weak-password","hint":"password must be at least 8 characters","details":["errors.weak-password.too-short"]}
+SERVER      The new password is missing: At least 8 characters.
+SERVER   weak password: right
+SERVER      The new password applies from now on.
+SERVER   password changed: right
+SERVER   new password is valid: right
+SERVER   still signed in: right
+SERVER      Your account has been deleted.
+SERVER   account deleted: right
+SERVER RESULT 26 cases, 0 with findings
+SERVER DONE

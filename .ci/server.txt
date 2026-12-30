@@ -1,0 +1,294 @@
+Signed in as Demo User 82b558cd-c662-8194-8009-2d6f7554689c
+  with a password too: right
+Projects: Personal Projects/Drafts
+CASE Move, draw, delete
+  Step 1: 1 changes, 154 ms, equal
+  Step 2: 10 changes, 68 ms, equal
+  Undone: 8 changes, 72 ms, equal
+CASE Drag a large board
+  Step 1: 352 changes, 417 ms, equal
+  Step 2: 351 changes, 215 ms, equal
+  Step 3: 1 changes, 42 ms, equal
+  Undone: 2 changes, 56 ms, equal
+CASE Plugins
+  Step 1: 22 changes, 117 ms, equal
+  Step 2: 12 changes, 52 ms, equal
+  Step 3: 12 changes, 51 ms, equal
+  Undone: 6 changes, 47 ms, equal
+CASE Move elsewhere and group
+  Step 1: 5 changes, 37 ms, equal
+  Step 2: 9 changes, 56 ms, equal
+  Step 3: 1 changes, 59 ms, equal
+  Undone: 14 changes, 41 ms, equal
+CASE Pages
+  Step 1: 46 changes, 70 ms, equal
+  Step 2: 3 changes, 40 ms, equal
+  Undone: 45 changes, 56 ms, equal
+CASE Library
+  Step 1: 15 changes, 40 ms, equal
+  Step 2: 5 changes, 44 ms, equal
+  Step 3: 4 changes, 57 ms, equal
+  Step 4: 12 changes, 63 ms, equal
+  Undone: 5 changes, 43 ms, equal
+CASE Layouts and shapes
+  Step 1: 9 changes, 32 ms, equal
+  Step 2: 3 changes, 51 ms, equal
+  Step 3: 7 changes, 46 ms, equal
+  Step 4: 3 changes, 46 ms, equal
+  Undone: 19 changes, 44 ms, equal
+CASE Text as a path
+  Step 1: 3 changes, 115 ms, equal
+  Step 2: 1 changes, 101 ms, equal
+  Step 3: 4 changes, 51 ms, equal
+  Step 4: 2 changes, 47 ms, equal
+  Undone: 8 changes, 51 ms, equal
+CASE Copies and variants
+  Step 1: 13 changes, 36 ms, equal
+  Step 2: 5 changes, 96 ms, equal
+  Step 3: 16 changes, 45 ms, equal
+  Step 4: 10 changes, 27 ms, equal
+  Undone: 7 changes, 48 ms, equal
+CASE Design tokens
+  Step 1: 0 changes, 55 ms, equal
+  Step 2: 1 changes, 63 ms, equal
+  Step 3: 0 changes, 432 ms, equal
+  Step 4: 0 changes, 63 ms, equal
+  Step 5: 0 changes, 85 ms, equal
+  Step 6: 0 changes, 57 ms, equal
+  Step 7: 0 changes, 82 ms, equal
+  Step 8: 0 changes, 90 ms, equal
+  Undone: 1 changes, 89 ms, equal
+CASE Images, SVG and name
+  Step 1: 2 changes, 132 ms, equal
+  Step 2: 8 changes, 34 ms, equal
+  Step 3: 0 changes, 61 ms, equal
+  Undone: 4 changes, 84 ms, equal
+CASE Two editors
+  new state noticed: right
+  not the own one: right
+  erkannt: The file has been changed on the server in the meantime. Everything there stays as it is.
+  overruled: {Title 2}
+  merged: right
+  Saved merged: 5 changes, 85 ms, equal
+  Undo only takes back own changes: right
+  Undone: 5 changes, 82 ms, equal
+  versions: Before the changes in the editor, Before the changes in the editor
+CASE Tokens from a library
+  own tokens: right
+  converted
+  From the library: 0 changes, 110 ms, equal
+  its tokens: right
+  Other Set: 0 changes, 48 ms, equal
+  Own again: 0 changes, 75 ms, equal
+  own again: right
+CASE Shared library
+  not shared yet: right
+  List: Check blocks, 1 components, 1 colors, 1 typographies
+  shared: right
+  linked: right
+  Color and component: 4 changes, 81 ms, equal
+  Updates after 1020 ms, loaded completely 0 times: Check blocks, 1 components, 1 colors
+  updates are offered: right
+  not taken over yet: right
+  taken over: right
+  in the copy too: right
+  Afterwards: 0 changes, 0 ms, equal
+  counts as taken over: right
+  no more updates: right
+  template known: right
+  In the library after 1121 ms, loaded completely 0 times
+  main component changed: right
+  not reloaded here: right
+  nothing to offer: right
+  Afterwards: 0 changes, 0 ms, equal
+  counts as taken over: right
+  version of the library: right
+  back too: right
+  updates again: right
+  ignored until 2026-12-30 20:39:28.095Z
+  ignored: right
+     400 link-file-to-library: {"type":"validation","code":"circular-library-reference","hint":"linking this library would create a circular dependency"}
+  not in a circle: right
+  who uses it: right
+  Unlinked: 0 changes, 0 ms, equal
+  unlinked: right
+  no longer shared: right
+CASE Versions
+  created: right
+  named and locked: right
+  unlocked: right
+  Changed: 6 changes, 76 ms, equal
+  Preview after 67 ms: equal
+  still new here: right
+  restored: right
+  after 110 ms
+  as at the beginning: right
+  in the other window too: right
+  loaded: 1 and 1 times
+  only loaded once: right
+  List: Autosaved December 30, 2026, Before the changes in the editor, Beginning
+  state before kept: right
+  it contains what is new: right
+  pinned: right
+  deleted: right
+  Afterwards: 1 changes, 21 ms, equal
+  without a message: right
+CASE Share links
+  none yet: right
+  created: right
+  http://localhost:9001/#/view?file-id=82b558cd-c662-8194-8009-2d6f964b8b89&page-id=a5b567a6-61d1-5282-8726-0cb0e9d3182b&section=interactions&index=0&share-id=30b11fbb-eb1e-4825-83d4-a10a8a4de9a6
+     404 get-view-only-bundle: {"type":"not-found","code":"object-not-found","hint":"object not found"}
+  closed without a link: right
+  with a link only the one page: right
+     404 get-view-only-bundle: {"type":"not-found","code":"object-not-found","hint":"object not found"}
+  deleted: right
+CASE SVG, drawn by Penpot
+  without references
+CASE Dashboard
+  own team: right
+  two projects: right
+  pinned: right
+  new file opens: right
+  imported: right
+  uploaded as “Demo”
+     The file has been duplicated.
+  renamed and duplicated: right
+  Thumbnail: right
+  drawn in 2737 ms
+     2 files are now in “Fair”.
+  moved: right
+  Library: right
+  its components have pictures: right
+  found: right
+  match can be opened: right
+  two teams: right
+     The project is now in “Check team”.
+  project in the other team: right
+     “New File 1” is now in “Drafts”.
+  file in the other team: right
+     The project has been duplicated.
+  project duplicated: right
+     2 files have been deleted.
+     The project has been deleted.
+  in the trash: right
+     “Check tile” has been restored.
+  back again: right
+     “Check tile (copy)” has been deleted forever.
+  gone for good: right
+  without errors: right
+CASE Team fonts
+  none yet: right
+  three read: right
+  uploaded in 4716 ms
+  two fonts, three styles: right
+  comes back as a readable file: right
+  downloads: Source Sans Pro.zip, Work Sans-400.ttf
+  download: right
+  renamed: right
+  style added: right
+     “House font check Italic” has been deleted.
+  style deleted: right
+     “House font check” has been deleted.
+  font deleted: right
+CASE Team
+  created: right
+  only me: right
+  no invitation: right
+     2 invitations have been sent.
+  two invitations: right
+  role changed: right
+  Link: right
+     The invitation has been sent again.
+  sent again: right
+     2 invitations have been revoked.
+  withdrawn: right
+  renamed: right
+  Image: right
+  no webhook: right
+     400 create-webhook: {"type":"validation","code":"webhook-validation","hint":"blocked-request:uri host could not be resolved","webhookUri":"https:\/\/punktir.invalid\/hook"}
+  webhook: Connection error, URL not reachable
+  reason for a webhook: right
+  Number: right
+     The team “Check renamed” has been deleted.
+  deleted: right
+CASE Comments
+  Account Demo User 82b558cd-c662-8194-8009-2d6f7554689c, can be mentioned: Demo User 82b558cd-c662-8194-8009-2d6f7554689c
+  created on the board: right
+  notifications: right
+  reply: right
+  resolved: right
+  In the page: {frameId: a11e3210-1ebc-5365-8789-f5af410f10f6, position: {x: 730.0, y: 40.0}}
+  Board moved: 10 changes, 99 ms, equal
+  moved along: right
+  In the page: {frameId: a11e3210-1ebc-5365-8789-f5af410f10f6, position: {x: 830.0, y: 90.0}}
+  state known: right
+  dragged freely: right
+  reply deleted: right
+  deleted: right
+CASE Upload and continue
+  file found: right
+  nothing pending: right
+  Undo: right
+  Undone: 8 changes, 66 ms, equal
+CASE Live
+  Move, draw, delete: both there: right
+  cursor: right
+  Move, draw, delete: 106, 612 ms, loaded completely 0 times, equal
+  Drag a large board: both there: right
+  Drag a large board: 106, 618, 614 ms, loaded completely 0 times, equal
+  Plugins: both there: right
+  Plugins: 103, 613, 613 ms, loaded completely 1 times, equal
+  Move elsewhere and group: both there: right
+  Move elsewhere and group: 0, 612, 612 ms, loaded completely 0 times, equal
+  Pages: both there: right
+  Pages: 104, 613 ms, loaded completely 0 times, equal
+  Library: both there: right
+  Library: 104, 613, 612, 612 ms, loaded completely 3 times, equal
+  Layouts and shapes: both there: right
+  Layouts and shapes: 103, 613, 613, 612 ms, loaded completely 0 times, equal
+  Text as a path: both there: right
+  Text as a path: 107, 612, 613, 614 ms, loaded completely 0 times, equal
+  Copies and variants: both there: right
+  Copies and variants: 104, 613, 612, 613 ms, loaded completely 2 times, equal
+  Design tokens: both there: right
+  Design tokens: 103, 612, 611, 612, 612, 612, 614, 714 ms, loaded completely 8 times, equal
+  Images, SVG and name: both there: right
+  Images, SVG and name: 103, 612, 511 ms, loaded completely 1 times, equal
+CASE Without the server
+  waits as long as it is down: right
+  sent afterwards: right
+  both are there: right
+  nothing sent: right
+  back after 2549 ms, [true, false]
+  Merged: 0 changes, 0 ms, equal
+  caught up: right
+CASE Several accounts
+  each with its own projects: right
+  switched: right
+  the first one is left: right
+CASE Account
+  address: right
+     Your name has been saved.
+  Name: right
+  Image: right
+  picture deleted: right
+     The notification settings have been saved.
+  Notifications: right
+  token in the list: right
+  token is valid: right
+     The access token “Check” is no longer valid.
+  token deleted: right
+     400 update-profile-password: {"type":"validation","code":"old-password-not-match"}
+     Old password is incorrect
+  wrong old password: right
+     400 update-profile-password: {"type":"validation","code":"weak-password","hint":"password must be at least 8 characters","details":["errors.weak-password.too-short"]}
+     The new password is missing: At least 8 characters.
+  weak password: right
+     The new password applies from now on.
+  password changed: right
+  new password is valid: right
+  still signed in: right
+     Your account has been deleted.
+  account deleted: right
+RESULT 26 cases, 0 with findings
+DONE

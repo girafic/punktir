@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -649,10 +650,12 @@ void main() {
         offline = files();
         controller = await start(tester, offline, kept: window('3-c'));
         await work(tester, () => sees('Your unsaved changes are back.'));
-        AppExitResponse? answer;
-        tester.binding.handleRequestAppExit().then((it) => answer = it);
+        ui.AppExitResponse? answer;
+        unawaited(
+          tester.binding.handleRequestAppExit().then((it) => answer = it),
+        );
         await work(tester, () => answer != null);
-        expect(answer, AppExitResponse.exit);
+        expect(answer, ui.AppExitResponse.exit);
         expect(offline.all.single.isClosed, isTrue);
         await leave(tester);
 

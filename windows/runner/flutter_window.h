@@ -9,6 +9,8 @@
 #include <shellapi.h>
 
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "plugin_page.h"
 #include "win32_window.h"
@@ -44,6 +46,14 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<PluginPages> plugin_pages_;
 
   void HandleDrop(HWND hwnd, HDROP drop);
+
+  // Opens |files| that another start of the app has handed over, and brings the
+  // window to the front.
+  void TakeFiles(HWND hwnd, const std::vector<std::string>& files);
+
+  // Whether Dart listens. Until then, files wait here.
+  bool is_ready_ = false;
+  flutter::EncodableList waiting_;
 
   // Fills the screen or restores the window.
   void SetFull(bool full);

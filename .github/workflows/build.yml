@@ -45,7 +45,8 @@ jobs:
         if: matrix.target == 'linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev libgl1-mesa-dri xvfb
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev libgl1-mesa-dri xvfb rpm \
+            openbox wmctrl dbus-x11 desktop-file-utils libglib2.0-bin
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -57,28 +58,12 @@ jobs:
             android) flutter build apk --release ;;
             *) flutter build ${{ matrix.target }} --release ;;
           esac
+      # Not every Windows of GitHub has it.
+      - name: Inno Setup
+        if: matrix.target == 'windows'
+        run: ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" || choco install innosetup -y --no-progress
       - name: Pack
-        run: |
-          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
-          mkdir -p out
-          notices() { gzip -dc < "$1/flutter_assets/NOTICES.Z" > "$2/LICENSES.txt"; }
-          case "${{ matrix.target }}" in
-            android)
-              cp build/app/outputs/flutter-apk/app-release.apk "out/punktir-$version-android.apk" ;;
-            linux)
-              cp -r build/linux/x64/release/bundle punktir
-              notices punktir/data punktir
-              tar czf "out/punktir-$version-linux-x64.tar.gz" punktir ;;
-            windows)
-              cp -r build/windows/x64/runner/Release Punktir
-              notices Punktir/data Punktir
-              7z a -bso0 "out/punktir-$version-windows-x64.zip" Punktir ;;
-            macos)
-              app=build/macos/Build/Products/Release/Punktir.app
-              codesign --verify --deep --strict "$app"
-              bash tool/dmg/build.sh "$app" out ;;
-          esac
-          ls -l out
+        run: bash tool/pack.sh ${{ matrix.target }}
       - name: Start what was packed
         if: matrix.target != 'android'
         run: |
@@ -103,6 +88,11 @@ jobs:
               open Punktir.app; sleep 12; pgrep -x Punktir ;;
           esac
           cat output.txt 2>/dev/null || true
+      - name: Install what was packed
+        if: matrix.target == 'linux' || matrix.target == 'windows'
+        run: |
+          pkill -x punktir || taskkill //IM punktir.exe //F || true
+          bash tool/live/packages.sh ${{ matrix.target }}
       # iOS is only compiled, there is no signature to install it.
       - name: Build for iOS
         if: matrix.target == 'macos' && !inputs.release

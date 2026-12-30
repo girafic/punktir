@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "handover.h"
 #include "plugin_page.h"
 
 struct _MyApplication {
@@ -13,6 +14,8 @@ struct _MyApplication {
   GtkWindow* window;
   FlMethodChannel* channel;
   FlMethodChannel* clipboard;
+  // Files that came before Dart listens. nullptr as soon as it does.
+  FlValue* waiting;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -29,9 +32,13 @@ static void method_call_cb(FlMethodChannel* channel, FlMethodCall* call,
   MyApplication* self = MY_APPLICATION(user_data);
   const gchar* name = fl_method_call_get_name(call);
   if (g_strcmp0(name, "ready") == 0) {
-    // Files from the start are already in the arguments of main().
-    g_autoptr(FlValue) none = fl_value_new_list();
-    fl_method_call_respond_success(call, none, nullptr);
+    // Files from the start are already in the arguments of main(). These came
+    // right after it.
+    g_autoptr(FlValue) waiting = self->waiting != nullptr
+                                     ? self->waiting
+                                     : fl_value_new_list();
+    self->waiting = nullptr;
+    fl_method_call_respond_success(call, waiting, nullptr);
   } else if (g_strcmp0(name, "window") == 0) {
     FlValue* values = fl_method_call_get_args(call);
     FlValue* title = fl_value_lookup_string(values, "title");
@@ -214,6 +221,19 @@ static void drag_data_received_cb(GtkWidget* widget, GdkDragContext* context,
                                   nullptr, nullptr);
 }
 
+// Another start of the app has handed over files.
+static void files_received_cb(FlValue* paths, gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  g_autoptr(FlValue) arguments = fl_value_new_map();
+  fl_value_set_string(arguments, "paths", paths);
+  if (self->waiting != nullptr) {
+    fl_value_append(self->waiting, arguments);
+  } else {
+    fl_method_channel_invoke_method(self->channel, "files", arguments, nullptr,
+                                    nullptr, nullptr);
+  }
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -285,6 +305,7 @@ static void my_application_activate(GApplication* application) {
   gtk_drag_dest_add_uri_targets(GTK_WIDGET(view));
   g_signal_connect(view, "drag-data-received",
                    G_CALLBACK(drag_data_received_cb), self);
+  handover_start(window, files_received_cb, self);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -296,6 +317,12 @@ static gboolean my_application_local_command_line(GApplication* application,
   MyApplication* self = MY_APPLICATION(application);
   // Strip out the first argument as it is the binary name.
   self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
+
+  // If the app is already running, files open there.
+  if (hand_over(self->dart_entrypoint_arguments)) {
+    *exit_status = 0;
+    return TRUE;
+  }
 
   g_autoptr(GError) error = nullptr;
   if (!g_application_register(application, nullptr, &error)) {
@@ -334,6 +361,7 @@ static void my_application_dispose(GObject* object) {
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_object(&self->channel);
   g_clear_object(&self->clipboard);
+  g_clear_pointer(&self->waiting, fl_value_unref);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
@@ -346,7 +374,9 @@ static void my_application_class_init(MyApplicationClass* klass) {
   G_OBJECT_CLASS(klass)->dispose = my_application_dispose;
 }
 
-static void my_application_init(MyApplication* self) {}
+static void my_application_init(MyApplication* self) {
+  self->waiting = fl_value_new_list();
+}
 
 MyApplication* my_application_new() {
   // Set the program name to the application ID, which helps various systems

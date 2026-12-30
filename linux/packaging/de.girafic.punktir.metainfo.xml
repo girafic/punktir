@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For app stores such as GNOME Software and Discover. -->
+<component type="desktop-application">
+  <id>de.girafic.punktir</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-2.0</project_license>
+  <name>Punktir</name>
+  <summary>Open, edit and save Penpot files</summary>
+  <summary xml:lang="de">Penpot-Dateien öffnen, bearbeiten und speichern</summary>
+  <developer id="de.girafic">
+    <name>girafic</name>
+  </developer>
+  <description>
+    <p>Punktir is a native editor for the files of Penpot, the open design tool. It works offline on your device, or connected to a Penpot server together with others.</p>
+    <p>It is an independent project and not made by the makers of Penpot.</p>
+    <p xml:lang="de">Punktir ist ein nativer Editor für die Dateien von Penpot, dem offenen Design-Werkzeug. Es arbeitet offline auf deinem Gerät oder zusammen mit anderen auf einem Penpot-Server.</p>
+    <p xml:lang="de">Es ist ein eigenständiges Projekt und stammt nicht von den Machern von Penpot.</p>
+  </description>
+  <launchable type="desktop-id">de.girafic.punktir.desktop</launchable>
+  <url type="homepage">https://github.com/girafic/punktir</url>
+  <url type="bugtracker">https://github.com/girafic/punktir/issues</url>
+  <url type="vcs-browser">https://github.com/girafic/punktir</url>
+  <provides>
+    <binary>punktir</binary>
+    <mediatype>application/penpot</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <url>https://github.com/girafic/punktir/releases/tag/v@VERSION@</url>
+    </release>
+  </releases>
+</component>

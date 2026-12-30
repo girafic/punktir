@@ -3,6 +3,7 @@
 #   powershell -File tool/live/windows.ps1 shot build/live/1.png
 #   powershell -File tool/live/windows.ps1 click 500 500
 #   powershell -File tool/live/windows.ps1 ctrl a
+#   powershell -File tool/live/windows.ps1 key '{ENTER}'
 #   powershell -File tool/live/windows.ps1 titles
 param([string]$action, [string]$a, [string]$b)
 
@@ -41,6 +42,11 @@ switch ($action) {
       Start-Sleep -Milliseconds 50
     }
     Start-Sleep -Seconds 1
+  }
+  'key' {
+    # For everything but the app, see above.
+    [System.Windows.Forms.SendKeys]::SendWait($a)
+    Start-Sleep -Milliseconds 500
   }
   'titles' {
     Get-Process punktir -ErrorAction SilentlyContinue | ForEach-Object { "Window: $($_.MainWindowTitle)" }

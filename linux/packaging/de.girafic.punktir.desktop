@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Punktir
+GenericName=Design Editor
+GenericName[de]=Design-Editor
+Comment=Open, edit and save Penpot files
+Comment[de]=Penpot-Dateien öffnen, bearbeiten und speichern
+Exec=punktir %F
+Icon=de.girafic.punktir
+Terminal=false
+StartupNotify=true
+StartupWMClass=de.girafic.punktir
+Categories=Graphics;VectorGraphics;
+Keywords=Penpot;Design;Prototype;UI;UX;SVG;
+MimeType=application/penpot;
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Name[de]=Neues Fenster
+Exec=punktir

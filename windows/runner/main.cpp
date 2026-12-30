@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "flutter_window.h"
+#include "handover.h"
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -19,10 +20,19 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
-  flutter::DartProject project(L"data");
-
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
+
+  // If the app is already running, files open there.
+  StartTurn turn;
+  if (HandOver(command_line_arguments)) {
+    turn.Done();
+    ::CoUninitialize();
+    return EXIT_SUCCESS;
+  }
+  MarkAsRunning();
+
+  flutter::DartProject project(L"data");
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
@@ -44,6 +54,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
+  // From now on, others find this window. What they send waits for the loop.
+  turn.Done();
 
   ::MSG msg;
   while (::GetMessage(&msg, nullptr, 0, 0)) {

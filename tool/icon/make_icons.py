@@ -112,6 +112,28 @@ def main() -> None:
     )
 
     save(ROUNDED, 256, "linux/runner/resources/app_icon.png")
+    for size in (16, 24, 32, 48, 64, 128, 256, 512):
+        save(ROUNDED, size, f"linux/packaging/icons/{size}.png")
+
+    installer()
+
+
+def installer() -> None:
+    """The two pictures of the installer for Windows, for screens of 100, 150 and
+    200 %: beside the last page, and in the corner of the others."""
+    folder = ROOT / "windows/installer"
+    for scale in (1, 1.5, 2):
+        width, height = round(164 * scale), round(314 * scale)
+        size = round(96 * scale)
+        image = Image.new("RGB", (width, height), "#18181A")
+        logo = render(ROUNDED, size)
+        image.paste(logo, ((width - size) // 2, (height - size) // 2), logo)
+        image.save(folder / f"side-{round(100 * scale)}.bmp")
+        size = round(55 * scale)
+        image = Image.new("RGB", (size, size), "white")
+        logo = render(ROUNDED, size)
+        image.paste(logo, (0, 0), logo)
+        image.save(folder / f"corner-{round(100 * scale)}.bmp")
 
 
 if __name__ == "__main__":

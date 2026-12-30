@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Teaches Linux what a .penpot file is. Penpot calls the type that way too. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/penpot">
+    <comment>Penpot file</comment>
+    <comment xml:lang="de">Penpot-Datei</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="de.girafic.punktir"/>
+    <glob pattern="*.penpot"/>
+  </mime-type>
+</mime-info>

@@ -6,6 +6,7 @@
 #include <string>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "handover.h"
 #include "image_clipboard.h"
 #include "utils.h"
 
@@ -40,8 +41,11 @@ bool FlutterWindow::OnCreate() {
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                  result) {
         if (call.method_name() == "ready") {
-          // Files from the start are already in the arguments of main().
-          result->Success(flutter::EncodableValue(flutter::EncodableList{}));
+          // Files from the start are already in the arguments of main(). These
+          // came right after it.
+          is_ready_ = true;
+          result->Success(flutter::EncodableValue(waiting_));
+          waiting_.clear();
         } else if (call.method_name() == "window") {
           if (const auto* values =
                   std::get_if<flutter::EncodableMap>(call.arguments())) {
@@ -79,6 +83,26 @@ bool FlutterWindow::OnCreate() {
   flutter_controller_->ForceRedraw();
 
   return true;
+}
+
+void FlutterWindow::TakeFiles(HWND hwnd, const std::vector<std::string>& files) {
+  flutter::EncodableList paths;
+  for (const std::string& file : files) {
+    paths.push_back(flutter::EncodableValue(file));
+  }
+  const flutter::EncodableValue values(flutter::EncodableMap{
+      {flutter::EncodableValue("paths"), flutter::EncodableValue(paths)},
+  });
+  if (channel_ && is_ready_) {
+    channel_->InvokeMethod("files",
+                           std::make_unique<flutter::EncodableValue>(values));
+  } else {
+    waiting_.push_back(values);
+  }
+  // Before the first frame it is still hidden, and comes by itself.
+  if (!::IsWindowVisible(hwnd)) return;
+  if (::IsIconic(hwnd)) ::ShowWindow(hwnd, SW_RESTORE);
+  ::SetForegroundWindow(hwnd);
 }
 
 void FlutterWindow::HandleDrop(HWND hwnd, HDROP drop) {
@@ -158,6 +182,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_DROPFILES:
       HandleDrop(hwnd, reinterpret_cast<HDROP>(wparam));
       return 0;
+    case WM_COPYDATA:
+      if (const auto files =
+              FilesIn(reinterpret_cast<const COPYDATASTRUCT*>(lparam))) {
+        TakeFiles(hwnd, *files);
+        return TRUE;
+      }
+      break;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;

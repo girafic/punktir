@@ -4,7 +4,8 @@ name: Live run
 # ci-live-<system>. Only on request: [live linux], [live windows],
 # [live macos] or [live android] in the commit message. With [app only] the long
 # test is skipped and only the finished app starts. With [clipboard] or
-# [plugins] only that test runs.
+# [plugins] only that test runs, with [packages] the installers for Linux and
+# Windows are built and tried.
 on:
   push:
     branches-ignore: [ci-result, 'ci-live-*']
@@ -25,7 +26,8 @@ jobs:
         if: env.TARGET == 'linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri imagemagick openbox wmctrl xdotool
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri imagemagick openbox wmctrl xdotool \
+            rpm dbus-x11 desktop-file-utils appstream libglib2.0-bin
           # For plugins. What it recommends would answer for a desktop that is
           # not there, and the app would wait for that.
           sudo apt-get install -yq --no-install-recommends libwebkit2gtk-4.1-0
@@ -35,7 +37,7 @@ jobs:
           cache: true
       - name: Operate and draw
         id: test
-        if: ${{ !contains(github.event.head_commit.message, '[app only]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[app only]') && !contains(github.event.head_commit.message, '[packages]') }}
         continue-on-error: true
         env: { MESSAGE: "${{ github.event.head_commit.message }}" }
         run: |
@@ -67,7 +69,7 @@ jobs:
       - name: Start the finished app
         id: start
         env: { MESSAGE: "${{ github.event.head_commit.message }}" }
-        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[clipboard]') && !contains(github.event.head_commit.message, '[plugins]') && !contains(github.event.head_commit.message, '[packages]') }}
         continue-on-error: true
         run: |
           mkdir -p build/live
@@ -204,12 +206,29 @@ jobs:
               say "settings: $(cat "$f")"
               pkill Punktir || true ;;
           esac
+      - name: Build, install and remove the packages
+        id: packages
+        if: contains(github.event.head_commit.message, '[packages]')
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p build/live
+          if [ "$TARGET" = windows ]; then
+            ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" || choco install innosetup -y --no-progress
+          fi
+          flutter build $TARGET --release 2>&1 | tail -40 | tee build/live/build.txt
+          bash tool/pack.sh $TARGET 2>&1 | tee build/live/pack.txt
+          bash tool/live/packages.sh $TARGET build/live 2>&1 | tee build/live/packages.txt || failed=1
+          if [ "$TARGET" = linux ]; then
+            bash tool/live/distros.sh 2>&1 | tee build/live/distros.txt || failed=1
+          fi
+          exit ${failed:-0}
       - name: Store the result
         if: always()
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          echo "$GITHUB_SHA test=${{ steps.test.outcome }} start=${{ steps.start.outcome }}" > build/live/status.txt
+          echo "$GITHUB_SHA test=${{ steps.test.outcome }} start=${{ steps.start.outcome }} packages=${{ steps.packages.outcome }}" > build/live/status.txt
           git checkout -q --orphan live && git rm -rfq --cached .
           git add -f build/live && git commit -qm "Live run $TARGET for $GITHUB_SHA"
           git push -f origin HEAD:refs/heads/ci-live-$TARGET

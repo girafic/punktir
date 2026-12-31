@@ -36,6 +36,7 @@ print(base64.b64encode(key.public_key().public_bytes(s.Encoding.Raw, s.PublicFor
 PY
 )
 public=$(tr -d '\r' <<< "$public")
+say "The public key: $public"
 feed="http://127.0.0.1:$port/appcast.xml"
 version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
 "$python" -m http.server $port --bind 127.0.0.1 --directory "$work/site" > "$work/server.txt" 2>&1 & server=$!
@@ -86,10 +87,10 @@ if [ "$target" = macos ]; then
   waits() { pgrep -fl "Sparkle|Autoupdate|Updater.app"; }
   install() { quit; within 20 gone || true; rm -rf "$app"; ditto "$built" "$app"; }
   title() { osascript -e 'tell application "System Events" to tell process "Punktir" to get {name, position, size} of window 1' 2>&1; }
-  dump() { log show --last "$1" --style compact --predicate 'process == "Punktir" OR process == "Autoupdate" OR process == "Updater" OR process CONTAINS "Installer"' 2>/dev/null | grep -i "update\|sparkle\|error" | grep -v "com.apple" | tail -40 || true; }
+  dump() { log show --last "$1" --style compact --predicate 'process == "Punktir" OR process == "Autoupdate" OR process == "Updater" OR process CONTAINS "Installer"' 2>/dev/null | grep -i "update\|sparkle\|error" | grep -v "com.apple\|Metal\|libCore\|libMobile" | tail -40 || true; }
 
   install
-  open -a "$app"; within 90 test -f "$data/settings.json" || true; sleep 10; quit; within 20 gone || true
+  open -a "$app"; within 90 test -f "$data/settings.json" || true; sleep 10; shot 0-first; quit; within 20 gone || true
   settings "$data/settings.json"
   open -a "$app" "$work/Home.penpot"
   check "it loads the new version by itself" 'within 150 waits'
@@ -118,6 +119,8 @@ if [ "$target" = macos ]; then
   check "with the file from before" 'title | grep -q "Home\|Demo"'
   dump 4m
   quit
+  sleep 5
+  cp ~/Library/Logs/DiagnosticReports/Punktir* "$pictures/" 2> /dev/null && say "It has crashed." || true
 else
   flutter build windows --release "--dart-define=UPDATE_KEY=$public" "--dart-define=UPDATE_FEED=$feed" 2>&1 | tail -30
   rm -rf out && bash tool/pack.sh windows

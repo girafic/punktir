@@ -68,6 +68,21 @@ List<News> get allNews => [
           'In the settings you can choose that Punktir does it without asking.',
         ),
       ),
+      NewsPage(
+        picture: 'tapped',
+        title: tr('Files open from other apps on Android'),
+        text: tr(
+          'Tap a .penpot file in the app for files, in a mail or among the '
+          'downloads, and it opens in Punktir.',
+        ),
+        points: [
+          tr('You can also share a file with Punktir from another app.'),
+          tr(
+            'Files on the device are saved where they are. With an attachment, '
+            'Punktir asks for a place.',
+          ),
+        ],
+      ),
     ],
   ),
   News(

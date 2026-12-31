@@ -213,12 +213,12 @@ def shows(*words):
 
 
 def named(source, target):
-    """The demo with a name of its own in the file, to tell them apart."""
+    """The demo with another name inside, to tell them apart."""
     with zipfile.ZipFile("assets/demo.penpot") as old, zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as new:
         for entry in old.namelist():
             data = old.read(entry)
-            if re.fullmatch(r"files/[^/]+\.json", entry):
-                data = json.dumps({**json.loads(data), "name": target}).encode()
+            if entry == "manifest.json" or re.fullmatch(r"files/[^/]+\.json", entry):
+                data = data.replace(b'"Demo"', json.dumps(target).encode())
             new.writestr(entry, data)
 
 
@@ -278,9 +278,9 @@ check("opens what another app shares", shows("Shared"))
 check("there is still only one of it", windows() == 1)
 
 say(shell(f"{VIEW} -t application/zip -d {address('Photos.zip')}").strip())
-time.sleep(6)
+time.sleep(1)
 shot("17-other")
-check("says that a ZIP is something else", shows("Not a .penpot") or shows("Keine .penpot"))
+check("says that a ZIP is something else", shows("Not a .penpot"))
 
 # Back from the list of recent apps, nothing opens by itself.
 shell("input keyevent KEYCODE_HOME")

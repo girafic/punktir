@@ -8,6 +8,7 @@ Punktir follows Penpot 2.20.0.
 - “Install new versions automatically” in the settings does that without asking. It is off until you turn it on.
 - Every update is signed, and Punktir only takes those with the right signature.
 - On Linux, on Android and with the ZIP for Windows, “Download” still opens the page of the release.
+- Android: `.penpot` files open from other apps, for example from the app for files, a mail or the downloads. You can also share them with Punktir.
 
 ## 0.54.0
 

@@ -107,7 +107,7 @@ Bug reports, translations and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.m
 
 **Files**
 - The compact binfile layout (manifest versions 2 and 3) and the old binfile-v1 are refused with a message.
-- Android: `.penpot` files cannot be opened from other apps yet, only with “Open file”.
+- Android does not know `.penpot` files, and other apps often call them ZIP archives. So Android offers Punktir for real ZIP archives too, and Punktir then says that it is something else.
 
 ## License
 

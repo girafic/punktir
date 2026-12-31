@@ -72,3 +72,40 @@ scenes.install = {
       bar + check;
   },
 };
+
+// A finger taps a file in the list of another app, and it opens.
+scenes.tapped = {
+  seconds: 5.8, still: 3.4,
+  draw(t) {
+    const come = ease(part(t, 0.4, 1.2)), leave = ease(part(t, 1.8, 2.4));
+    const grow = ease(part(t, 1.55, 2.15)) * (1 - ease(part(t, 5.0, 5.5)));
+    const press = part(t, 1.25, 1.75);
+    const screen = { x: 56, y: 92, w: 212, h: 300 };
+    const row = (i, icon, width) => {
+      const y = screen.y + 26 + i * 62, hit = i === 1 && t > 1.3 && t < 5.4;
+      return box(screen.x + 14, y, screen.w - 28, 50, 11, `fill="${hit ? C.mint : C.sand}"`) + icon(screen.x + 40, y + 25) +
+        box(screen.x + 68, y + 14, width, 8, 4, `fill="${C.ink}" fill-opacity="0.75"`) + box(screen.x + 68, y + 29, width * 0.55, 7, 3.5, `fill="${C.ink}" fill-opacity="0.3"`);
+    };
+    const picture = (x, y) => box(x - 14, y - 12, 28, 24, 6, `fill="${C.blue}"`) + `<path d="M${x - 9} ${y + 7}L${x - 2} ${y - 3}L${x + 3} ${y + 3}L${x + 6} ${y}L${x + 10} ${y + 7}Z" fill="${C.paper}"/>`;
+    const text = (x, y) => box(x - 11, y - 14, 22, 28, 5, `fill="${C.violet}"`) + [-6, 0, 6].map((d) => box(x - 6, y + d - 1.5, 12, 3, 1.5, `fill="${C.paper}"`)).join('');
+    const own = (x, y) => at(x, y, logo(32));
+    const rows = row(0, picture, 92) + row(1, own, 76) + row(2, text, 100) + row(3, picture, 66);
+    // The file grows out of its row until it fills the screen.
+    const from = { x: screen.x + 14, y: screen.y + 88, w: screen.w - 28, h: 50 };
+    const [x, y, w, h] = ['x', 'y', 'w', 'h'].map((k) => mix(from[k], screen[k], grow));
+    const pop = (start) => back(part(t, start, start + 0.45));
+    const drawing = at(118, 176, `<circle r="38" fill="${C.red}"/>`, { scale: pop(2.2) }) +
+      at(202, 188, box(-34, -34, 68, 68, 10, `fill="${C.yellow}"`), { scale: pop(2.4) }) +
+      at(160, 300, `<path d="M0 -44L56 40H-56Z" fill="${C.violet}" stroke="${C.violet}" stroke-width="12" stroke-linejoin="round"/>`, { scale: pop(2.6) }) +
+      at(162, 242, `<rect x="-88" y="-122" width="176" height="244" rx="16" ${dots(6, C.ink, 2.4, -t * 12)}/>`, { opacity: part(t, 2.9, 3.2) });
+    const file = grow > 0 ? `<clipPath id="open">${box(x, y, w, h, 12)}</clipPath><g clip-path="url(#open)">${box(x, y, w, h, 12, `fill="${C.mint}"`)}
+      ${box(x, y, w, h, 12, `fill="${C.paper}" fill-opacity="${grow}"`)}<g opacity="${ease(part(grow, 0.6, 1))}">${drawing}</g></g>` : '';
+    const ring = press > 0 && press < 1 ? `<circle cx="196" cy="206" r="${mix(12, 44, out(press))}" fill="none" stroke="${C.ink}" stroke-width="${5 * (1 - press)}"/>` : '';
+    const finger = at(mix(300, 196, come) + 110 * leave, mix(470, 206, come) + 250 * leave,
+      `<circle r="21" fill="${C.ink}" fill-opacity="0.82"/><circle r="21" fill="none" stroke="${C.paper}" stroke-width="4"/>`,
+      { scale: 1 - 0.22 * Math.sin(Math.PI * clamp((t - 1.15) / 0.35)), opacity: come * (1 - leave) });
+    return box(0, 0, W, H, 0, `fill="${C.orange}"`) +
+      box(40, 62, 244, 360, 26, `fill="${C.ink}"`) + box(screen.x, screen.y, screen.w, screen.h, 12, `fill="${C.paper}"`) +
+      `<circle cx="162" cy="77" r="4" fill="${C.slate}"/>` + rows + file + ring + finger;
+  },
+};

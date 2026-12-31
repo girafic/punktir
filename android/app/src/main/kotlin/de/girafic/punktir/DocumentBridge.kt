@@ -2,6 +2,7 @@ package de.girafic.punktir
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -13,7 +14,8 @@ import java.io.FileNotFoundException
 import java.util.concurrent.Executors
 
 /**
- * Files from the device or a cloud storage. They stay where they are, so saving writes there too.
+ * Files from the device, a cloud storage or another app. They stay where they are, so saving writes
+ * there too.
  *
  * The counterpart is lib/platform/documents.dart. A location is the address of the file, followed
  * by its folder and name, which the address does not always tell:
@@ -35,15 +37,61 @@ class DocumentBridge(private val activity: Activity) : MethodChannel.MethodCallH
     /** Waits for what is chosen in the dialog of the system, `null` when canceled. */
     private var waiting: ((Intent?) -> Unit)? = null
 
+    private var channel: MethodChannel? = null
+
+    /** What other apps have handed over, until the interface is ready for it. */
+    private var early: MutableList<String>? = mutableListOf()
+
+    fun attach(channel: MethodChannel) {
+        this.channel = channel
+        channel.setMethodCallHandler(this)
+    }
+
+    /** Someone has opened files with this app elsewhere, or shared them with it. */
+    fun receive(intent: Intent) {
+        // Apps only reach the files of others through such addresses. And this one shall not open
+        // its own data because someone else says so.
+        val uris = urisOf(intent)
+            .filter { it.scheme == "content" && it.authority?.startsWith(activity.packageName) != true }
+        if (uris.isEmpty()) return
+        worker.execute {
+            val locations = uris.map { keep(it, intent); locationOf(it) }
+            activity.runOnUiThread {
+                early?.addAll(locations) ?: channel?.invokeMethod("files", locations)
+            }
+        }
+    }
+
+    private fun urisOf(intent: Intent): List<Uri> = when (intent.action) {
+        Intent.ACTION_VIEW, Intent.ACTION_EDIT -> listOfNotNull(intent.data)
+        Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE ->
+            intent.clipData?.let { urisIn(it) } ?: streamsOf(intent)
+        else -> emptyList()
+    }
+
+    private fun urisIn(clip: ClipData) =
+        (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+
+    @Suppress("DEPRECATION")
+    private fun streamsOf(intent: Intent): List<Uri> = try {
+        if (intent.action == Intent.ACTION_SEND) {
+            listOfNotNull(intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri)
+        } else {
+            intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+        }
+    } catch (_: RuntimeException) {
+        // Another app can put anything in there.
+        emptyList()
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            "ready" -> {
+                result.success(early.orEmpty())
+                early = null
+            }
             "pick" -> ask(pickIntent(call.argument<Boolean>("multiple") == true), result) { data ->
-                val clip = data?.clipData
-                val chosen = if (clip != null) {
-                    (0 until clip.itemCount).map { clip.getItemAt(it).uri }
-                } else {
-                    listOfNotNull(data?.data)
-                }
+                val chosen = data?.clipData?.let { urisIn(it) } ?: listOfNotNull(data?.data)
                 work(result) { chosen.map { keep(it, data); locationOf(it) } }
             }
             "save" -> {
@@ -67,6 +115,12 @@ class DocumentBridge(private val activity: Activity) : MethodChannel.MethodCallH
                 val uri = uriOf(call.argument<String>("path")!!)
                 val bytes = call.argument<ByteArray>("bytes")!!
                 work(result) { write(uri, bytes) }
+            }
+            "lasts" -> {
+                val uri = uriOf(call.arguments as String)
+                work(result) {
+                    resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+                }
             }
             else -> result.notImplemented()
         }
@@ -142,16 +196,28 @@ class DocumentBridge(private val activity: Activity) : MethodChannel.MethodCallH
 
     private fun uriOf(location: String) = Uri.parse(location.substringBefore("#/"))
 
-    private fun locationOf(uri: Uri): String {
-        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null }
-            ?: uri.lastPathSegment.orEmpty()
+    private fun locationOf(uri: Uri) =
+        listOfNotNull("$uri#", folderOf(uri), nameOf(uri).replace('/', '-')).joinToString("/")
+
+    private fun nameOf(uri: Uri): String {
+        val name = try {
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        } catch (_: RuntimeException) {
+            // Not every app has an answer. Reading the file shows whether it is there.
+            null
+        }
+        return name ?: uri.lastPathSegment.orEmpty()
+    }
+
+    private fun folderOf(uri: Uri): String? {
+        val id = try {
+            DocumentsContract.getDocumentId(uri)
+        } catch (_: IllegalArgumentException) {
+            // An attachment, for example.
+            return null
+        }
         // Mostly like `primary:Download/Home.penpot`, but it may be just a number.
-        val folder = DocumentsContract.getDocumentId(uri)
-            .substringAfter(':')
-            .split('/')
-            .dropLast(1)
-            .lastOrNull { it.isNotEmpty() }
-        return listOfNotNull("$uri#", folder, name.replace('/', '-')).joinToString("/")
+        return id.substringAfter(':').split('/').dropLast(1).lastOrNull { it.isNotEmpty() }
     }
 }

@@ -1200,7 +1200,13 @@ class _EditorShellState extends State<EditorShell> implements TabView {
   void receive(List<String> paths, Offset? at) {
     bool ends(String path, List<String> endings) =>
         endings.any(path.toLowerCase().endsWith);
-    final design = paths.where((path) => ends(path, const ['.penpot']));
+    final design = paths.where(
+      (path) =>
+          ends(path, const ['.penpot']) ||
+          // Apps on tablets do not always tell the name, and a download can end
+          // in .zip there. Reading it shows what it is.
+          at == null && Documents.isSupported && !ends(path, _graphicEndings),
+    );
     // Dragged onto a project or its page, it gets in there.
     final project = at == null || _controller.document != null
         ? null

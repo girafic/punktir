@@ -81,6 +81,7 @@ class RecentFiles extends ChangeNotifier {
   }
 
   Future<void> add(String path) async {
+    if (Documents.isSupported && !await Documents.lasts(path)) return;
     _set({path: _entries[path] ?? '', ..._without(path)});
     final permit = Documents.isSupported
         ? await Documents.permitFor(path)

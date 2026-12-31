@@ -7,9 +7,9 @@ import 'package:flutter/services.dart';
 /// Files on tablets, from the app “Files” and from other apps. They stay where
 /// they are, for example in a cloud storage, so saving writes there too.
 ///
-/// The counterparts are `ios/Runner/DocumentBridge.swift` and, for the dialogs
-/// to open and save, `DocumentBridge.kt` on Android. There a location is an
-/// address that ends in the name of the file.
+/// The counterparts are `ios/Runner/DocumentBridge.swift` and
+/// `DocumentBridge.kt` on Android. There a location is an address that ends in
+/// the name of the file.
 abstract final class Documents {
   static const MethodChannel channel = MethodChannel('punktir/documents');
 
@@ -118,6 +118,12 @@ abstract final class Documents {
 
   static Future<void> write(String path, Uint8List bytes) =>
       _invoke<void>('write', {'path': path, 'bytes': bytes}, path);
+
+  /// Whether the app still reaches the file after a restart. On Android the
+  /// other app decides that. An attachment, for example, is only there for now.
+  static Future<bool> lasts(String path) async =>
+      defaultTargetPlatform != TargetPlatform.android ||
+      (await _invoke<bool>('lasts', path) ?? true);
 
   /// Bookmark with which the app reaches the file after a restart too.
   static Future<Uint8List?> permitFor(String path) =>

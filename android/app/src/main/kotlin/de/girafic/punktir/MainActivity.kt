@@ -9,6 +9,7 @@ import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
@@ -38,8 +39,21 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/documents")
-            .setMethodCallHandler(documents)
+        documents.attach(MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/documents"))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Whoever comes back from the list of recent apps does not want the file from back then.
+        val isBack = savedInstanceState != null ||
+            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!isBack) documents.receive(intent)
+    }
+
+    /** The app is running already, there is only one of it. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        documents.receive(intent)
     }
 
     @Deprecated("Deprecated in Java")

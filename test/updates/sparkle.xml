@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>Punktir</title>
+    <sparkle:bundleIdentifier>de.girafic.punktir</sparkle:bundleIdentifier>
+    <item>
+      <title>Punktir 99.0.0</title>
+      <link>https://github.com/girafic/punktir/releases/tag/v99.0.0</link>
+      <sparkle:version>99000</sparkle:version>
+      <sparkle:shortVersionString>99.0.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <enclosure sparkle:os="macos" url="http://127.0.0.1:8123/punktir-99.0.0-macos.dmg" length="27084800" type="application/octet-stream" sparkle:edSignature="un/jrs6e7/w2ue5tGnkuiewaVIGXpNdu90bkgkbvx4TbmdL2iJyfyFOGKFQW9Ztr73OQjDV8UiOp9m/43giSCw=="></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: Yc60038+EuqdHutF4yikk290L4/y7WuPRJqXJ5cO6PzGcZ6i6GDEYR02JSIIui/UCrKZtrzJFw2Z9NPdJIY6Bg==
+length: 1099
+-->

@@ -120,6 +120,17 @@ void main() {
       expect(read(_feed, 'linux'), isNull);
     });
 
+    test('is right the way Sparkle signs it too', () {
+      // From a run of tool/live/updates.sh on a Mac.
+      final file = UpdateFile.read(
+        File('test/updates/sparkle.xml').readAsBytesSync(),
+        key: base64Decode('NOqRJnVb4Hfud8WCAFxo1TEQ882ELLJXj9g86CI/9s4='),
+        system: 'macos',
+      )!;
+      expect(file.version, '99.0.0');
+      expect('${file.url}', endsWith('/punktir-99.0.0-macos.dmg'));
+    });
+
     test('counts only with its signature', () {
       final text = utf8.decode(_feed);
       for (final wrong in [

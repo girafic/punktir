@@ -68,10 +68,13 @@ if [ -n "$identity" ]; then
   # From the inside out, the signature of the app covers the ones in it.
   sign() { codesign --force "$stamp" --options runtime --sign "$identity" "$@"; }
   sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
-  sign "$sparkle/XPCServices/Installer.xpc"
-  sign --preserve-metadata=entitlements "$sparkle/XPCServices/Downloader.xpc"
-  sign "$sparkle/Autoupdate"
-  sign "$sparkle/Updater.app"
+  # Versions before 0.55.0 do not have it.
+  if [ -d "$sparkle" ]; then
+    sign "$sparkle/XPCServices/Installer.xpc"
+    sign --preserve-metadata=entitlements "$sparkle/XPCServices/Downloader.xpc"
+    sign "$sparkle/Autoupdate"
+    sign "$sparkle/Updater.app"
+  fi
   for part in "$app"/Contents/Frameworks/*; do
     if [ -e "$part" ]; then sign "$part"; fi
   done
@@ -99,6 +102,8 @@ echo "Done: $target/punktir-$version-macos.dmg"
 
 # The app only takes updates that are signed with the key it knows.
 key=$(/usr/libexec/PlistBuddy -c "Print SUPublicEDKey" "$app/Contents/Info.plist" 2> /dev/null || true)
+# Some versions of PlistBuddy print a sentence if there is none.
+if [[ ! "$key" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then key=; fi
 setup="$(dirname "$source")/punktir-$version-windows-x64-setup.exe"
 if [ "$identity" = - ]; then
   echo "NOT SIGNED: this was only a try."

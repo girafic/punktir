@@ -47,10 +47,18 @@ image="$work/punktir-$version-macos.dmg"
 # The number of the certificate, there may be an older one with the same name.
 found=$(security find-identity -v -p codesigning | grep "Developer ID Application: " | head -1 || true)
 identity=$(awk '{print $2}' <<< "$found")
+stamp=--timestamp
+# Only to try whether everything gets its signature, Apple does not see it then.
+if [ "${PUNKTIR_IDENTITY:-}" = - ]; then
+  found=") nobody"
+  identity=-
+  stamp=--timestamp=none
+fi
 
 # Apple looks at what is in the file, stapler attaches the answer. It fails if
 # Apple has refused.
 check() {
+  if [ "$identity" = - ]; then return; fi
   xcrun notarytool submit "$1" --keychain-profile punktir --wait
   xcrun stapler staple "$2"
 }
@@ -58,7 +66,7 @@ check() {
 if [ -n "$identity" ]; then
   echo "Signing with ${found#*) }"
   # From the inside out, the signature of the app covers the ones in it.
-  sign() { codesign --force --timestamp --options runtime --sign "$identity" "$@"; }
+  sign() { codesign --force "$stamp" --options runtime --sign "$identity" "$@"; }
   sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
   sign "$sparkle/XPCServices/Installer.xpc"
   sign --preserve-metadata=entitlements "$sparkle/XPCServices/Downloader.xpc"
@@ -80,9 +88,9 @@ python3 -m venv "$work/python"
   { cat "$work/log.txt"; exit 1; }
 
 if [ -n "$identity" ]; then
-  codesign --timestamp --sign "$identity" "$image"
+  codesign "$stamp" --sign "$identity" "$image"
   check "$image" "$image"
-  spctl --assess --type open --context context:primary-signature --verbose=2 "$image"
+  [ "$identity" = - ] || spctl --assess --type open --context context:primary-signature --verbose=2 "$image"
 fi
 
 mkdir -p "$target"
@@ -92,7 +100,9 @@ echo "Done: $target/punktir-$version-macos.dmg"
 # The app only takes updates that are signed with the key it knows.
 key=$(/usr/libexec/PlistBuddy -c "Print SUPublicEDKey" "$app/Contents/Info.plist" 2> /dev/null || true)
 setup="$(dirname "$source")/punktir-$version-windows-x64-setup.exe"
-if [ -n "$identity" ] && [ -n "$key" ] && [ -f "$setup" ]; then
+if [ "$identity" = - ]; then
+  echo "NOT SIGNED: this was only a try."
+elif [ -n "$identity" ] && [ -n "$key" ] && [ -f "$setup" ]; then
   if [ "$(bash "$here/../updates/sparkle.sh" generate_keys --account punktir -p)" != "$key" ]; then
     echo "NO UPDATES: the key in the keychain is not the one that the app knows."
     exit 1

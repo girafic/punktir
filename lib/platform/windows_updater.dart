@@ -333,6 +333,7 @@ class WindowsUpdater extends Updater {
         if (isRestart) '/SILENT' else '/VERYSILENT',
         '/SUPPRESSMSGBOXES',
         '/NORESTART',
+        '/NOCANCEL',
         if (_isForEveryone) '/ALLUSERS' else '/CURRENTUSER',
         // It waits for the app to end, and opens this one again.
         '/UPDATE=${Platform.resolvedExecutable}',

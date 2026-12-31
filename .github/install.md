@@ -19,6 +19,8 @@ The app for macOS is signed and checked by Apple. The others are not signed by a
 - **Without installing:** `punktir-VERSION-windows-x64.zip` and `punktir-VERSION-linux-x64.tar.gz` only need to be unpacked. Start `punktir.exe` or `./punktir` in the folder. Linux needs GTK 3 and glibc 2.35 or later, plugins also WebKitGTK 4.1, for example the package `webkit2gtk-4.1` on Arch.
 - **Android:** open the file and allow the installation from this source. The key of this app is not final: before a later version, you may have to uninstall this one. Files you saved on the device stay, logins and settings do not.
 
+From then on, Punktir can install new versions itself, on macOS and on Windows with the installer. On the other systems it tells you when there is one.
+
 There is no download for the iPad, Apple only allows that through the App Store. With Xcode you can build the app for your own iPad.
 
 The licenses of everything inside are in `LICENSES.txt`.

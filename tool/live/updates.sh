@@ -75,6 +75,21 @@ if [ "$target" = macos ]; then
   cat "$work/site/appcast.xml"
   cp "$work/site/appcast.xml" "$pictures/"
 
+  # Every program in the app gets the signature of a release, although nobody
+  # vouches for it here.
+  PUNKTIR_IDENTITY=- bash tool/dmg/build.sh "$built" "$work/signed"
+  hdiutil attach -quiet -readonly -nobrowse -mountpoint "$work/image" "$work/signed/punktir-$version-macos.dmg"
+  signed() {
+    local part inside="$work/image/Punktir.app/Contents/Frameworks/Sparkle.framework/Versions/B"
+    codesign --verify --deep --strict "$work/image/Punktir.app" || return 1
+    for part in "$work/image/Punktir.app" "$inside" "$inside/Autoupdate" "$inside/Updater.app" "$inside"/XPCServices/*; do
+      codesign -d --verbose "$part" 2>&1 | grep "^CodeDirectory" | grep -q runtime || { say "no: $part"; return 1; }
+    done
+  }
+  check "a release signs all of Sparkle too" signed
+  codesign -d --entitlements - "$work/image/Punktir.app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc" 2>&1 | tail -4
+  hdiutil detach -quiet "$work/image" || true
+
   app=/Applications/Punktir.app
   data="$HOME/Library/Containers/de.girafic.punktir/Data/Library/Application Support/de.girafic.punktir"
   cp assets/demo.penpot "$work/Home.penpot"

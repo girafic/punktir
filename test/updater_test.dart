@@ -283,6 +283,7 @@ void main() {
         '/VERYSILENT',
         '/SUPPRESSMSGBOXES',
         '/NORESTART',
+        '/NOCANCEL',
         '/CURRENTUSER',
         '/UPDATE=${Platform.resolvedExecutable}',
       ]);

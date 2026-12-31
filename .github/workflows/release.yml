@@ -77,12 +77,12 @@ jobs:
           if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
             echo "::error::$tag is public already, raise the version"; exit 1
           fi
-          # There is one draft at most, also after the version has gone up.
-          draft=$(gh release list --json tagName,isDraft --jq '[.[] | select(.isDraft)][0].tagName // empty')
+          # A draft for another version stays as it is, someone may be signing it.
+          draft=$(gh release list --json tagName,isDraft --jq "[.[] | select(.isDraft and .tagName == \"$tag\")][0].tagName // empty")
           if [ -n "$draft" ]; then
-            gh release view "$draft" --json assets --jq '.assets[].name' |
-              while read -r name; do gh release delete-asset "$draft" "$name" --yes; done
-            gh release edit "$draft" --draft --tag "$tag" --target "$target" --title "Punktir $version" --notes-file notes.md
+            gh release view "$tag" --json assets --jq '.assets[].name' |
+              while read -r name; do gh release delete-asset "$tag" "$name" --yes; done
+            gh release edit "$tag" --draft --target "$target" --title "Punktir $version" --notes-file notes.md
             gh release upload "$tag" out/*
           else
             gh release create "$tag" out/* --draft --target "$target" --title "Punktir $version" --notes-file notes.md

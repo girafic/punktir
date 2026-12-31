@@ -118,7 +118,7 @@
 	<key>SUFeedURL</key>
 	<string>https://github.com/girafic/punktir/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string></string>
+	<string>4RehFGZeiSovl67nLZTMgu+wu1u6caNQpA1qiFWQUQA=</string>
 	<key>SURequireFeedBundleIdentifier</key>
 	<true/>
 	<key>SURequireSignedFeed</key>

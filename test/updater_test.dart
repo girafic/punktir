@@ -495,11 +495,7 @@ void main() {
     ).firstMatch(plist)![1]!;
     expect(value('SUPublicEDKey'), updateKey);
     expect(value('SUFeedURL'), '$updateFeed');
-    expect(
-      base64Decode(updateKey),
-      anyOf(isEmpty, hasLength(32)),
-      reason: 'the public key',
-    );
+    expect(base64Decode(updateKey), hasLength(32));
   });
 
   group('In the app', () {

@@ -7,11 +7,14 @@ import '../format/ed25519.dart';
 
 /// Public part of the key that signs every release, as in
 /// `macos/Runner/Info.plist`. The secret part is in the keychain of the one who
-/// makes them, see docs/ci.md. As long as there is none, the app only points to
-/// new versions and does not install them.
+/// makes them, see docs/ci.md. Without one, the app only points to new versions
+/// and does not install them.
 ///
 /// Tests on real machines bring a key and a feed of their own.
-const String updateKey = String.fromEnvironment('UPDATE_KEY');
+const String updateKey = String.fromEnvironment(
+  'UPDATE_KEY',
+  defaultValue: '4RehFGZeiSovl67nLZTMgu+wu1u6caNQpA1qiFWQUQA=',
+);
 
 const String _feed = String.fromEnvironment(
   'UPDATE_FEED',

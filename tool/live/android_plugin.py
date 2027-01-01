@@ -94,7 +94,8 @@ if field:
     shell("input text rte")
     shell("input keyevent KEYCODE_ENTER")
     check("what someone types gets there", wait_for("Typed rte"))
-    shell(f"input tap {width // 2} {height * 7 // 8}")
+    # On the canvas, above the keyboard.
+    shell(f"input tap {width * 2 // 5} {height // 3}")
     time.sleep(3)
     shot("7-beside")
     check("a tap beside it closes the keyboard", not has_keyboard())
@@ -128,7 +129,7 @@ if not tap("Photo taken", wait=4, tries=1):
 shot("12-chosen")
 check("the page can read a file", wait_for("Chosen image"))
 
-kind = box_of("Round")
+kind = next((box for label, box in nodes() if "Round" in label or label == "Kind"), None)
 if kind:
     # What opens there is not in the description of the screen.
     x, y = (kind[0] + kind[2]) // 2, (kind[1] + kind[3]) // 2
@@ -140,7 +141,7 @@ if kind:
 check("the page can offer a choice", wait_for("Kind Square", 6))
 
 tap("Copy text", wait=3)
-check("the page can copy", wait_for("Copied", 6))
+check("the page can copy", wait_for("Copied From the page", 6))
 
 top = box_of("Line 2")
 if top:

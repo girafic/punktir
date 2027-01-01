@@ -28,7 +28,11 @@
   const show = (text) => { document.getElementById('text').textContent = text; console.log('PAGE ' + text); };
   const list = document.getElementById('list');
   for (let i = 1; i <= 40; i++) list.append(Object.assign(document.createElement('p'), { textContent: 'Line ' + i }));
-  list.addEventListener('scrollend', () => draw('Scrolled ' + (list.scrollTop > 40)));
+  let rest;
+  list.addEventListener('scroll', () => {
+    clearTimeout(rest);
+    rest = setTimeout(() => draw('Scrolled ' + (list.scrollTop > 40)), 600);
+  });
 
   let answers = 0;
   window.addEventListener('message', (event) => {
@@ -57,7 +61,7 @@
   async function copy() {
     try {
       await navigator.clipboard.writeText('From the page');
-      draw('Copied');
+      draw('Copied ' + (await navigator.clipboard.readText()));
     } catch (error) {
       draw('Not copied ' + error.name);
     }

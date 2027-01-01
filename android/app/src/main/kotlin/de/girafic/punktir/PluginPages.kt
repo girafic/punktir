@@ -132,7 +132,7 @@ private class PluginPage(
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 // The names belong to functions in the same file.
-                "receive", "tint" -> (call.arguments as? String)?.let { run(call.method, it) }
+                "receive", "tint", "pasted" -> (call.arguments as? String)?.let { run(call.method, it) }
                 "keyboard" -> returnKeyboard()
             }
             result.success(null)

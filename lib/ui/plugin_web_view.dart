@@ -150,15 +150,26 @@ class _PluginWebViewState extends State<PluginWebView> {
 
   void _receive(String text) {
     final message = jsonDecode(text) as Map<String, dynamic>;
-    if (message['t'] == 'download') {
-      return unawaited(
-        _download({
-          'name': message['name'],
-          'bytes': base64Decode('${message['v']}'),
-        }),
-      );
+    final value = message['v'];
+    final manifest = widget.session.manifest;
+    switch (message['t']) {
+      case 'load':
+        break;
+      case 'download':
+        return unawaited(
+          _download({
+            'name': message['name'],
+            'bytes': base64Decode('$value'),
+          }),
+        );
+      case 'copy':
+        if (!manifest.may('clipboard:write')) return;
+        return unawaited(Clipboard.setData(ClipboardData(text: '$value')));
+      case 'paste':
+        return unawaited(_paste(mayRead: manifest.may('clipboard:read')));
+      default:
+        return widget.session.receive(value);
     }
-    if (message['t'] != 'load') return widget.session.receive(message['v']);
     if (_isLoaded) {
       // If the page has reloaded, the code starts from the beginning too.
       unawaited(
@@ -172,6 +183,12 @@ class _PluginWebViewState extends State<PluginWebView> {
     _early
       ..forEach(_send)
       ..clear();
+  }
+
+  /// The page waits for an answer in any case.
+  Future<void> _paste({required bool mayRead}) async {
+    final data = mayRead ? await Clipboard.getData(Clipboard.kTextPlain) : null;
+    _run('pasted', data?.text ?? '');
   }
 
   /// On tablets, the app asks where to put a download. Elsewhere the system does.

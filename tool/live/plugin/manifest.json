@@ -4,5 +4,5 @@
   "description": "Tries everything that a page can do",
   "code": "plugin.js",
   "icon": "icon.svg",
-  "permissions": ["content:read", "content:write", "allow:downloads", "allow:localstorage", "clipboard:write"]
+  "permissions": ["content:read", "content:write", "allow:downloads", "allow:localstorage", "clipboard:read", "clipboard:write"]
 }

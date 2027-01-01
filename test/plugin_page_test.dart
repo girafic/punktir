@@ -216,6 +216,35 @@ void main() {
     expect(files, isEmpty);
   }, variant: _onTablets);
 
+  testWidgets('the app uses the clipboard for the page', (tester) async {
+    String? text;
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          text = (call.arguments as Map)['text'] as String;
+        }
+        return call.method == 'Clipboard.getData' ? {'text': text} : null;
+      });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await open(tester, permissions: {'clipboard:read', 'clipboard:write'});
+    listen(tester);
+    await tell(tester, 'message', '{"t": "copy", "v": "Hello"}');
+    expect(text, 'Hello');
+    await tell(tester, 'message', '{"t": "paste"}');
+    expect(heard.single.method, 'pasted');
+    expect(heard.single.arguments, '"Hello"');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('without the permission it stays as it is', (tester) async {
+    await open(tester);
+    listen(tester);
+    await tell(tester, 'message', '{"t": "copy", "v": "Hello"}');
+    await tell(tester, 'message', '{"t": "paste"}');
+    expect(heard.single.arguments, '""');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets('the plugin ends with its page', (tester) async {
     await open(tester);
     await tell(tester, 'gone');

@@ -109,7 +109,10 @@ final class PluginTests: XCTestCase {
     check("the page can offer a choice", find("Kind Square") != nil)
 
     tap("Copy text")
-    check("the page can copy", find("Copied") != nil)
+    shot("11-copy")
+    // iPadOS asks beside the finger before a page may read.
+    if find("Paste", seconds: 3) != nil { tap("Paste") }
+    check("the page can copy", find("Copied From the page") != nil)
 
     if let line = find("Line 4") {
       let from = line.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))

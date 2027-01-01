@@ -45,12 +45,28 @@
   }
 
   // Android only tells the address of a download. What a page has made itself is
-  // often gone by then, and only the link knows the name.
+  // often gone by then, and only the link knows the name. And it never lets a
+  // page use the clipboard, so the app does that.
   const made = new Map();
   const names = new Map();
+  const pastes = [];
+
+  function pasted(text) {
+    pastes.shift()?.(text);
+  }
 
   function watch(view) {
     try {
+      const clipboard = view.navigator.clipboard;
+      if (clipboard && options.allow.includes('clipboard-write')) {
+        clipboard.writeText = async (text) => send({ t: 'copy', v: String(text) });
+      }
+      if (clipboard && options.allow.includes('clipboard-read')) {
+        clipboard.readText = () => new Promise((resolve) => {
+          pastes.push(resolve);
+          send({ t: 'paste' });
+        });
+      }
       const { URL, HTMLAnchorElement: Link } = view;
       const { createObjectURL, revokeObjectURL } = URL;
       const click = Link.prototype.click;

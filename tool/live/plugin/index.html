@@ -5,7 +5,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; height: 100vh; display: flex; flex-direction: column; gap: 8px;
     font: 14px sans-serif; color: white; background: linear-gradient(135deg, #6911d4, #00d1b8); }
-  input, button, a { font: inherit; padding: 10px; border: 0; border-radius: 6px; }
+  input, button, select, a { font: inherit; padding: 10px; border: 0; border-radius: 6px; }
   #row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #list { flex: 1; overflow-y: auto; background: #0004; }
   #list p { margin: 0; padding: 12px; }
@@ -17,6 +17,7 @@
   <button onclick="save()">Save text</button>
   <button onclick="document.getElementById('file').click()">Choose image</button>
   <button onclick="copy()">Copy text</button>
+  <select id="kind" aria-label="Kind"><option>Round</option><option>Square</option></select>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
 <a href="https://example.com/" target="_blank">Somewhere else</a>
@@ -66,6 +67,7 @@
     const [file] = event.target.files;
     draw(`Chosen ${file.type} ${(await file.arrayBuffer()).byteLength}`);
   });
+  document.getElementById('kind').addEventListener('change', (event) => draw('Kind ' + event.target.value));
   document.getElementById('name').addEventListener('keydown', (event) => {
     if (event.key === 'Enter') draw('Typed ' + event.target.value);
   });

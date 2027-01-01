@@ -11,6 +11,7 @@ import 'package:punktir/platform/documents.dart';
 import 'package:punktir/plugins/plugin_manifest.dart';
 import 'package:punktir/plugins/plugin_session.dart';
 import 'package:punktir/ui/above_keyboard.dart';
+import 'package:punktir/ui/plugin_web_view.dart';
 import 'package:punktir/ui/plugins.dart';
 import 'package:punktir/ui/theme.dart';
 
@@ -171,8 +172,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     final up = title();
     expect(up.left, low.left);
-    expect(up.top, lessThan(50));
-    expect(up.top + session.shownSize!.height, lessThan(460));
+    expect(up.top, lessThan(low.top));
+    final page = tester.getRect(find.byType(PluginWebView));
+    expect(page.bottom, inInclusiveRange(430, 450));
     tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -206,7 +208,11 @@ void main() {
   testWidgets('without the permission there is none', (tester) async {
     await open(tester);
     await tell(tester, 'download', {'name': 'a.txt', 'bytes': Uint8List(1)});
-    await tell(tester, 'message', '{"t": "download", "name": "a", "v": "AA=="}');
+    await tell(
+      tester,
+      'message',
+      '{"t": "download", "name": "a", "v": "AA=="}',
+    );
     expect(files, isEmpty);
   }, variant: _onTablets);
 
@@ -250,9 +256,7 @@ class _Session extends PluginSession {
   @override
   void receive(Object? message) => fromPage.add(message);
 
-  final StreamController<Object?> _out = StreamController.broadcast(
-    sync: true,
-  );
+  final StreamController<Object?> _out = StreamController.broadcast(sync: true);
 
   @override
   Stream<Object?> get messages => _out.stream;

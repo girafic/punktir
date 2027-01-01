@@ -138,43 +138,43 @@ class PpButton extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       child: Hover(
-      cursor: onTap == null
-          ? SystemMouseCursors.basic
-          : SystemMouseCursors.click,
-      builder: (context, hovered) => GestureDetector(
-        onTap: onTap,
-        child: Opacity(
-          opacity: onTap == null ? 0.4 : 1,
-          child: Container(
-            height: kControlHeight,
-            padding: const EdgeInsets.symmetric(horizontal: Sp.m),
-            decoration: BoxDecoration(
-              color: danger
-                  ? colors.accentError
-                  : !primary
-                  ? colors.backgroundTertiary
-                  : hovered && onTap != null
-                  ? colors.accentTertiary
-                  : colors.accentPrimary,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            // Only as wide as necessary, unless the space is fixed.
-            child: Center(
-              widthFactor: 1,
-              child: _content(
-                danger
-                    ? colors.staticWhite
-                    : primary
-                    ? colors.backgroundSecondary
+        cursor: onTap == null
+            ? SystemMouseCursors.basic
+            : SystemMouseCursors.click,
+        builder: (context, hovered) => GestureDetector(
+          onTap: onTap,
+          child: Opacity(
+            opacity: onTap == null ? 0.4 : 1,
+            child: Container(
+              height: kControlHeight,
+              padding: const EdgeInsets.symmetric(horizontal: Sp.m),
+              decoration: BoxDecoration(
+                color: danger
+                    ? colors.accentError
+                    : !primary
+                    ? colors.backgroundTertiary
                     : hovered && onTap != null
-                    ? colors.accentPrimary
-                    : null,
+                    ? colors.accentTertiary
+                    : colors.accentPrimary,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              // Only as wide as necessary, unless the space is fixed.
+              child: Center(
+                widthFactor: 1,
+                child: _content(
+                  danger
+                      ? colors.staticWhite
+                      : primary
+                      ? colors.backgroundSecondary
+                      : hovered && onTap != null
+                      ? colors.accentPrimary
+                      : null,
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 

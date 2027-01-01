@@ -36,7 +36,7 @@ class _PluginWebViewState extends State<PluginWebView> {
   static const String _kind = 'punktir/plugin_page';
 
   /// Once read, the shell stays the same for all.
-  static Future<String>? _shell;
+  static String? _shell;
 
   String? _html;
   MethodChannel? _channel;
@@ -77,9 +77,10 @@ class _PluginWebViewState extends State<PluginWebView> {
   }
 
   Future<void> _prepare() async {
-    final shell = await (_shell ??= rootBundle.loadString(
+    final shell = _shell ??= await rootBundle.loadString(
       'assets/plugins/window.html',
-    ));
+      cache: false,
+    );
     if (!mounted) return;
     final manifest = widget.session.manifest;
     final options = jsonEncode({

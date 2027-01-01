@@ -5,7 +5,8 @@
 #   bash tool/live/ipad.sh <folder for pictures>
 set -uo pipefail
 pictures=$1
-id=$(xcrun simctl list devices available | grep "iPad" | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
+# The largest one, it starts upright and would hide the sidebars otherwise.
+id=$(xcrun simctl list devices available | grep "iPad Pro 13" | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
 xcrun simctl list devices available | grep "$id"
 xcrun simctl boot "$id"
 xcrun simctl bootstatus "$id" -b > /dev/null

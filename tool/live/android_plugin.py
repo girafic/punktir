@@ -115,9 +115,18 @@ shell("content call --uri content://media --method scan_volume --arg external_pr
 time.sleep(3)
 tap("Choose image", wait=6)
 shot("11-choose")
-choose("Picture.png")
+# Android offers the photos, or the files.
+if not tap("Photo taken", wait=4, tries=1):
+    choose("Picture.png")
+if any("Done" in label or "Add" in label for label in labels()):
+    tap("Done", "Add", wait=4, tries=1)
 shot("12-chosen")
 check("the page can read a file", wait_for("Chosen image/png"))
+
+tap("Round", "Kind", wait=3)
+shot("12-select")
+tap("Square", wait=3)
+check("the page can offer a choice", wait_for("Kind Square", 6))
 
 tap("Copy text", wait=3)
 check("the page can copy", wait_for("Copied", 6))

@@ -23,6 +23,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
+import android.widget.FrameLayout
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMessageCodec
@@ -207,15 +208,19 @@ private class PluginPage(
         override fun onJsPrompt(
             view: WebView, url: String, message: String, proposal: String?, result: JsPromptResult,
         ): Boolean {
-            val field = EditText(activity).apply { setText(proposal); setSingleLine() }
-            ask(message, { result.confirm("${field.text}") }, result::cancel, field)
+            val field = EditText(question().context).apply { setText(proposal); setSingleLine() }
+            val side = (20 * activity.resources.displayMetrics.density).toInt()
+            val frame = FrameLayout(activity).apply { setPadding(side, 0, side, 0); addView(field) }
+            ask(message, { result.confirm("${field.text}") }, result::cancel, frame)
             return true
         }
+
+        private fun question() = AlertDialog.Builder(activity)
 
         /** Without [no], there is nothing to decide. */
         private fun ask(message: String, yes: () -> Unit, no: (() -> Unit)? = null, field: View? = null) {
             var isAnswered = false
-            val dialog = AlertDialog.Builder(activity)
+            val dialog = question()
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok) { _, _ -> isAnswered = true; yes() }
                 // The page waits for an answer in any case.

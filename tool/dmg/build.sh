@@ -10,10 +10,8 @@
 # - the certificate “Developer ID Application” (Xcode > Settings > Accounts >
 #   Manage Certificates)
 # - xcrun notarytool store-credentials punktir
-# - the key for updates, see tool/updates/key.sh
 #
-# With punktir-<version>-windows-x64-setup.exe beside the app, it also writes
-# appcast.xml, the list from which installed apps update themselves.
+# For a release, tool/release.sh does this and everything else.
 set -euo pipefail
 
 source=${1:?Which app? For example ~/Downloads/punktir-0.50.0-macos.dmg}
@@ -100,25 +98,7 @@ mkdir -p "$target"
 mv "$image" "$target/"
 echo "Done: $target/punktir-$version-macos.dmg"
 
-# The app only takes updates that are signed with the key it knows.
-key=$(/usr/libexec/PlistBuddy -c "Print SUPublicEDKey" "$app/Contents/Info.plist" 2> /dev/null || true)
-# Some versions of PlistBuddy print a sentence if there is none.
-if [[ ! "$key" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then key=; fi
-setup="$(dirname "$source")/punktir-$version-windows-x64-setup.exe"
-if [ "$identity" = - ]; then
-  echo "NOT SIGNED: this was only a try."
-elif [ -n "$identity" ] && [ -n "$key" ] && [ -f "$setup" ]; then
-  if [ "$(bash "$here/../updates/sparkle.sh" generate_keys --account punktir -p)" != "$key" ]; then
-    echo "NO UPDATES: the key in the keychain is not the one that the app knows."
-    exit 1
-  fi
-  python3 "$here/../updates/feed.py" --version "$version" \
-    --build "$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$app/Contents/Info.plist")" \
-    --macos "$target/punktir-$version-macos.dmg" --windows "$setup" "$target/appcast.xml"
-  echo "Done: $target/appcast.xml"
-elif [ -n "$identity" ] && [ -n "$key" ]; then
-  echo "NO UPDATES: put $(basename "$setup") beside the app, then there is an appcast.xml too."
-fi
+if [ "$identity" = - ]; then echo "NOT SIGNED: this was only a try."; fi
 if [ -z "$identity" ]; then
   echo "NOT SIGNED: there is no certificate “Developer ID Application” in the keychain."
 fi

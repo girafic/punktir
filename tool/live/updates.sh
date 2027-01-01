@@ -2,7 +2,10 @@
 # Builds the app with a key of its own, installs it and lets it update itself
 # from this machine, first when someone quits it and then with the button:
 #
-#   bash tool/live/updates.sh windows|macos <folder for pictures>
+#   bash tool/live/updates.sh windows|macos|linux|android <folder for pictures>
+#
+# On Linux, the package manager does it. For Android, this only builds both
+# versions, tool/live/android_update.py does the rest in the emulator.
 #
 # The new version is the same app with another number and one file more. It
 # replaces what is installed, so it is only for machines that are thrown away
@@ -37,7 +40,10 @@ PY
 )
 public=$(tr -d '\r' <<< "$public")
 say "The public key: $public"
-feed="http://127.0.0.1:$port/appcast.xml"
+host=127.0.0.1
+# That is how the emulator calls this machine.
+[ "$target" = android ] && host=10.0.2.2
+feed="http://$host:$port/appcast.xml"
 version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
 "$python" -m http.server $port --bind 127.0.0.1 --directory "$work/site" > "$work/server.txt" 2>&1 & server=$!
 trap 'kill $server || true' EXIT
@@ -54,7 +60,81 @@ json.dump(values, open(path, "w"))
 PY
 }
 
-if [ "$target" = macos ]; then
+if [ "$target" = android ]; then
+  app=build/app/outputs/flutter-apk/app-release.apk
+  build() {
+    flutter build apk --release --target-platform android-x64 \
+      "--dart-define=UPDATE_KEY=$public" "--dart-define=UPDATE_FEED=$feed" "$@" 2>&1 | tail -20
+  }
+  bash tool/updates/android_key.sh "$work/android"
+  ANDROID_KEY=$(base64 < "$work/android/punktir.p12")
+  ANDROID_KEY_PASSWORD=$(cat "$work/android/password.txt")
+  export ANDROID_KEY ANDROID_KEY_PASSWORD
+  build; cp $app "$work/first.apk"; cp $app "$work/other.apk"
+  bash tool/updates/sign_apk.sh "$work/first.apk"
+  build --build-name 99.0.0 --build-number 99000; cp $app "$work/site/next.apk"
+  check "another key than before is noticed" '! bash tool/updates/sign_apk.sh "$work/site/next.apk" "$work/other.apk"'
+  bash tool/updates/sign_apk.sh "$work/site/next.apk" "$work/first.apk"
+  "$python" tool/updates/feed.py --version 99.0.0 --build 99000 --android "$work/site/next.apk" \
+    --base "http://$host:$port" --key "$work/key" "$work/site/appcast.xml"
+  cat "$work/site/appcast.xml"
+elif [ "$target" = linux ]; then
+  export REPOSITORY="http://$host:$port" CERTIFICATE="$work/punktir.asc"
+  "$python" tool/updates/linux.py certificate --key "$work/key" > "$CERTIFICATE"
+  flutter build linux --release 2>&1 | tail -30
+  rm -rf out && bash tool/pack.sh linux
+  echo next > build/pack/punktir/data/next.txt
+  mkdir -p "$work/next" "$work/site/deb" "$work/site/rpm" "$work/before"
+  bash linux/packaging/build.sh build/pack/punktir 99.0.0 "$work/next"
+  # As a release does it, see release.yml, tool/release.sh and packages.yml.
+  cp "$work"/next/*.deb "$work/site/deb/"; cp "$work"/next/*.rpm "$work/site/rpm/"
+  python3 tool/updates/linux.py pack "$work/next" "$work/lists.tar.gz"
+  check "nothing gets out without a signature" '! python3 tool/updates/linux.py unpack "$work/lists.tar.gz" "$CERTIFICATE" "$work/site"'
+  "$python" tool/updates/linux.py sign --key "$work/key" "$work/lists.tar.gz"
+  python3 tool/updates/linux.py unpack "$work/lists.tar.gz" "$CERTIFICATE" "$work/site"
+  # Someone changes what the package managers read.
+  cp -r "$work/site" "$work/changed" && mv "$work/changed" "$work/site/changed"
+  sed -i 's/^Suite: .*/Suite: changed/' "$work/site/changed/deb/dists/stable/InRelease"
+  sed -i 's/<revision>/<revision>1/' "$work/site/changed/rpm/repodata/repomd.xml"
+  # The last version that did not know about all this.
+  for kind in deb rpm; do
+    curl -fsSLo "$work/before/punktir.$kind" \
+      "https://github.com/girafic/punktir/releases/download/v0.55.0/punktir-0.55.0-linux-x64.$kind"
+  done
+
+  source=/etc/apt/sources.list.d/punktir.sources
+  new=/usr/lib/punktir/data/next.txt
+  shot() { import -window root "$pictures/$1.png" || true; }
+  sudo apt-get install -yq "$work/before/punktir.deb" ./out/*.deb > "$work/install.txt" 2>&1 || cat "$work/install.txt"
+  check "the package adds the source" '[ -f $source ]'; cat $source
+  Xvfb :78 -screen 0 1600x1000x24 > /dev/null 2>&1 & screen=$!
+  export DISPLAY=:78; sleep 2; openbox > /dev/null 2>&1 & sleep 1
+  punktir > /dev/null 2>&1 & sleep 10; pkill -x punktir; sleep 2
+  settings "$(find "$HOME/.local/share" -name settings.json -path '*unktir*' | head -1)"
+  punktir > /dev/null 2>&1 & sleep 10; shot 1-note
+  sudo apt-get update -q 2>&1 | grep -v "^Hit\|^Get\|^Ign"
+  apt list --upgradable 2> /dev/null | grep punktir || true
+  sudo apt-get upgrade -yq > "$work/install.txt" 2>&1 || cat "$work/install.txt"
+  check "the system updates it, together with everything else" '[ -f $new ]'
+  check "what is open goes on" 'pgrep -x punktir'
+  xdotool mousemove 800 500 click 1 key ctrl+t sleep 3 || true; shot 2-after
+  pkill -x punktir; sleep 1; punktir > /dev/null 2>&1 & sleep 10; shot 3-again
+  check "the new one starts" 'pgrep -x punktir'
+  pkill -x punktir; kill $screen || true
+
+  # On every system: from the version before to this one, and then to the next.
+  # Whatever someone has changed on the way is refused.
+  for image in debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 fedora:latest opensuse/tumbleweed opensuse/leap:16.0; do
+    say "== $image"
+    case "$image" in
+      fedora* | opensuse*) script=rpm ;;
+      *) script=deb ;;
+    esac
+    check "$image" 'timeout 500 docker run --rm --quiet --network host -v "$work/before:/before:ro" -v "$PWD/out:/out:ro" -v "$work/next:/next:ro" \
+      -v "$PWD/tool/live/package_updates.sh:/run.sh:ro" "$image" bash /run.sh $script'
+  done
+  tail -50 "$work/server.txt" > "$pictures/server.txt"
+elif [ "$target" = macos ]; then
   plist=macos/Runner/Info.plist
   /usr/libexec/PlistBuddy -c "Set :SUPublicEDKey $public" -c "Set :SUFeedURL $feed" $plist
   flutter build macos --release 2>&1 | tail -30

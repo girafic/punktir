@@ -1,0 +1,64 @@
+name: Packages
+
+# Puts the packages for Linux where apt, dnf and zypper look for new versions:
+# https://girafic.github.io/punktir. Runs when a release gets public. The one who
+# publishes it has signed the lists before, see docs/ci.md, and here they are only
+# checked.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: packages
+
+jobs:
+  # GitHub Pages only takes something from main, and a release runs on its tag.
+  start:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run packages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/deb site/rpm
+          # Only the latest one is in the lists. Whoever has an old list still
+          # finds what is in it.
+          gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName' |
+            while read -r tag; do
+              gh release download "$tag" --pattern '*-linux-x64.deb' --dir site/deb
+              gh release download "$tag" --pattern '*-linux-x64.rpm' --dir site/rpm
+            done
+          gh release download --pattern '*-linux-repository.tar.gz' --dir lists
+          python3 tool/updates/linux.py unpack lists/*.tar.gz linux/packaging/punktir.asc site
+          cp linux/packaging/index.html site/
+          find site -type f -size -1M
+          du -sh site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

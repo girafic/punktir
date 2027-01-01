@@ -1,4 +1,5 @@
 # Used by build.sh, the finished files are in %%{app_root}.
+%bcond_with updates
 %global debug_package %{nil}
 %global _build_id_links none
 # Everything is built already. Nothing should be stripped or changed.
@@ -33,8 +34,37 @@ mkdir -p %{buildroot}
 cp -a %{app_root}/usr %{buildroot}/
 cp %{app_root}/LICENSES.txt %{_builddir}/LICENSES.txt
 
+%if %{with updates}
+# Tells dnf or zypper where to get new versions. Only once: whoever removes the
+# file or turns it off does not get it back.
+%global add_source() \
+if grep -qi suse /etc/os-release 2> /dev/null && [ -d /etc/zypp/repos.d ]; then \
+  cp %{_datadir}/punktir/zypper.repo /etc/zypp/repos.d/punktir.repo \
+elif [ -d /etc/yum.repos.d ]; then \
+  cp %{_datadir}/punktir/dnf.repo /etc/yum.repos.d/punktir.repo \
+fi \
+:
+
+%post
+if [ "$1" = 1 ]; then
+%add_source
+fi
+
+%triggerpostun -- punktir < %{app_since}
+%add_source
+
+%postun
+if [ "$1" = 0 ]; then
+  rm -f /etc/zypp/repos.d/punktir.repo /etc/yum.repos.d/punktir.repo
+fi
+%endif
+
 %files
 %license LICENSES.txt
+%if %{with updates}
+%{_datadir}/keyrings/punktir.asc
+%{_datadir}/punktir
+%endif
 %{_bindir}/punktir
 %{_prefix}/lib/punktir
 %{_datadir}/applications/de.girafic.punktir.desktop

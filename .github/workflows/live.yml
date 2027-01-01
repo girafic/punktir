@@ -6,7 +6,7 @@ name: Live run
 # test is skipped and only the finished app starts. With [clipboard] or
 # [plugins] only that test runs, with [packages] the installers for Linux and
 # Windows are built and tried, with [fonts] the app lists what is installed.
-# With [updates] it updates itself, on Windows and the Mac.
+# With [updates] it updates itself, on Linux the package manager does that.
 on:
   push:
     branches-ignore: [ci-result, 'ci-live-*']
@@ -18,8 +18,8 @@ jobs:
   linux:
     if: contains(github.event.head_commit.message, '[live linux]')
     # Packages come from the same system as in build.yml.
-    runs-on: ${{ contains(github.event.head_commit.message, '[packages]') && 'ubuntu-22.04' || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    runs-on: ${{ (contains(github.event.head_commit.message, '[packages]') || contains(github.event.head_commit.message, '[updates]')) && 'ubuntu-22.04' || 'ubuntu-latest' }}
+    timeout-minutes: 45
     env: { TARGET: linux }
     defaults: { run: { shell: bash } }
     steps: &steps
@@ -29,7 +29,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri imagemagick openbox wmctrl xdotool \
-            rpm dbus-x11 desktop-file-utils appstream libglib2.0-bin
+            rpm dbus-x11 desktop-file-utils appstream libglib2.0-bin apt-utils createrepo-c
           # For plugins. What it recommends would answer for a desktop that is
           # not there, and the app would wait for that.
           sudo apt-get install -yq --no-install-recommends libwebkit2gtk-4.1-0
@@ -316,11 +316,15 @@ jobs:
           channel: stable
           cache: true
       - name: Build
+        env: { MESSAGE: "${{ github.event.head_commit.message }}" }
         run: |
           mkdir -p build/live
           flutter pub get
           set -o pipefail
-          flutter build apk --release --target-platform android-x64 2>&1 | tee build/live/build.txt
+          case "$MESSAGE" in
+            *"[updates]"*) bash tool/live/updates.sh android build/live 2>&1 | tee build/live/build.txt ;;
+            *) flutter build apk --release --target-platform android-x64 2>&1 | tee build/live/build.txt ;;
+          esac
       - name: Operate
         id: start
         uses: reactivecircus/android-emulator-runner@v2
@@ -331,7 +335,7 @@ jobs:
           profile: pixel_tablet
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 tool/live/android.py build/app/outputs/flutter-apk/app-release.apk
+          script: python3 tool/live/${{ contains(github.event.head_commit.message, '[updates]') && 'android_update.py' || 'android.py build/app/outputs/flutter-apk/app-release.apk' }}
       - name: Store the result
         if: always()
         run: |

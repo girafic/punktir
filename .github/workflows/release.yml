@@ -56,6 +56,25 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      # Only this step knows the key, and nothing from elsewhere runs in it.
+      - name: Sign the app for Android
+        env:
+          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$ANDROID_KEY" ] || { echo "::error::There is no key for Android, see tool/updates/key.sh"; exit 1; }
+          # Every version before 0.56.0 had another one.
+          latest=$(gh release view --json tagName --jq .tagName | tr -d v)
+          if [ "$(printf '%s\n' 0.56.0 "$latest" | sort -V | head -1)" = 0.56.0 ]; then
+            gh release download "v$latest" --pattern '*-android.apk' --dir before
+          fi
+          bash tool/updates/sign_apk.sh out/*-android.apk before/*-android.apk
+      - name: Write the lists for Linux
+        run: |
+          [ -f linux/packaging/punktir.asc ] || { echo "::error::There is no linux/packaging/punktir.asc, see tool/updates/key.sh"; exit 1; }
+          sudo apt-get update -q && sudo apt-get install -yq apt-utils createrepo-c
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          python3 tool/updates/linux.py pack out "out/punktir-$version-linux-repository.tar.gz"
       - name: Prepare the draft
         run: |
           version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
@@ -71,7 +90,7 @@ jobs:
           grep -q "version: '$version'" lib/ui/news.dart || { echo "::error::lib/ui/news.dart says nothing about $version"; exit 1; }
           tar xzOf out/*-linux-x64.tar.gz punktir/LICENSES.txt > out/LICENSES.txt
           ls -l out
-          for system in android.apk linux-x64.deb linux-x64.rpm linux-x64.tar.gz macos.dmg windows-x64-setup.exe windows-x64.zip; do
+          for system in android.apk linux-x64.deb linux-x64.rpm linux-x64.tar.gz linux-repository.tar.gz macos.dmg windows-x64-setup.exe windows-x64.zip; do
             [ -f "out/punktir-$version-$system" ] || { echo "::error::$system is missing"; exit 1; }
           done
           if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then

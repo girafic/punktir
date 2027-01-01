@@ -40,8 +40,13 @@ class _Offer {
     return switch (step) {
       UpdateStep.none => _Offer._(
         tr('{0} is available', [name]),
+        text: updates.isManaged
+            ? tr('Your system installs it together with its other updates.')
+            : null,
         action: updates.canInstall
             ? (label: tr('Install'), run: updates.install)
+            : updates.isManaged
+            ? (label: tr('Release notes'), run: _download)
             : download,
         stop: (label: tr('Skip this version'), run: updates.skip),
       ),
@@ -57,9 +62,14 @@ class _Offer {
                 'It installs as soon as you quit. If you restart now, your '
                 'files open again.',
               )
-            : tr('It installs with a restart. Your files open again.'),
+            : updater.comesBack
+            ? tr('It installs with a restart. Your files open again.')
+            : tr(
+                'Android asks whether to install it, and closes the app. What '
+                'you have open is there again when you come back.',
+              ),
         action: (
-          label: tr('Restart now'),
+          label: updater.comesBack ? tr('Restart now') : tr('Install now'),
           run: () => unawaited(updater.restart()),
         ),
       ),
@@ -194,7 +204,7 @@ Future<void> lookForUpdates(BuildContext context) async {
       ),
     );
   }
-  if (updates.canInstall) {
+  if (updates.canInstall || updates.isManaged) {
     return showPpPopover<void>(
       context,
       barrier: const Color(0x99000000),
@@ -231,6 +241,7 @@ class _UpdateDialog extends StatelessWidget {
       return PpDialog(
         title: offer.title,
         text: switch (updates.progress.step) {
+          UpdateStep.none when updates.isManaged => offer.text,
           UpdateStep.none => tr(
             'You have version {0}. You can go on working while the new one is '
             'loading.',
@@ -338,7 +349,9 @@ class _UpdateFieldState extends State<UpdateField> {
         ),
         if (updates.canInstall && settings.looksForUpdates)
           PpCheck(
-            label: tr('Install new versions automatically'),
+            label: updates.updater!.comesBack
+                ? tr('Install new versions automatically')
+                : tr('Load new versions automatically'),
             value: settings.installsUpdates,
             onChanged: (value) => settings.installsUpdates = value,
           ),

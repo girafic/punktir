@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'android_updater.dart';
 import 'mac_updater.dart';
 import 'windows_updater.dart';
 
@@ -54,13 +55,14 @@ class UpdateState {
 abstract class Updater extends ChangeNotifier {
   Updater();
 
-  /// `null` where the app cannot replace itself. Linux and Android have others
-  /// who do that.
+  /// `null` where the app cannot replace itself. On Linux the system does that,
+  /// see `linux_packages.dart`.
   static Updater? forSystem({required String current}) =>
       switch (defaultTargetPlatform) {
         _ when kIsWeb => null,
         TargetPlatform.macOS => MacUpdater(),
         TargetPlatform.windows => WindowsUpdater(current: current),
+        TargetPlatform.android => AndroidUpdater(current: current),
         _ => null,
       };
 
@@ -74,6 +76,9 @@ abstract class Updater extends ChangeNotifier {
   /// Whether it is enough to quit the app, or someone has to agree to the
   /// restart.
   bool get installsOnQuit;
+
+  /// Whether the new version starts by itself after [restart].
+  bool get comesBack => true;
 
   bool _isDisposed = false;
 

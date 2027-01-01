@@ -13,6 +13,7 @@ import 'platform/recent_files.dart';
 import 'platform/server_access.dart';
 import 'platform/settings.dart';
 import 'platform/shared_folder.dart';
+import 'platform/linux_packages.dart';
 import 'platform/update_check.dart';
 import 'platform/updater.dart';
 import 'render/font_files.dart';
@@ -60,6 +61,7 @@ Future<void> main(List<String> arguments) async {
               settings,
               current: kAppVersion,
               updater: Updater.forSystem(current: kAppVersion),
+              isManaged: isUpdatedBySystem(),
             )..start())
           : null,
       accounts: PenpotAccounts(

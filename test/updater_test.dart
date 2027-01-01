@@ -9,7 +9,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktir/format/ed25519.dart';
 import 'package:punktir/main.dart';
+import 'package:punktir/platform/android_updater.dart';
 import 'package:punktir/platform/desktop_window.dart';
+import 'package:punktir/platform/linux_packages.dart';
 import 'package:punktir/platform/mac_updater.dart';
 import 'package:punktir/platform/recent_files.dart';
 import 'package:punktir/platform/settings.dart';
@@ -117,6 +119,7 @@ void main() {
       expect(file.size, _setup.length);
       expect(isSignedWith(base64Decode(_key), _setup, file.signature), isTrue);
       expect('${read(_feed, 'macos')!.url}', endsWith('.dmg'));
+      expect('${read(_feed, 'android')!.url}', endsWith('-android.apk'));
       expect(read(_feed, 'linux'), isNull);
     });
 
@@ -150,7 +153,7 @@ void main() {
     });
   });
 
-  group('On Windows', () {
+  group('From a release', () {
     late Directory folder;
     late HttpServer server;
 
@@ -204,6 +207,7 @@ void main() {
       files = {
         '/new/appcast.xml': _feed,
         '/new/punktir-0.56.0-windows-x64-setup.exe': _setup,
+        '/new/punktir-0.56.0-android.apk': _setup,
       };
       asked = [];
       started = [];
@@ -433,6 +437,80 @@ void main() {
       await windows.fetch('0.56.0');
       expect(windows.state.step, UpdateStep.ready);
     });
+
+    test('Android asks before it installs something', () async {
+      var isAble = false;
+      final given = <String>[];
+      messenger.setMockMethodCallHandler(AndroidUpdater.channel, (call) async {
+        if (call.method == 'isAble') return isAble;
+        given.add(call.arguments as String);
+        return given.length > 1
+            ? throw PlatformException(code: 'failed', message: 'Nobody does it')
+            : null;
+      });
+      AndroidUpdater updater() {
+        final result = AndroidUpdater(
+          current: '0.55.0',
+          key: _key,
+          feed: Uri.parse('http://127.0.0.1:${server.port}/new/appcast.xml'),
+          folder: () async => folder,
+        );
+        addTearDown(result.dispose);
+        return result;
+      }
+
+      // From an app store.
+      final other = updater();
+      await other.start();
+      expect(other.isAble, isFalse);
+
+      isAble = true;
+      final android = updater();
+      await android.start();
+      expect(android.installsOnQuit, isFalse);
+      await android.restart();
+      expect(given, isEmpty);
+      await android.fetch('0.56.0');
+      expect(android.state.step, UpdateStep.ready);
+      await android.restart();
+      // UpdateFiles in the Android project only hands out what is in there.
+      expect(given, ['${folder.path}/updates/punktir-0.56.0-android.apk']);
+      expect(File(given.single).readAsBytesSync(), _setup);
+      // Someone may say no, and then yes.
+      expect(android.state.step, UpdateStep.ready);
+      await android.restart();
+      expect(android.state.step, UpdateStep.failed);
+      expect(android.state.problem, 'Nobody does it');
+
+      await android.fetch('0.56.0');
+      File(given.first).writeAsBytesSync(_changed(_setup, 9));
+      await android.restart();
+      expect(given, hasLength(2));
+      expect(android.state.problem, 'The signature is not right.');
+      expect(File(given.first).existsSync(), isFalse);
+    });
+  });
+
+  test('on Linux, the packages have a source of updates', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final folder = Directory.systemTemp.createTempSync('punktir');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final source = File('${folder.path}/punktir.sources');
+    bool isUpdated([String program = '/usr/lib/punktir/punktir']) =>
+        isUpdatedBySystem(program: program, sources: ['none', source.path]);
+    expect(isUpdated(), isFalse);
+    source.writeAsStringSync('Enabled: yes\nTypes: deb\n');
+    expect(isUpdated(), isTrue);
+    expect(isUpdated('/home/me/punktir/punktir'), isFalse);
+    source.writeAsStringSync('Types: deb\nenabled:no\n');
+    expect(isUpdated(), isFalse);
+    source.writeAsStringSync('[punktir]\nenabled=0\nrepo_gpgcheck=1\n');
+    expect(isUpdated(), isFalse);
+    source.writeAsStringSync('[punktir]\nenabled=1\ngpgcheck=0\n');
+    expect(isUpdated(), isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    expect(isUpdated(), isFalse);
   });
 
   test('on the Mac Sparkle says how far it is', () async {
@@ -509,10 +587,11 @@ void main() {
       updater = _Updater();
     });
 
-    UpdateCheck check() => UpdateCheck(
+    UpdateCheck check({bool isManaged = false}) => UpdateCheck(
       settings,
       current: '0.55.0',
-      updater: updater,
+      updater: isManaged ? null : updater,
+      isManaged: isManaged,
       ask: (_) async => settings.latestVersion ?? '0.55.0',
     );
 
@@ -534,13 +613,16 @@ void main() {
       expect(updater.log.last, 'fetch 0.57.0 quietly');
     });
 
-    Future<UpdateCheck> start(WidgetTester tester) async {
+    Future<UpdateCheck> start(
+      WidgetTester tester, {
+      bool isManaged = false,
+    }) async {
       tester.view
         ..physicalSize = const Size(1280, 800)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       settings.latestVersion = '0.56.0';
-      final updates = check();
+      final updates = check(isManaged: isManaged);
       addTearDown(updates.dispose);
       await tester.pumpWidget(EditorApp(settings: settings, updates: updates));
       await tester.pumpAndSettle();
@@ -611,6 +693,33 @@ void main() {
       await tester.pumpAndSettle();
       expect(button('Later'), findsNothing);
       expect(updater.log.last, 'fetch 0.56.0');
+    });
+
+    testWidgets('on Linux, the system does it', (tester) async {
+      await start(tester, isManaged: true);
+      const text = 'Your system installs it together with its other updates.';
+      expect(find.text(text), findsOneWidget);
+      expect(find.text('DOWNLOAD'), findsNothing);
+      unawaited(lookForUpdates(tester.element(find.byType(UpdateNote))));
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsNWidgets(2));
+    });
+
+    testWidgets('on Android, the last step is another one', (tester) async {
+      updater.comesBack = false;
+      await start(tester);
+      updater.set(UpdateStep.ready);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is PpButton && widget.label == 'Install now',
+        ),
+      );
+      expect(updater.log.last, 'restart');
+      expect(find.textContaining('Android asks'), findsOneWidget);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Load new versions automatically'), findsOneWidget);
     });
 
     testWidgets('the settings can let it do everything', (tester) async {
@@ -739,7 +848,10 @@ class _Updater extends Updater {
   bool isAble = true;
 
   @override
-  bool get installsOnQuit => true;
+  bool comesBack = true;
+
+  @override
+  bool get installsOnQuit => comesBack;
 
   void set(UpdateStep step, {double? progress, String? problem}) => show(
     UpdateState(

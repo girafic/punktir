@@ -18,6 +18,7 @@ class UpdateCheck extends ChangeNotifier {
     this.settings, {
     required this.current,
     this.updater,
+    this.isManaged = false,
     Future<String?> Function(Uri latest)? ask,
     DateTime Function()? now,
   }) : _ask = ask ?? askGitHub,
@@ -50,6 +51,9 @@ class UpdateCheck extends ChangeNotifier {
 
   /// `null` where the app cannot replace itself.
   final Updater? updater;
+
+  /// Whether the system brings new versions, see [isUpdatedBySystem].
+  final bool isManaged;
   final Future<String?> Function(Uri latest) _ask;
   final DateTime Function() _now;
   Timer? _timer;

@@ -29,12 +29,19 @@ void main() {
     isOwnProcess: alive.contains,
   );
 
-  List<String> left() => folder.existsSync()
-      ? [
+  List<String> left() {
+    while (folder.existsSync()) {
+      try {
+        return [
           for (final entry in folder.listSync(recursive: true))
             entry.path.substring(folder.path.length + 1),
-        ]
-      : const [];
+        ];
+      } on PathNotFoundException {
+        // Something was being deleted in that moment.
+      }
+    }
+    return const [];
+  }
 
   setUp(() {
     folder = Directory.systemTemp.createTempSync('pp-unsaved-');

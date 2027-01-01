@@ -2,21 +2,14 @@ package de.girafic.punktir
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ContentProvider
-import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
-import android.database.Cursor
-import android.database.MatrixCursor
 import android.net.Uri
 import android.os.Bundle
-import android.os.ParcelFileDescriptor
-import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.IOException
 
 class MainActivity : FlutterActivity() {
@@ -40,6 +33,8 @@ class MainActivity : FlutterActivity() {
                 }
             }
         documents.attach(MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/documents"))
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/update")
+            .setMethodCallHandler(UpdateBridge(this))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,49 +114,4 @@ class MainActivity : FlutterActivity() {
             null
         }
     }
-}
-
-/** Hands the image copied last to the program it is pasted into. */
-class ClipImages : ContentProvider() {
-    companion object {
-        fun folder(context: Context) = File(context.cacheDir, "clipboard")
-    }
-
-    private fun fileFor(uri: Uri): File {
-        val folder = folder(context!!)
-        // Only names from the folder itself, no paths leading out.
-        return folder.listFiles()?.firstOrNull { it.name == uri.lastPathSegment }
-            ?: throw FileNotFoundException("$uri")
-    }
-
-    override fun onCreate() = true
-
-    override fun getType(uri: Uri) = "image/png"
-
-    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
-        ParcelFileDescriptor.open(fileFor(uri), ParcelFileDescriptor.MODE_READ_ONLY)
-
-    override fun query(
-        uri: Uri,
-        projection: Array<out String>?,
-        selection: String?,
-        selectionArgs: Array<out String>?,
-        sortOrder: String?,
-    ): Cursor {
-        val file = fileFor(uri)
-        return MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)).apply {
-            addRow(arrayOf<Any>(file.name, file.length()))
-        }
-    }
-
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
-
-    override fun update(
-        uri: Uri,
-        values: ContentValues?,
-        selection: String?,
-        selectionArgs: Array<out String>?,
-    ) = 0
-
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
 }

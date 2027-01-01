@@ -53,12 +53,23 @@ final class PluginTests: XCTestCase {
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
   }
 
+  /// Draws something on the canvas with the shortcut of a tool, as with a
+  /// keyboard that belongs to the iPad.
+  private func draw(_ key: String, _ name: String) -> Bool {
+    app.typeKey(key, modifierFlags: [])
+    Thread.sleep(forTimeInterval: 1)
+    let from = at(app.frame.width * 0.4, app.frame.height * 0.62)
+    from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 70, dy: 40)))
+    return find(name, seconds: 5) != nil
+  }
+
   func testPlugin() {
     continueAfterFailure = true
     app.launch()
     check("starts", find("Open file", seconds: 120) != nil)
     shot("1-start")
     tap("Show demo", wait: 5)
+    check("shortcuts work", draw("e", "Ellipse"))
     tap("Main menu")
     shot("2-menu")
     check("the menu offers plugins", tap("Plugins"))
@@ -91,10 +102,13 @@ final class PluginTests: XCTestCase {
       // V, T and R are shortcuts for tools.
       app.typeText("vtr\n")
       check("what someone types gets there", find("Typed vtr") != nil)
-      at(app.frame.width * 0.45, app.frame.height * 0.9).tap()
+      // On the canvas, above the keyboard.
+      at(app.frame.width * 0.4, app.frame.height * 0.65).tap()
       Thread.sleep(forTimeInterval: 2)
       shot("8-beside")
       check("a tap beside it closes the keyboard", !keyboard.exists)
+      check("and shortcuts belong to the app again", draw("r", "Rectangle"))
+      shot("8-drawn")
     } else {
       check("there is a field", false)
     }
@@ -106,7 +120,7 @@ final class PluginTests: XCTestCase {
     tap("OK", wait: 2)
     check("the page can ask", find("Asked Nobody") != nil)
 
-    tap("Round", wait: 2)
+    tap("Kind", wait: 2)
     shot("11-select")
     tap("Square", wait: 2)
     check("the page can offer a choice", find("Kind Square") != nil)
@@ -155,7 +169,8 @@ final class PluginTests: XCTestCase {
 
     tap("Somewhere else", wait: 6)
     shot("17-browser")
-    check("links open in the browser", app.state != .runningForeground)
+    let browser = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+    check("links open in the browser", browser.state == .runningForeground)
     app.activate()
     Thread.sleep(forTimeInterval: 3)
     shot("18-back")

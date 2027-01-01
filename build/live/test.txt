@@ -1,0 +1,99 @@
+
+Xcode is fetching Swift Package Manager dependencies. This may take several minutes...
+  Fetching from https://github.com/sparkle-project/Sparkle...     
+Building macOS application...                                   
+In file included from /Users/runner/work/punktir/punktir/native/pp_text.cpp:7:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb.h:31:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb-blob.h:34:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb-common.h:360:
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-script-list.h:489:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+  489 |   /*< private >*/
+      |   ^~~
+      |   /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-script-list.h:500:48: warning: not a Doxygen trailing comment [-Wdocumentation]
+  500 |   _HB_SCRIPT_MAX_VALUE                          = HB_TAG_MAX_SIGNED, /*< skip >*/
+      |                                                                      ^~~
+      |                                                                      /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-script-list.h:501:53: warning: not a Doxygen trailing comment [-Wdocumentation]
+  501 |   _HB_SCRIPT_MAX_VALUE_SIGNED                   = HB_TAG_MAX_SIGNED /*< skip >*/
+      |                                                                     ^~~
+      |                                                                     /**<
+In file included from /Users/runner/work/punktir/punktir/native/pp_text.cpp:7:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb.h:31:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb-blob.h:34:
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-common.h:386:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+  386 |   /*< private >*/
+      |   ^~~
+      |   /**<
+In file included from /Users/runner/work/punktir/punktir/native/pp_text.cpp:7:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb.h:32:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:39:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb-font.h:36:
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-draw.h:58:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+   58 |   /*< private >*/
+      |   ^~~
+      |   /**<
+In file included from /Users/runner/work/punktir/punktir/native/pp_text.cpp:7:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb.h:32:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:39:
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-font.h:109:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+  109 |   /*< private >*/
+      |   ^~~
+      |   /**<
+In file included from /Users/runner/work/punktir/punktir/native/pp_text.cpp:7:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb.h:32:
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:64:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+   64 |   /*< private >*/
+      |   ^~~
+      |   /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:66:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+   66 |   /*< public >*/
+      |   ^~~
+      |   /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:69:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+   69 |   /*< private >*/
+      |   ^~~
+      |   /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:160:16: warning: not a Doxygen trailing comment [-Wdocumentation]
+  160 | typedef enum { /*< flags >*/
+      |                ^~~
+      |                /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:197:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+  197 |   /*< private >*/
+      |   ^~~
+      |   /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:215:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+  215 |   /*< private >*/
+      |   ^~~
+      |   /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:396:16: warning: not a Doxygen trailing comment [-Wdocumentation]
+  396 | typedef enum { /*< flags >*/
+      |                ^~~
+      |                /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:687:16: warning: not a Doxygen trailing comment [-Wdocumentation]
+  687 | typedef enum { /*< flags >*/
+      |                ^~~
+      |                /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-buffer.h:822:16: warning: not a Doxygen trailing comment [-Wdocumentation]
+  822 | typedef enum { /*< flags >*/
+      |                ^~~
+      |                /**<
+In file included from /Users/runner/work/punktir/punktir/native/pp_text.cpp:7:
+In file included from /Users/runner/work/punktir/punktir/native/harfbuzz/hb.h:43:
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-style.h:71:3: warning: not a Doxygen trailing comment [-Wdocumentation]
+   71 |   /*< private >*/
+      |   ^~~
+      |   /**<
+/Users/runner/work/punktir/punktir/native/harfbuzz/hb-style.h:72:47: warning: not a Doxygen trailing comment [-Wdocumentation]
+   72 |   _HB_STYLE_TAG_MAX_VALUE       = HB_TAG_MAX_SIGNED /*< skip >*/
+      |                                                     ^~~
+      |                                                     /**<
+17 warnings generated.
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'Flutter Assemble' from project 'Runner')
+✓ Built build/macos/Build/Products/Debug/Punktir.app
+Failed to foreground app; open returned 1
+::group::✅ Passing tests
+✅ a plugin talks to its page
+::endgroup::
+
+🎉 1 test passed.

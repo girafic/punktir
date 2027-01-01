@@ -128,7 +128,10 @@ tap("Install now", wait=4)
 shot("7-damaged")
 check("a damaged one goes no further", wait_for("The signature is not right.", seconds=10))
 check("and is gone", not shell(f"ls {DATA}/cache/updates | grep apk").strip())
-tap("Close", wait=3)
+# What lies around the dialog and its cross have the same name as the button.
+x0, y0, x1, y1 = [box for label, box in nodes() if label.strip() == "Close"][-1]
+shell(f"input tap {(x0 + x1) // 2} {(y0 + y1) // 2}")
+time.sleep(3)
 
 # Again, this time by hand.
 dialog()

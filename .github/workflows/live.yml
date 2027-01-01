@@ -299,9 +299,12 @@ jobs:
   # touches anything there.
   ios:
     if: contains(github.event.head_commit.message, '[live ios]')
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15, macos-15-intel] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 75
-    env: { TARGET: ios }
+    env: { TARGET: "${{ matrix.os == 'macos-15' && 'ios' || 'ios-intel' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2

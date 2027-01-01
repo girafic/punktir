@@ -123,11 +123,8 @@ Start-Sleep -Milliseconds 500
     // The last frame has to reach the screen first.
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    if (Platform.isIOS) {
-      // tool/live/ipad.sh takes it from outside.
-      debugPrint('PICTURE $name');
-      return tester.pump(const Duration(seconds: 4));
-    }
+    // Nothing in the simulator of an iPad can take one.
+    if (Platform.isIOS) return;
     final path = '$target/$name.png';
     if (Platform.isLinux) {
       await Process.run('import', ['-window', 'root', path]);

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; gap: 8px;
+    font: 14px sans-serif; color: white; background: linear-gradient(135deg, #6911d4, #00d1b8); }
+  input, button, a { font: inherit; padding: 10px; border: 0; border-radius: 6px; }
+  #row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #list { flex: 1; overflow-y: auto; background: #0004; }
+  #list p { margin: 0; padding: 12px; }
+  a { color: white; }
+</style>
+<div id="text">…</div>
+<div id="row">
+  <button onclick="ask()">Ask</button>
+  <button onclick="save()">Save text</button>
+  <button onclick="document.getElementById('file').click()">Choose image</button>
+  <button onclick="copy()">Copy text</button>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<a href="https://example.com/" target="_blank">Somewhere else</a>
+<div id="list"></div>
+<input id="name" aria-label="Name" placeholder="Name">
+<script>
+  const draw = (name) => parent.postMessage({ type: 'draw', name }, '*');
+  const show = (text) => { document.getElementById('text').textContent = text; console.log('PAGE ' + text); };
+  const list = document.getElementById('list');
+  for (let i = 1; i <= 40; i++) list.append(Object.assign(document.createElement('p'), { textContent: 'Line ' + i }));
+  list.addEventListener('scrollend', () => draw('Scrolled ' + (list.scrollTop > 100)));
+
+  let answers = 0;
+  window.addEventListener('message', (event) => {
+    if (event.data?.type === 'selected') show('Selected ' + event.data.count);
+    if (event.data?.type !== 'drawn') return;
+    show(event.data.name);
+    if (++answers === 1) {
+      localStorage.setItem('kept', 'äöü');
+      draw('Answer ' + localStorage.getItem('kept'));
+    }
+  });
+
+  function ask() {
+    const name = prompt('What is it called?', 'Nobody');
+    if (name !== null && confirm('Really ' + name + '?')) draw('Asked ' + name);
+  }
+
+  // As most plugins do it: the link is never in the page, and the data is gone
+  // right afterwards.
+  function save() {
+    const url = URL.createObjectURL(new Blob(['Grüße'], { type: 'text/plain' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'greeting.txt' }).click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText('From the page');
+      draw('Copied');
+    } catch (error) {
+      draw('Not copied ' + error.name);
+    }
+  }
+
+  document.getElementById('file').addEventListener('change', async (event) => {
+    const [file] = event.target.files;
+    draw(`Chosen ${file.type} ${(await file.arrayBuffer()).byteLength}`);
+  });
+  document.getElementById('name').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') draw('Typed ' + event.target.value);
+  });
+  draw('Question');
+</script>
+</html>

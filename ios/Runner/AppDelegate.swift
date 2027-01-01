@@ -17,6 +17,9 @@ import UIKit
     ImageClipboard.attach(to: messenger)
     Keychain.attach(to: messenger)
     InstalledFonts.attach(to: messenger)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PluginPage") {
+      PluginPageFactory.register(with: registrar)
+    }
     EditorWindows.shared.attach(to: messenger)
   }
 

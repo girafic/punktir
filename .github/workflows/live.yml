@@ -295,6 +295,34 @@ jobs:
     steps: *steps
 
   # A tablet in the emulator.
+  # The iPad, in the simulator of a Mac. Only what the app does by itself, nobody
+  # touches anything there.
+  ios:
+    if: contains(github.event.head_commit.message, '[live ios]')
+    runs-on: macos-15
+    timeout-minutes: 45
+    env: { TARGET: ios }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Operate
+        id: start
+        run: |
+          mkdir -p build/live
+          set -o pipefail
+          bash tool/live/ipad.sh build/live 2>&1 | tee build/live/start.txt
+      - name: Store the result
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          echo "$GITHUB_SHA start=${{ steps.start.outcome }}" > build/live/status.txt
+          git checkout -q --orphan live && git rm -rfq --cached .
+          git add -f build/live && git commit -qm "Live run $TARGET for $GITHUB_SHA"
+          git push -f origin HEAD:refs/heads/ci-live-$TARGET
   android:
     if: contains(github.event.head_commit.message, '[live android]')
     runs-on: ubuntu-latest
@@ -335,7 +363,7 @@ jobs:
           profile: pixel_tablet
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 tool/live/${{ contains(github.event.head_commit.message, '[updates]') && 'android_update.py' || 'android.py build/app/outputs/flutter-apk/app-release.apk' }}
+          script: python3 tool/live/${{ contains(github.event.head_commit.message, '[updates]') && 'android_update.py' || contains(github.event.head_commit.message, '[plugins]') && 'android_plugin.py' || 'android.py' }} build/app/outputs/flutter-apk/app-release.apk
       - name: Store the result
         if: always()
         run: |

@@ -123,6 +123,11 @@ Start-Sleep -Milliseconds 500
     // The last frame has to reach the screen first.
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
+    if (Platform.isIOS) {
+      // tool/live/ipad.sh takes it from outside.
+      debugPrint('PICTURE $name');
+      return tester.pump(const Duration(seconds: 4));
+    }
     final path = '$target/$name.png';
     if (Platform.isLinux) {
       await Process.run('import', ['-window', 'root', path]);
@@ -218,7 +223,7 @@ Start-Sleep -Milliseconds 500
     await shoot(tester, 'plugin-1-open');
     expect(names(), containsAll(<String>['Question', 'Answer äöü']));
 
-    if (!Platform.isMacOS) {
+    if (Platform.isWindows || Platform.isLinux) {
       // In the frame of the page, the field is at the bottom.
       final page = tester.getRect(find.byType(SystemPage));
       binding.shouldPropagateDevicePointerEvents = true;

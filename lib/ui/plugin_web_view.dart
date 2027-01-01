@@ -2,19 +2,23 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/l10n.dart';
+import '../platform/file_gateway.dart';
 import '../platform/links.dart';
+import '../plugins/plugin_network.dart';
 import '../plugins/plugin_session.dart';
 import 'controls.dart';
 import 'system_page.dart';
 import 'theme.dart';
 
-/// Web page in the window of a plugin. On macOS, Flutter fits it in, the
-/// counterpart is `macos/Runner/PluginWebView.swift`. Elsewhere it is a
-/// [SystemPage].
+/// Web page in the window of a plugin. On macOS and tablets, Flutter fits it in,
+/// the counterparts are `macos/Runner/PluginWebView.swift`,
+/// `ios/Runner/PluginPage.swift` and `PluginPages.kt` for Android. Elsewhere it
+/// is a [SystemPage].
 ///
 /// As in Penpot, the page is in a frame, the shell around it is in
 /// `assets/plugins/window.html`.
@@ -42,6 +46,9 @@ class _PluginWebViewState extends State<PluginWebView> {
   final List<Object?> _early = [];
   bool _isLoaded = false;
 
+  /// Android has nothing to show web pages with.
+  bool _isMissing = false;
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +60,20 @@ class _PluginWebViewState extends State<PluginWebView> {
       }
     });
     unawaited(_prepare());
+    if (isTouchDevice) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    }
+  }
+
+  /// A tap beside the page takes the keyboard back from it.
+  void _onPointer(PointerEvent event) {
+    if (event is! PointerDownEvent) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    if ((Offset.zero & box.size).contains(box.globalToLocal(event.position))) {
+      return;
+    }
+    unawaited(_channel?.invokeMethod<void>('keyboard'));
   }
 
   Future<void> _prepare() async {
@@ -102,6 +123,7 @@ class _PluginWebViewState extends State<PluginWebView> {
 
   @override
   void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     unawaited(_messages?.cancel());
     _channel?.setMethodCallHandler(null);
     super.dispose();
@@ -116,12 +138,26 @@ class _PluginWebViewState extends State<PluginWebView> {
             _receive('${call.arguments}');
           case 'open':
             await openLink('${call.arguments}');
+          case 'download':
+            await _download(call.arguments as Map);
+          case 'missing':
+            setState(() => _isMissing = true);
+          case 'gone':
+            widget.session.crash(tr('The system has ended its page.'));
         }
       });
   }
 
   void _receive(String text) {
     final message = jsonDecode(text) as Map<String, dynamic>;
+    if (message['t'] == 'download') {
+      return unawaited(
+        _download({
+          'name': message['name'],
+          'bytes': base64Decode('${message['v']}'),
+        }),
+      );
+    }
     if (message['t'] != 'load') return widget.session.receive(message['v']);
     if (_isLoaded) {
       // If the page has reloaded, the code starts from the beginning too.
@@ -136,6 +172,24 @@ class _PluginWebViewState extends State<PluginWebView> {
     _early
       ..forEach(_send)
       ..clear();
+  }
+
+  /// On tablets, the app asks where to put a download. Elsewhere the system does.
+  Future<void> _download(Map<Object?, Object?> file) async {
+    if (!widget.session.manifest.may('allow:downloads')) return;
+    try {
+      final bytes =
+          file['bytes'] as Uint8List? ??
+          (await sendToWeb((
+            method: 'GET',
+            uri: Uri.parse('${file['url']}'),
+            headers: const {},
+            body: null,
+          ))).body;
+      await FileGateway.saveAs('${file['name']}', bytes);
+    } on Exception catch (error) {
+      widget.session.report('$error');
+    }
   }
 
   void _send(Object? message) => _run('receive', message);
@@ -158,20 +212,40 @@ class _PluginWebViewState extends State<PluginWebView> {
       // For the questions that the page asks.
       'cancel': tr('Cancel'),
     };
-    if (defaultTargetPlatform != TargetPlatform.macOS) {
-      return SystemPage(
+    if (_isMissing) return _missing(context);
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.macOS => AppKitView(
+        viewType: _kind,
+        creationParams: options,
+        creationParamsCodec: const StandardMessageCodec(),
+        onPlatformViewCreated: _onCreated,
+      ),
+      TargetPlatform.iOS => UiKitView(
+        viewType: _kind,
+        creationParams: options,
+        creationParamsCodec: const StandardMessageCodec(),
+        onPlatformViewCreated: _onCreated,
+        gestureRecognizers: _touches,
+      ),
+      TargetPlatform.android => AndroidView(
+        viewType: _kind,
+        creationParams: options,
+        creationParamsCodec: const StandardMessageCodec(),
+        onPlatformViewCreated: _onCreated,
+        gestureRecognizers: _touches,
+      ),
+      _ => SystemPage(
         options: options,
         onCreated: _onCreated,
         problem: _missing,
-      );
-    }
-    return AppKitView(
-      viewType: _kind,
-      creationParams: options,
-      creationParamsCodec: const StandardMessageCodec(),
-      onPlatformViewCreated: _onCreated,
-    );
+      ),
+    };
   }
+
+  /// Everything that happens on the page belongs to it.
+  static final Set<Factory<OneSequenceGestureRecognizer>> _touches = {
+    const Factory(EagerGestureRecognizer.new),
+  };
 
   static final Uri _webView2 = Uri.https(
     'developer.microsoft.com',
@@ -181,6 +255,7 @@ class _PluginWebViewState extends State<PluginWebView> {
   /// The system has nothing to show web pages with.
   Widget _missing(BuildContext context) {
     final isWindows = defaultTargetPlatform == TargetPlatform.windows;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     return Padding(
       padding: const EdgeInsets.all(Sp.l),
       child: Column(
@@ -192,6 +267,11 @@ class _PluginWebViewState extends State<PluginWebView> {
                 ? tr(
                     'The window of a plugin needs WebView2 from Microsoft, '
                     'which is missing on this computer.',
+                  )
+                : isAndroid
+                ? tr(
+                    'The window of a plugin needs the app “Android System '
+                    'WebView”, which is missing or turned off on this device.',
                   )
                 : tr(
                     'The window of a plugin needs WebKitGTK, which is missing '

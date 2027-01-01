@@ -43,13 +43,8 @@ class PluginDesk extends ChangeNotifier {
   final WebSend send;
   final Future<String> Function() _prelude;
 
-  /// Tablets have no window for the page of a plugin yet.
-  static bool get isSupported => switch (defaultTargetPlatform) {
-    TargetPlatform.macOS ||
-    TargetPlatform.windows ||
-    TargetPlatform.linux => !kIsWeb,
-    _ => false,
-  };
+  /// Everywhere except in a browser.
+  static const bool isSupported = !kIsWeb;
 
   /// Here Penpot presents plugins.
   static const String catalog = 'https://penpot.app/penpothub/plugins';
@@ -198,18 +193,20 @@ class PluginDesk extends ChangeNotifier {
         scheduleMicrotask(session.dispose);
         if (!identical(_session, session)) return;
         _session = null;
-        if (!_isDisposed) notifyListeners();
+        if (_isDisposed) return;
+        if (session.failure case final reason?) _tellCrash(plugin, reason);
+        notifyListeners();
       },
     );
     _session = session;
     final error = session.start(code);
-    if (error != null) {
-      onNotice(
-        tr('“{0}” has crashed: {1}', [plugin.name, error.split('\n').first]),
-      );
-    }
+    if (error != null) _tellCrash(plugin, error);
     notifyListeners();
   }
+
+  void _tellCrash(PluginManifest plugin, String reason) => onNotice(
+    tr('“{0}” has crashed: {1}', [plugin.name, reason.split('\n').first]),
+  );
 
   void close() {
     _turn++;

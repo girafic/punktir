@@ -11,6 +11,12 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
+		9A7E100D0000000000000002 /* PluginPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E100D0000000000000001 /* PluginPage.swift */; };
+		9A7E10010000000000000002 /* quickjs.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10010000000000000001 /* quickjs.c */; settings = {COMPILER_FLAGS = "-w -O2 -funsigned-char -D_GNU_SOURCE"; }; };
+		9A7E10020000000000000002 /* libregexp.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10020000000000000001 /* libregexp.c */; settings = {COMPILER_FLAGS = "-w -O2 -funsigned-char -D_GNU_SOURCE"; }; };
+		9A7E10030000000000000002 /* libunicode.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10030000000000000001 /* libunicode.c */; settings = {COMPILER_FLAGS = "-w -O2 -funsigned-char -D_GNU_SOURCE"; }; };
+		9A7E10040000000000000002 /* dtoa.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10040000000000000001 /* dtoa.c */; settings = {COMPILER_FLAGS = "-w -O2 -funsigned-char -D_GNU_SOURCE"; }; };
+		9A7E10050000000000000002 /* pp_js.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10050000000000000001 /* pp_js.c */; settings = {COMPILER_FLAGS = "-O2 -funsigned-char"; }; };
 		9A7E10060000000000000002 /* harfbuzz.cc in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10060000000000000001 /* harfbuzz.cc */; settings = {COMPILER_FLAGS = "-w -O2 -std=c++17 -fvisibility=hidden -DHB_LEAN"; }; };
 		9A7E10070000000000000002 /* pp_text.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E10070000000000000001 /* pp_text.cpp */; settings = {COMPILER_FLAGS = "-O2 -std=c++17"; }; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -55,6 +61,12 @@
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		9A7E100D0000000000000001 /* PluginPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginPage.swift; sourceTree = "<group>"; };
+		9A7E10010000000000000001 /* quickjs.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = quickjs.c; path = ../../native/quickjs/quickjs.c; sourceTree = "<group>"; };
+		9A7E10020000000000000001 /* libregexp.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = libregexp.c; path = ../../native/quickjs/libregexp.c; sourceTree = "<group>"; };
+		9A7E10030000000000000001 /* libunicode.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = libunicode.c; path = ../../native/quickjs/libunicode.c; sourceTree = "<group>"; };
+		9A7E10040000000000000001 /* dtoa.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = dtoa.c; path = ../../native/quickjs/dtoa.c; sourceTree = "<group>"; };
+		9A7E10050000000000000001 /* pp_js.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = pp_js.c; path = ../../native/pp_js.c; sourceTree = "<group>"; };
 		9A7E10060000000000000001 /* harfbuzz.cc */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = harfbuzz.cc; path = ../../native/harfbuzz/harfbuzz.cc; sourceTree = "<group>"; };
 		9A7E10070000000000000001 /* pp_text.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = pp_text.cpp; path = ../../native/pp_text.cpp; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -140,6 +152,12 @@
 				9A7E100B0000000000000001 /* InstalledFonts.swift */,
 				9A7E100C0000000000000001 /* TabDrags.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				9A7E100D0000000000000001 /* PluginPage.swift */,
+				9A7E10010000000000000001 /* quickjs.c */,
+				9A7E10020000000000000001 /* libregexp.c */,
+				9A7E10030000000000000001 /* libunicode.c */,
+				9A7E10040000000000000001 /* dtoa.c */,
+				9A7E10050000000000000001 /* pp_js.c */,
 				9A7E10060000000000000001 /* harfbuzz.cc */,
 				9A7E10070000000000000001 /* pp_text.cpp */,
 			);
@@ -306,6 +324,12 @@
 				9A7E100A0000000000000002 /* EditorWindows.swift in Sources */,
 				9A7E100B0000000000000002 /* InstalledFonts.swift in Sources */,
 				9A7E100C0000000000000002 /* TabDrags.swift in Sources */,
+				9A7E100D0000000000000002 /* PluginPage.swift in Sources */,
+				9A7E10010000000000000002 /* quickjs.c in Sources */,
+				9A7E10020000000000000002 /* libregexp.c in Sources */,
+				9A7E10030000000000000002 /* libunicode.c in Sources */,
+				9A7E10040000000000000002 /* dtoa.c in Sources */,
+				9A7E10050000000000000002 /* pp_js.c in Sources */,
 				9A7E10060000000000000002 /* harfbuzz.cc in Sources */,
 				9A7E10070000000000000002 /* pp_text.cpp in Sources */,
 			);

@@ -2,7 +2,9 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- For new versions of this app, see UpdateBridge.kt. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Plugins may come from a server in the local network, without encryption. -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="Punktir"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

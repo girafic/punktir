@@ -11,6 +11,7 @@ import '../platform/links.dart';
 import '../plugins/plugin_desk.dart';
 import '../plugins/plugin_manifest.dart';
 import '../plugins/plugin_session.dart';
+import 'above_keyboard.dart';
 import 'canvas_menu.dart';
 import 'controls.dart';
 import 'dialogs.dart';
@@ -541,6 +542,10 @@ class _PluginWindowLayerState extends State<PluginWindowLayer> {
   static const double _top = 40;
   static const double _edge = 40;
 
+  /// A finger needs more room than in Penpot.
+  static double get _header => isTouchDevice ? 44 : 34;
+  static double get _corner => isTouchDevice ? 28 : 16;
+
   Offset? _at;
   Size? _size;
   PluginWindow? _window;
@@ -590,12 +595,19 @@ class _PluginWindowLayerState extends State<PluginWindowLayer> {
               ],
             );
           }
-          final size = _fitting(_size ?? window.size, room);
+          final size = _fitting(
+            _size ?? window.size,
+            // As long as someone types in the page, it stays above the keyboard.
+            Size(room.width, room.height - _covered(context)),
+          );
           widget.session.shownSize = size;
           final at = _at ??= Offset(
             math.max(0, room.width - size.width - _right),
             math.min(_top, math.max(0, room.height - size.height)),
           );
+          final lowest = _covered(context) == 0
+              ? room.height - _edge
+              : room.height - _covered(context) - size.height;
           return Stack(
             children: [
               Positioned(
@@ -603,7 +615,7 @@ class _PluginWindowLayerState extends State<PluginWindowLayer> {
                   -size.width + 60,
                   math.max(0, room.width - 60),
                 ),
-                top: at.dy.clamp(0, math.max(0, room.height - _edge)),
+                top: at.dy.clamp(0, math.max(0, lowest)),
                 width: size.width,
                 height: size.height,
                 child: _frame(context, window, size, room, page),
@@ -614,6 +626,14 @@ class _PluginWindowLayerState extends State<PluginWindowLayer> {
       );
     },
   );
+
+  /// How much the on-screen keyboard covers, unless it belongs to a field of
+  /// the app.
+  static double _covered(BuildContext context) {
+    final field = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    return field == null ? AboveKeyboard.coveredOf(context) : 0;
+  }
 
   Widget _frame(
     BuildContext context,
@@ -646,7 +666,7 @@ class _PluginWindowLayerState extends State<PluginWindowLayer> {
                 child: MouseRegion(
                   cursor: SystemMouseCursors.grab,
                   child: Container(
-                    height: 34,
+                    height: _header,
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
@@ -671,7 +691,7 @@ class _PluginWindowLayerState extends State<PluginWindowLayer> {
                         PpIconButton(
                           icon: 'close',
                           label: tr('Close'),
-                          width: 24,
+                          width: isTouchDevice ? _header : 24,
                           onTap: widget.session.close,
                         ),
                       ],
@@ -686,8 +706,8 @@ class _PluginWindowLayerState extends State<PluginWindowLayer> {
         Positioned(
           right: 0,
           bottom: 0,
-          width: 16,
-          height: 16,
+          width: _corner,
+          height: _corner,
           child: MouseRegion(
             cursor: SystemMouseCursors.resizeDownRight,
             child: GestureDetector(

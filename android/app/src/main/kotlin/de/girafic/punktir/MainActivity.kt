@@ -14,6 +14,7 @@ import java.io.IOException
 
 class MainActivity : FlutterActivity() {
     private val documents = DocumentBridge(this)
+    private var pages: PluginPages? = null
 
     private val clipboard
         get() = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -35,6 +36,9 @@ class MainActivity : FlutterActivity() {
         documents.attach(MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/documents"))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "punktir/update")
             .setMethodCallHandler(UpdateBridge(this))
+        pages = PluginPages(this, flutterEngine.dartExecutor.binaryMessenger).also {
+            flutterEngine.platformViewsController.registry.registerViewFactory(PluginPages.TYPE, it)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +57,9 @@ class MainActivity : FlutterActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (!documents.onResult(requestCode, resultCode, data)) {
+        val isTaken = documents.onResult(requestCode, resultCode, data) ||
+            pages?.onResult(requestCode, resultCode, data) == true
+        if (!isTaken) {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)
         }

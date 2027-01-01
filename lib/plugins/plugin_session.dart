@@ -181,6 +181,18 @@ class PluginSession extends ChangeNotifier implements PluginSelf {
   }
 
   @override
+  /// Why it had to end, `null` as long as it did not.
+  String? get failure => _failure;
+  String? _failure;
+
+  /// Ends it because something that it needs is gone.
+  void crash(String reason) {
+    if (_isClosed) return;
+    report(reason);
+    _failure = reason;
+    close();
+  }
+
   void report(String message, {String level = 'error'}) {
     log.add((level: level, text: message, time: DateTime.now()));
     if (log.length > _mostLines) log.removeRange(0, log.length - _mostLines);

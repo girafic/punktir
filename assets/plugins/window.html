@@ -1,5 +1,8 @@
 <!doctype html>
 <meta charset="utf-8">
+<!-- Tablets would show it like a page for large screens otherwise, and zoom into
+     small fields. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -14,8 +17,8 @@
   frame.setAttribute('allow', options.allow);
   frame.src = options.url;
 
-  // WebView2 on Windows, WebKit everywhere else.
-  const app = window.chrome?.webview ?? window.webkit.messageHandlers.plugin;
+  // WebView2 on Windows, WebView on Android, WebKit everywhere else.
+  const app = window.chrome?.webview ?? window.punktir ?? window.webkit.messageHandlers.plugin;
   const send = (message) => app.postMessage(JSON.stringify(message));
 
   window.addEventListener('message', (event) => {
@@ -26,7 +29,10 @@
       console.error(error);
     }
   });
-  frame.addEventListener('load', () => send({ t: 'load' }));
+  frame.addEventListener('load', () => {
+    if (window.punktir) watch(frame.contentWindow);
+    send({ t: 'load' });
+  });
   document.body.appendChild(frame);
 
   function tint(color) {
@@ -36,6 +42,52 @@
 
   function receive(value) {
     frame.contentWindow.postMessage(deserialize(value), '*');
+  }
+
+  // Android only tells the address of a download. What a page has made itself is
+  // often gone by then, and only the link knows the name.
+  const made = new Map();
+  const names = new Map();
+
+  function watch(view) {
+    try {
+      const { URL, HTMLAnchorElement: Link } = view;
+      const { createObjectURL, revokeObjectURL } = URL;
+      const click = Link.prototype.click;
+      const remember = (link) => {
+        if (link?.hasAttribute('download')) names.set(link.href, link.download);
+      };
+      URL.createObjectURL = (object) => {
+        const url = createObjectURL.call(URL, object);
+        made.set(url, object);
+        return url;
+      };
+      URL.revokeObjectURL = (url) => {
+        revokeObjectURL.call(URL, url);
+        setTimeout(() => made.delete(url), 10000);
+      };
+      Link.prototype.click = function () {
+        remember(this);
+        click.call(this);
+      };
+      view.document.addEventListener('click', (event) => {
+        remember(event.target.closest?.('a'));
+      }, true);
+    } catch (error) {
+      // The page has gone to another server.
+      console.warn(error);
+    }
+  }
+
+  async function download(url) {
+    try {
+      const data = made.get(url) ?? (await (await fetch(url)).blob());
+      const bytes = new Uint8Array(await data.arrayBuffer());
+      const name = names.get(url) || `file.${data.type.split(/[/+;]/)[1] || 'bin'}`;
+      send({ t: 'download', name, v: encode(bytes) });
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   // The same short forms as in `penpot.js`, only for everything that the browser

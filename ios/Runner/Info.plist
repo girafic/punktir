@@ -154,6 +154,15 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Takes a photo when the page of a plugin asks for a file and you choose the camera.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Records the sound of a video when the page of a plugin asks for a file and you choose the camera.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connects to your Penpot server in the local network.</string>
 </dict>

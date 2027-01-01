@@ -1,0 +1,664 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project build/touch/Touch.xcodeproj -scheme Touch -destination id=ACDC0C34-EF2F-4C62-B4C6-CB3C10A3433A -derivedDataPath build/touch/data
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:ACDC0C34-EF2F-4C62-B4C6-CB3C10A3433A, OS:26.2, name:iPad Pro 13-inch (M4) }
+{ platform:iOS Simulator, arch:x86_64, id:ACDC0C34-EF2F-4C62-B4C6-CB3C10A3433A, OS:26.2, name:iPad Pro 13-inch (M4) }
+2027-01-01 19:43:07.373447+0000 Touch-Runner[23766:68944] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2027-01-01 19:43:07.401479+0000 Touch-Runner[23766:68944] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2027-01-01 19:43:16.343.
+Test Suite 'Touch.xctest' started at 2027-01-01 19:43:16.344.
+Test Suite 'PluginTests' started at 2027-01-01 19:43:16.344.
+Test Case '-[Touch.PluginTests testPlugin]' started.
+    t =     0.00s Start Test at 2027-01-01 19:43:16.345
+    t =     0.81s Set Up
+    t =     0.81s Open de.girafic.punktir
+    t =     0.81s     Launch de.girafic.punktir
+    t =     3.54s         Setting up automation session
+    t =     3.68s         Wait for de.girafic.punktir to idle
+    t =     6.91s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Open file" OR label BEGINSWITH[c] "Open file
+" OR placeholderValue ==[c] "Open file"'
+    t =     7.43s Checking existence of `Any (Element at index 0)`
+    t =     7.47s Find the Any (Element at index 0)
+ok: starts
+    t =     8.06s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Show demo" OR label BEGINSWITH[c] "Show demo
+" OR placeholderValue ==[c] "Show demo"'
+    t =     8.09s Checking existence of `Any (Element at index 0)`
+    t =     8.12s Find the Any (Element at index 0)
+    t =     8.19s Tap "Show demo" Button[0.50, 0.50]
+    t =     8.19s     Wait for de.girafic.punktir to idle
+    t =     8.19s     Find the "Show demo" Button
+    t =     8.23s     Check for interrupting elements affecting "Show demo" Button
+    t =     8.50s         Wait for com.apple.springboard to idle
+    t =     8.88s     Synthesize event
+    t =     8.89s         Find the "Show demo" Button
+    t =     8.91s         Find the "Show demo" Button
+    t =     8.94s         Find the "Show demo" Button
+    t =     9.40s     Wait for de.girafic.punktir to idle
+    t =    14.46s Type 'e' key with no modifiers
+    t =    14.46s     Wait for de.girafic.punktir to idle
+    t =    14.47s     Find the Application 'de.girafic.punktir'
+    t =    14.52s     Check for interrupting elements affecting "Punktir" Application
+    t =    14.64s         Wait for com.apple.springboard to idle
+    t =    14.73s     Synthesize event
+    t =    15.38s     Wait for de.girafic.punktir to idle
+    t =    16.67s Find the Application 'de.girafic.punktir'
+    t =    16.70s Find the Application 'de.girafic.punktir'
+    t =    16.72s Press Application 'de.girafic.punktir'[0.00, 0.00] -> (412.8, 853.1) for 0.1 seconds, then drag to Application 'de.girafic.punktir'[0.00, 0.00] -> (412.8, 853.1) -> (70.0, 40.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    16.72s     Wait for de.girafic.punktir to idle
+    t =    16.72s     Find the Application 'de.girafic.punktir'
+    t =    16.74s     Check for interrupting elements affecting "Punktir" Application
+    t =    16.78s         Wait for com.apple.springboard to idle
+    t =    16.84s     Synthesize event
+    t =    16.84s         Find the Application 'de.girafic.punktir'
+    t =    16.90s         Find the Application 'de.girafic.punktir'
+    t =    16.93s         Find the Application 'de.girafic.punktir'
+    t =    16.96s         Find the Application 'de.girafic.punktir'
+    t =    17.00s         Find the Application 'de.girafic.punktir'
+    t =    17.49s     Wait for de.girafic.punktir to idle
+    t =    17.70s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Ellipse" OR label BEGINSWITH[c] "Ellipse
+" OR placeholderValue ==[c] "Ellipse"'
+    t =    17.89s Checking existence of `Any (Element at index 0)`
+    t =    17.98s Find the Any (Element at index 0)
+ok: shortcuts work
+    t =    18.08s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Main menu" OR label BEGINSWITH[c] "Main menu
+" OR placeholderValue ==[c] "Main menu"'
+    t =    18.15s Checking existence of `Any (Element at index 0)`
+    t =    18.86s Find the Any (Element at index 0)
+    t =    18.91s Tap "Main menu" Button[0.50, 0.50]
+    t =    18.91s     Wait for de.girafic.punktir to idle
+    t =    18.91s     Find the "Main menu" Button
+    t =    18.97s     Check for interrupting elements affecting "Main menu" Button
+    t =    19.01s         Wait for com.apple.springboard to idle
+    t =    19.06s     Synthesize event
+    t =    19.06s         Find the "Main menu" Button
+    t =    19.12s         Find the "Main menu" Button
+    t =    19.20s         Find the "Main menu" Button
+    t =    19.62s     Wait for de.girafic.punktir to idle
+    t =    22.09s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Plugins" OR label BEGINSWITH[c] "Plugins
+" OR placeholderValue ==[c] "Plugins"'
+    t =    22.11s Checking existence of `Any (Element at index 0)`
+    t =    22.13s Find the Any (Element at index 0)
+    t =    22.15s Tap "Plugins" Image[0.50, 0.50]
+    t =    22.15s     Wait for de.girafic.punktir to idle
+    t =    22.15s     Find the "Plugins" Image
+    t =    22.17s     Check for interrupting elements affecting "Plugins" Image
+    t =    22.19s         Wait for com.apple.springboard to idle
+    t =    22.23s     Synthesize event
+    t =    22.24s         Find the "Plugins" Image
+    t =    22.26s         Find the "Plugins" Image
+    t =    22.41s         Find the "Plugins" Image
+    t =    22.79s     Wait for de.girafic.punktir to idle
+ok: the menu offers plugins
+    t =    24.84s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Plugins manager" OR label BEGINSWITH[c] "Plugins manager
+" OR placeholderValue ==[c] "Plugins manager"'
+    t =    24.87s Checking existence of `Any (Element at index 0)`
+    t =    24.90s Find the Any (Element at index 0)
+    t =    24.92s Tap "Plugins manager
+⌥
+⌘
+P" StaticText[0.50, 0.50]
+    t =    24.92s     Wait for de.girafic.punktir to idle
+    t =    24.93s     Find the "Plugins manager
+⌥
+⌘
+P" StaticText
+    t =    24.95s     Check for interrupting elements affecting "Plugins manager
+⌥
+⌘
+P" StaticText
+    t =    24.99s         Wait for com.apple.springboard to idle
+    t =    25.02s     Synthesize event
+    t =    25.11s         Find the "Plugins manager
+⌥
+⌘
+P" StaticText
+    t =    25.16s         Find the "Plugins manager
+⌥
+⌘
+P" StaticText
+    t =    25.21s         Find the "Plugins manager
+⌥
+⌘
+P" StaticText
+    t =    25.67s     Wait for de.girafic.punktir to idle
+    t =    30.74s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Write a plugin URL" OR label BEGINSWITH[c] "Write a plugin URL
+" OR placeholderValue ==[c] "Write a plugin URL"'
+    t =    30.81s Checking existence of `Any (Element at index 0)`
+    t =    30.85s Find the Any (Element at index 0)
+    t =    30.95s Tap "Write a plugin URL" StaticText[0.50, 0.50]
+    t =    30.95s     Wait for de.girafic.punktir to idle
+    t =    30.95s     Find the "Write a plugin URL" StaticText
+    t =    31.03s     Check for interrupting elements affecting "Write a plugin URL" StaticText
+    t =    31.27s         Wait for com.apple.springboard to idle
+    t =    31.45s     Synthesize event
+    t =    31.45s         Find the "Write a plugin URL" StaticText
+    t =    31.64s         Find the "Write a plugin URL" StaticText
+    t =    31.72s         Find the "Write a plugin URL" StaticText
+    t =    32.09s     Wait for de.girafic.punktir to idle
+    t =    34.12s Type 'http://127.0.0.1:8...' into Application 'de.girafic.punktir'
+    t =    34.12s     Wait for de.girafic.punktir to idle
+    t =    34.13s     Find the Application 'de.girafic.punktir'
+    t =    34.29s     Check for interrupting elements affecting "Punktir" Application
+    t =    34.36s         Wait for com.apple.springboard to idle
+    t =    34.44s     Synthesize event
+    t =    34.46s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    35.37s     Wait for de.girafic.punktir to idle
+    t =    35.77s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Install" OR label BEGINSWITH[c] "Install
+" OR placeholderValue ==[c] "Install"'
+    t =    35.83s Checking existence of `Any (Element at index 0)`
+    t =    35.88s Find the Any (Element at index 0)
+    t =    35.96s Tap "Install" Button[0.50, 0.50]
+    t =    35.96s     Wait for de.girafic.punktir to idle
+    t =    35.96s     Find the "Install" Button
+    t =    36.02s     Check for interrupting elements affecting "Install" Button
+    t =    36.09s         Wait for com.apple.springboard to idle
+    t =    36.17s     Synthesize event
+    t =    36.18s         Find the "Install" Button
+    t =    36.33s         Find the "Install" Button
+    t =    36.40s         Find the "Install" Button
+    t =    36.77s     Wait for de.girafic.punktir to idle
+    t =    38.78s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Allow" OR label BEGINSWITH[c] "Allow
+" OR placeholderValue ==[c] "Allow"'
+    t =    39.84s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Allow" OR label BEGINSWITH[c] "Allow
+" OR placeholderValue ==[c] "Allow"'
+    t =    40.91s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Allow" OR label BEGINSWITH[c] "Allow
+" OR placeholderValue ==[c] "Allow"'
+    t =    41.97s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Allow" OR label BEGINSWITH[c] "Allow
+" OR placeholderValue ==[c] "Allow"'
+    t =    43.04s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Install" OR label BEGINSWITH[c] "Install
+" OR placeholderValue ==[c] "Install"'
+    t =    43.07s Checking existence of `Any (Element at index 0)`
+    t =    43.12s Find the Any (Element at index 0)
+    t =    43.18s Tap "Install" Button[0.50, 0.50]
+    t =    43.18s     Wait for de.girafic.punktir to idle
+    t =    43.18s     Find the "Install" Button
+    t =    43.28s     Check for interrupting elements affecting "Install" Button
+    t =    43.33s         Wait for com.apple.springboard to idle
+    t =    43.37s     Synthesize event
+    t =    43.37s         Find the "Install" Button
+    t =    43.45s         Find the "Install" Button
+    t =    43.49s         Find the "Install" Button
+    t =    44.72s     Wait for de.girafic.punktir to idle
+    t =    46.94s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Allow" OR label BEGINSWITH[c] "Allow
+" OR placeholderValue ==[c] "Allow"'
+    t =    47.97s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Allow" OR label BEGINSWITH[c] "Allow
+" OR placeholderValue ==[c] "Allow"'
+    t =    47.99s Checking existence of `Any (Element at index 0)`
+    t =    48.01s Find the Any (Element at index 0)
+    t =    48.43s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Allow" OR label BEGINSWITH[c] "Allow
+" OR placeholderValue ==[c] "Allow"'
+    t =    48.46s Checking existence of `Any (Element at index 0)`
+    t =    48.47s Find the Any (Element at index 0)
+    t =    48.49s Tap "Allow" Button[0.50, 0.50]
+    t =    48.49s     Wait for de.girafic.punktir to idle
+    t =    48.49s     Find the "Allow" Button
+    t =    48.51s     Check for interrupting elements affecting "Allow" Button
+    t =    48.54s         Wait for com.apple.springboard to idle
+    t =    48.60s     Synthesize event
+    t =    48.60s         Find the "Allow" Button
+    t =    48.63s         Find the "Allow" Button
+    t =    48.66s         Find the "Allow" Button
+    t =    48.99s     Wait for de.girafic.punktir to idle
+    t =    53.34s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Open" OR label BEGINSWITH[c] "Open
+" OR placeholderValue ==[c] "Open"'
+    t =    53.36s Checking existence of `Any (Element at index 0)`
+    t =    53.37s Find the Any (Element at index 0)
+    t =    53.40s Tap "Open" Button[0.50, 0.50]
+    t =    53.40s     Wait for de.girafic.punktir to idle
+    t =    53.40s     Find the "Open" Button
+    t =    53.42s     Check for interrupting elements affecting "Open" Button
+    t =    53.44s         Wait for com.apple.springboard to idle
+    t =    53.48s     Synthesize event
+    t =    53.48s         Find the "Open" Button
+    t =    53.52s         Find the "Open" Button
+    t =    53.55s         Find the "Open" Button
+    t =    53.89s     Wait for de.girafic.punktir to idle
+    t =    64.78s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Answer äöü RangeError" OR label BEGINSWITH[c] "Answer äöü RangeError
+" OR placeholderValue ==[c] "Answer äöü RangeError"'
+    t =    65.30s Checking existence of `Any (Element at index 1)`
+    t =    65.52s Checking existence of `Any (Element at index 0)`
+    t =    65.75s Find the Any (Element at index 0)
+ok: the page and the code talk to each other
+    t =    66.02s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Name" OR label BEGINSWITH[c] "Name
+" OR placeholderValue ==[c] "Name"'
+    t =    66.19s Checking existence of `Any (Element at index 0)`
+    t =    66.37s Find the Any (Element at index 0)
+    t =    66.54s Tap "Name" TextField[0.50, 0.50]
+    t =    66.54s     Wait for de.girafic.punktir to idle
+    t =    66.54s     Find the "Name" TextField
+    t =    66.70s     Check for interrupting elements affecting "Name" TextField
+    t =    66.87s         Wait for com.apple.springboard to idle
+    t =    66.98s     Synthesize event
+    t =    66.99s         Find the "Name" TextField
+    t =    67.15s         Find the "Name" TextField
+    t =    67.31s         Find the "Name" TextField
+    t =    67.82s     Wait for de.girafic.punktir to idle
+    t =    71.94s Checking existence of `Keyboard (First Match)`
+    t =    71.97s Find the Keyboard (First Match)
+    t =    72.06s Find the "Name" TextField
+keyboard (0.0, 1028.0, 1032.0, 345.0), field (414.0, 542.0, 316.0, 38.0)
+    t =    72.29s Checking existence of `Keyboard at {{0.0, 1028.0}, {1032.0, 345.0}}`
+    t =    72.31s Find the "Name" TextField
+    t =    72.59s Find the Keyboard at {{0.0, 1028.0}, {1032.0, 345.0}}
+ok: the field is above the keyboard
+    t =    72.61s Type 'vtr
+' into Application 'de.girafic.punktir'
+    t =    72.61s     Wait for de.girafic.punktir to idle
+    t =    72.61s     Find the Application 'de.girafic.punktir'
+    t =    72.70s     Check for interrupting elements affecting "Punktir" Application
+    t =    72.78s         Wait for com.apple.springboard to idle
+    t =    72.83s     Synthesize event
+    t =    73.15s     Wait for de.girafic.punktir to idle
+    t =    73.25s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Typed vtr" OR label BEGINSWITH[c] "Typed vtr
+" OR placeholderValue ==[c] "Typed vtr"'
+    t =    74.27s Checking existence of `Any (Element at index 1)`
+    t =    74.53s Checking existence of `Any (Element at index 0)`
+    t =    74.78s Find the Any (Element at index 0)
+ok: what someone types gets there
+    t =    75.02s Find the Application 'de.girafic.punktir'
+    t =    75.10s Find the Application 'de.girafic.punktir'
+    t =    75.22s Tap Application 'de.girafic.punktir'[0.00, 0.00] -> (412.8, 894.4)
+    t =    75.22s     Wait for de.girafic.punktir to idle
+    t =    75.22s     Find the Application 'de.girafic.punktir'
+    t =    75.31s     Check for interrupting elements affecting "Punktir" Application
+    t =    75.40s         Wait for com.apple.springboard to idle
+    t =    75.45s     Synthesize event
+    t =    75.45s         Find the Application 'de.girafic.punktir'
+    t =    75.53s         Find the Application 'de.girafic.punktir'
+    t =    75.60s         Find the Application 'de.girafic.punktir'
+    t =    76.01s     Wait for de.girafic.punktir to idle
+    t =    78.68s Checking existence of `Keyboard at {{0.0, 1028.0}, {1032.0, 345.0}}`
+ok: a tap beside it closes the keyboard
+    t =    78.81s Type 'r' key with no modifiers
+    t =    78.81s     Wait for de.girafic.punktir to idle
+    t =    78.82s     Find the Application 'de.girafic.punktir'
+    t =    78.86s     Check for interrupting elements affecting "Punktir" Application
+    t =    78.92s         Wait for com.apple.springboard to idle
+    t =    78.98s     Synthesize event
+    t =    79.35s     Wait for de.girafic.punktir to idle
+    t =    80.36s Find the Application 'de.girafic.punktir'
+    t =    80.42s Find the Application 'de.girafic.punktir'
+    t =    80.46s Press Application 'de.girafic.punktir'[0.00, 0.00] -> (412.8, 853.1) for 0.1 seconds, then drag to Application 'de.girafic.punktir'[0.00, 0.00] -> (412.8, 853.1) -> (70.0, 40.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    80.46s     Wait for de.girafic.punktir to idle
+    t =    80.46s     Find the Application 'de.girafic.punktir'
+    t =    80.53s     Check for interrupting elements affecting "Punktir" Application
+    t =    80.60s         Wait for com.apple.springboard to idle
+    t =    80.63s     Synthesize event
+    t =    80.64s         Find the Application 'de.girafic.punktir'
+    t =    80.69s         Find the Application 'de.girafic.punktir'
+    t =    80.74s         Find the Application 'de.girafic.punktir'
+    t =    80.79s         Find the Application 'de.girafic.punktir'
+    t =    80.84s         Find the Application 'de.girafic.punktir'
+    t =    81.34s     Wait for de.girafic.punktir to idle
+    t =    81.44s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Rectangle" OR label BEGINSWITH[c] "Rectangle
+" OR placeholderValue ==[c] "Rectangle"'
+    t =    81.83s Checking existence of `Any (Element at index 0)`
+    t =    81.97s Find the Any (Element at index 0)
+ok: and shortcuts belong to the app again
+    t =    82.43s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Ask" OR label BEGINSWITH[c] "Ask
+" OR placeholderValue ==[c] "Ask"'
+    t =    82.61s Checking existence of `Any (Element at index 0)`
+    t =    82.82s Find the Any (Element at index 0)
+    t =    83.05s Tap "Ask" Button[0.50, 0.50]
+    t =    83.05s     Wait for de.girafic.punktir to idle
+    t =    83.06s     Find the "Ask" Button
+    t =    83.27s     Check for interrupting elements affecting "Ask" Button
+    t =    83.35s         Wait for com.apple.springboard to idle
+    t =    83.40s     Synthesize event
+    t =    83.41s         Find the "Ask" Button
+    t =    83.61s         Find the "Ask" Button
+    t =    83.76s         Find the "Ask" Button
+    t =    84.32s     Wait for de.girafic.punktir to idle
+    t =    87.24s Get all elements bound by index for: Elements matching predicate 'label ==[c] "OK" OR label BEGINSWITH[c] "OK
+" OR placeholderValue ==[c] "OK"'
+    t =    87.44s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    87.55s Checking existence of `Any (Element at index 0)`
+    t =    87.64s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    87.70s Find the Any (Element at index 0)
+    t =    87.82s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    87.96s Tap "OK" Button[0.50, 0.50]
+    t =    87.96s     Wait for de.girafic.punktir to idle
+    t =    87.97s     Find the "OK" Button
+    t =    88.08s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    88.15s     Check for interrupting elements affecting "OK" Button
+    t =    88.25s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    88.29s         Wait for com.apple.springboard to idle
+    t =    88.33s     Synthesize event
+    t =    88.34s         Find the "OK" Button
+    t =    88.44s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    88.51s         Find the "OK" Button
+    t =    88.60s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    89.15s         Find the "OK" Button
+    t =    89.24s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    89.57s     Wait for de.girafic.punktir to idle
+    t =    92.60s Get all elements bound by index for: Elements matching predicate 'label ==[c] "OK" OR label BEGINSWITH[c] "OK
+" OR placeholderValue ==[c] "OK"'
+    t =    92.66s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    92.71s Checking existence of `Any (Element at index 0)`
+    t =    92.78s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    92.87s Find the Any (Element at index 0)
+    t =    92.97s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    93.07s Tap "OK" Button[0.50, 0.50]
+    t =    93.07s     Wait for de.girafic.punktir to idle
+    t =    93.08s     Find the "OK" Button
+    t =    93.15s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    93.21s     Check for interrupting elements affecting "OK" Button
+    t =    93.26s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    93.28s         Wait for com.apple.springboard to idle
+    t =    93.31s     Synthesize event
+    t =    93.32s         Find the "OK" Button
+    t =    93.39s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    93.47s         Find the "OK" Button
+    t =    93.53s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    93.60s         Find the "OK" Button
+    t =    93.66s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =    94.03s     Wait for de.girafic.punktir to idle
+    t =    96.27s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Asked Nobody" OR label BEGINSWITH[c] "Asked Nobody
+" OR placeholderValue ==[c] "Asked Nobody"'
+    t =    96.65s Checking existence of `Any (Element at index 1)`
+    t =    96.88s Checking existence of `Any (Element at index 0)`
+    t =    97.04s Find the Any (Element at index 0)
+ok: the page can ask
+    t =    97.21s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Kind" OR label BEGINSWITH[c] "Kind
+" OR placeholderValue ==[c] "Kind"'
+    t =    97.37s Checking existence of `Any (Element at index 0)`
+    t =    97.51s Find the Any (Element at index 0)
+    t =    97.71s Tap "Kind" Other[0.50, 0.50]
+    t =    97.71s     Wait for de.girafic.punktir to idle
+    t =    97.71s     Find the "Kind" Other
+    t =    97.88s     Check for interrupting elements affecting "Kind" Other
+    t =    97.98s         Wait for com.apple.springboard to idle
+    t =    98.03s     Synthesize event
+    t =    98.04s         Find the "Kind" Other
+    t =    98.20s         Find the "Kind" Other
+    t =    98.49s         Find the "Kind" Other
+    t =    98.97s     Wait for de.girafic.punktir to idle
+    t =   101.88s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Square" OR label BEGINSWITH[c] "Square
+" OR placeholderValue ==[c] "Square"'
+    t =   102.09s Checking existence of `Any (Element at index 0)`
+    t =   102.26s Find the Any (Element at index 0)
+    t =   102.44s Tap "Square" Button[0.50, 0.50]
+    t =   102.44s     Wait for de.girafic.punktir to idle
+    t =   102.44s     Find the "Square" Button
+    t =   102.74s     Check for interrupting elements affecting "Square" Button
+    t =   102.82s         Wait for com.apple.springboard to idle
+    t =   102.86s     Synthesize event
+    t =   102.87s         Find the "Square" Button
+    t =   103.18s         Find the "Square" Button
+    t =   103.36s         Find the "Square" Button
+    t =   104.14s     Wait for de.girafic.punktir to idle
+    t =   106.32s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Kind Square" OR label BEGINSWITH[c] "Kind Square
+" OR placeholderValue ==[c] "Kind Square"'
+    t =   106.47s Checking existence of `Any (Element at index 1)`
+    t =   106.62s Checking existence of `Any (Element at index 0)`
+    t =   106.79s Find the Any (Element at index 0)
+ok: the page can offer a choice
+    t =   106.98s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Copy text" OR label BEGINSWITH[c] "Copy text
+" OR placeholderValue ==[c] "Copy text"'
+    t =   107.16s Checking existence of `Any (Element at index 0)`
+    t =   107.35s Find the Any (Element at index 0)
+    t =   107.52s Tap "Copy text" Button[0.50, 0.50]
+    t =   107.52s     Wait for de.girafic.punktir to idle
+    t =   107.53s     Find the "Copy text" Button
+    t =   107.89s     Check for interrupting elements affecting "Copy text" Button
+    t =   108.00s         Wait for com.apple.springboard to idle
+    t =   108.06s     Synthesize event
+    t =   108.07s         Find the "Copy text" Button
+    t =   108.26s         Find the "Copy text" Button
+    t =   108.41s         Find the "Copy text" Button
+    t =   108.85s     Wait for de.girafic.punktir to idle
+    t =   111.31s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Paste" OR label BEGINSWITH[c] "Paste
+" OR placeholderValue ==[c] "Paste"'
+    t =   112.49s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Paste" OR label BEGINSWITH[c] "Paste
+" OR placeholderValue ==[c] "Paste"'
+    t =   113.64s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Paste" OR label BEGINSWITH[c] "Paste
+" OR placeholderValue ==[c] "Paste"'
+    t =   114.78s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Copied From the page" OR label BEGINSWITH[c] "Copied From the page
+" OR placeholderValue ==[c] "Copied From the page"'
+    t =   114.90s Checking existence of `Any (Element at index 1)`
+    t =   115.05s Checking existence of `Any (Element at index 0)`
+    t =   115.26s Find the Any (Element at index 0)
+ok: the page can copy
+    t =   115.44s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Line 4" OR label BEGINSWITH[c] "Line 4
+" OR placeholderValue ==[c] "Line 4"'
+    t =   115.61s Checking existence of `Any (Element at index 0)`
+    t =   115.76s Find the Any (Element at index 0)
+    t =   115.97s Press "Line 4" StaticText[0.50, 0.50] for 0.1 seconds, then drag to "Line 4" StaticText[0.50, 0.50] -> (0.0, -220.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   115.97s     Wait for de.girafic.punktir to idle
+    t =   115.97s     Find the "Line 4" StaticText
+    t =   116.15s     Check for interrupting elements affecting "Line 4" StaticText
+    t =   116.25s         Wait for com.apple.springboard to idle
+    t =   116.31s     Synthesize event
+    t =   116.32s         Find the "Line 4" StaticText
+    t =   116.52s         Find the "Line 4" StaticText
+    t =   116.72s         Find the "Line 4" StaticText
+    t =   116.93s         Find the "Line 4" StaticText
+    t =   117.14s         Find the "Line 4" StaticText
+    t =   118.04s     Wait for de.girafic.punktir to idle
+    t =   119.63s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Scrolled true" OR label BEGINSWITH[c] "Scrolled true
+" OR placeholderValue ==[c] "Scrolled true"'
+    t =   120.77s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Scrolled true" OR label BEGINSWITH[c] "Scrolled true
+" OR placeholderValue ==[c] "Scrolled true"'
+    t =   121.16s Checking existence of `Any (Element at index 1)`
+    t =   121.42s Checking existence of `Any (Element at index 0)`
+    t =   121.62s Find the Any (Element at index 0)
+ok: the page scrolls
+    t =   122.28s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Test plugin" OR label BEGINSWITH[c] "Test plugin
+" OR placeholderValue ==[c] "Test plugin"'
+    t =   122.46s Checking existence of `Any (Element at index 0)`
+    t =   122.62s Find the Any (Element at index 0)
+    t =   122.78s Find the "Test plugin" Other
+    t =   122.99s Press "Test plugin" Other[0.20, 0.50] for 0.1 seconds, then drag to "Test plugin" Other[0.20, 0.50] -> (-250.0, 150.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   122.99s     Wait for de.girafic.punktir to idle
+    t =   122.99s     Find the "Test plugin" Other
+    t =   123.16s     Check for interrupting elements affecting "Test plugin" Other
+    t =   123.26s         Wait for com.apple.springboard to idle
+    t =   123.31s     Synthesize event
+    t =   123.32s         Find the "Test plugin" Other
+    t =   123.47s         Find the "Test plugin" Other
+    t =   123.68s         Find the "Test plugin" Other
+    t =   123.89s         Find the "Test plugin" Other
+    t =   124.08s         Find the "Test plugin" Other
+    t =   125.19s     Wait for de.girafic.punktir to idle
+    t =   126.20s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Test plugin" OR label BEGINSWITH[c] "Test plugin
+" OR placeholderValue ==[c] "Test plugin"'
+    t =   126.37s Checking existence of `Any (Element at index 0)`
+    t =   126.53s Find the Any (Element at index 0)
+    t =   126.72s Find the "Test plugin" Other
+window from (414.0, 84.0, 316.0, 44.0) to (164.0, 234.0, 316.0, 44.0)
+ok: the window moves
+    t =   127.27s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Main menu" OR label BEGINSWITH[c] "Main menu
+" OR placeholderValue ==[c] "Main menu"'
+    t =   127.43s Checking existence of `Any (Element at index 0)`
+    t =   127.59s Find the Any (Element at index 0)
+    t =   127.79s Tap "Main menu" Button[0.50, 0.50]
+    t =   127.79s     Wait for de.girafic.punktir to idle
+    t =   127.80s     Find the "Main menu" Button
+    t =   128.05s     Check for interrupting elements affecting "Main menu" Button
+    t =   128.11s         Wait for com.apple.springboard to idle
+    t =   128.14s     Synthesize event
+    t =   128.15s         Find the "Main menu" Button
+    t =   128.32s         Find the "Main menu" Button
+    t =   128.49s         Find the "Main menu" Button
+    t =   128.99s     Wait for de.girafic.punktir to idle
+    t =   131.32s Find the Application 'de.girafic.punktir'
+    t =   131.34s Find the Application 'de.girafic.punktir'
+    t =   131.35s Tap Application 'de.girafic.punktir'[0.00, 0.00] -> (516.0, 1307.2)
+    t =   131.36s     Wait for de.girafic.punktir to idle
+    t =   131.36s     Find the Application 'de.girafic.punktir'
+    t =   131.37s     Check for interrupting elements affecting "Punktir" Application
+    t =   131.40s         Wait for com.apple.springboard to idle
+    t =   131.46s     Synthesize event
+    t =   131.46s         Find the Application 'de.girafic.punktir'
+    t =   131.47s         Find the Application 'de.girafic.punktir'
+    t =   131.59s         Find the Application 'de.girafic.punktir'
+    t =   131.89s     Wait for de.girafic.punktir to idle
+    t =   133.91s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Ask" OR label BEGINSWITH[c] "Ask
+" OR placeholderValue ==[c] "Ask"'
+    t =   134.11s Checking existence of `Any (Element at index 0)`
+    t =   134.38s Find the Any (Element at index 0)
+    t =   134.53s Tap "Ask" Button[0.50, 0.50]
+    t =   134.53s     Wait for de.girafic.punktir to idle
+    t =   134.53s     Find the "Ask" Button
+    t =   134.70s     Check for interrupting elements affecting "Ask" Button
+    t =   134.78s         Wait for com.apple.springboard to idle
+    t =   134.83s     Synthesize event
+    t =   134.83s         Find the "Ask" Button
+    t =   135.02s         Find the "Ask" Button
+    t =   135.23s         Find the "Ask" Button
+    t =   135.70s     Wait for de.girafic.punktir to idle
+    t =   138.69s Get all elements bound by index for: Elements matching predicate 'label ==[c] "What is it called?" OR label BEGINSWITH[c] "What is it called?
+" OR placeholderValue ==[c] "What is it called?"'
+    t =   138.82s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   138.88s Checking existence of `Any (Element at index 0)`
+    t =   138.99s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   139.06s Find the Any (Element at index 0)
+    t =   139.17s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+ok: the page still takes touches after that
+    t =   139.25s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Cancel" OR label BEGINSWITH[c] "Cancel
+" OR placeholderValue ==[c] "Cancel"'
+    t =   139.36s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   139.41s Checking existence of `Any (Element at index 0)`
+    t =   139.51s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   139.58s Find the Any (Element at index 0)
+    t =   139.69s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   139.77s Tap "Cancel" Button[0.50, 0.50]
+    t =   139.77s     Wait for de.girafic.punktir to idle
+    t =   139.77s     Find the "Cancel" Button
+    t =   139.86s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   139.93s     Check for interrupting elements affecting "Cancel" Button
+    t =   140.02s Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   140.04s         Wait for com.apple.springboard to idle
+    t =   140.09s     Synthesize event
+    t =   140.09s         Find the "Cancel" Button
+    t =   140.20s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   140.26s         Find the "Cancel" Button
+    t =   140.36s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   140.42s         Find the "Cancel" Button
+    t =   140.52s             Ignoring failure to get hierarchy for remote element in process 25098 (Error getting main window kAXErrorServerNotFound)
+    t =   140.91s     Wait for de.girafic.punktir to idle
+    t =   143.17s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Choose image" OR label BEGINSWITH[c] "Choose image
+" OR placeholderValue ==[c] "Choose image"'
+    t =   143.42s Checking existence of `Any (Element at index 0)`
+    t =   143.74s Find the Any (Element at index 0)
+    t =   143.96s Tap "Choose image" Button[0.50, 0.50]
+    t =   143.96s     Wait for de.girafic.punktir to idle
+    t =   143.96s     Find the "Choose image" Button
+    t =   144.14s     Check for interrupting elements affecting "Choose image" Button
+    t =   144.23s         Wait for com.apple.springboard to idle
+    t =   144.31s     Synthesize event
+    t =   144.32s         Find the "Choose image" Button
+    t =   144.52s         Find the "Choose image" Button
+    t =   144.70s         Find the "Choose image" Button
+    t =   145.15s     Wait for de.girafic.punktir to idle
+    t =   148.91s Find the Application 'de.girafic.punktir'
+    t =   148.98s Tap Application 'de.girafic.punktir'[0.00, 0.00] -> (20.0, 688.0)
+    t =   148.98s     Wait for de.girafic.punktir to idle
+    t =   148.98s     Find the Application 'de.girafic.punktir'
+    t =   149.05s     Check for interrupting elements affecting "Punktir" Application
+    t =   149.11s         Wait for com.apple.springboard to idle
+    t =   149.14s     Synthesize event
+    t =   149.15s         Find the Application 'de.girafic.punktir'
+    t =   149.21s         Find the Application 'de.girafic.punktir'
+    t =   149.28s         Find the Application 'de.girafic.punktir'
+    t =   149.64s     Wait for de.girafic.punktir to idle
+    t =   152.03s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Save text" OR label BEGINSWITH[c] "Save text
+" OR placeholderValue ==[c] "Save text"'
+    t =   152.19s Checking existence of `Any (Element at index 0)`
+    t =   152.37s Find the Any (Element at index 0)
+    t =   152.56s Tap "Save text" Button[0.50, 0.50]
+    t =   152.56s     Wait for de.girafic.punktir to idle
+    t =   152.56s     Find the "Save text" Button
+    t =   152.75s     Check for interrupting elements affecting "Save text" Button
+    t =   152.82s         Wait for com.apple.springboard to idle
+    t =   152.87s     Synthesize event
+    t =   152.87s         Find the "Save text" Button
+    t =   153.04s         Find the "Save text" Button
+    t =   153.21s         Find the "Save text" Button
+    t =   153.68s     Wait for de.girafic.punktir to idle
+    t =   158.79s Get all elements bound by index for: Elements matching predicate 'label ==[c] "greeting" OR label BEGINSWITH[c] "greeting
+" OR placeholderValue ==[c] "greeting"'
+    t =   160.12s Get all elements bound by index for: Elements matching predicate 'label ==[c] "greeting" OR label BEGINSWITH[c] "greeting
+" OR placeholderValue ==[c] "greeting"'
+    t =   161.33s Get all elements bound by index for: Elements matching predicate 'label ==[c] "greeting" OR label BEGINSWITH[c] "greeting
+" OR placeholderValue ==[c] "greeting"'
+    t =   162.57s Get all elements bound by index for: Elements matching predicate 'label ==[c] "greeting" OR label BEGINSWITH[c] "greeting
+" OR placeholderValue ==[c] "greeting"'
+    t =   163.87s Get all elements bound by index for: Elements matching predicate 'label ==[c] "greeting.txt" OR label BEGINSWITH[c] "greeting.txt
+" OR placeholderValue ==[c] "greeting.txt"'
+    t =   164.18s Checking existence of `Any (Element at index 0)`
+    t =   164.49s Find the Any (Element at index 0)
+ok: the page can save a file
+    t =   164.77s Find the Application 'de.girafic.punktir'
+    t =   164.86s Tap Application 'de.girafic.punktir'[0.00, 0.00] -> (20.0, 688.0)
+    t =   164.86s     Wait for de.girafic.punktir to idle
+    t =   164.87s     Find the Application 'de.girafic.punktir'
+    t =   164.97s     Check for interrupting elements affecting "Punktir" Application
+    t =   165.11s         Wait for com.apple.springboard to idle
+    t =   165.15s     Synthesize event
+    t =   165.17s         Find the Application 'de.girafic.punktir'
+    t =   165.64s         Find the Application 'de.girafic.punktir'
+    t =   165.74s         Find the Application 'de.girafic.punktir'
+    t =   166.13s     Wait for de.girafic.punktir to idle
+    t =   168.58s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Somewhere else" OR label BEGINSWITH[c] "Somewhere else
+" OR placeholderValue ==[c] "Somewhere else"'
+    t =   168.72s Checking existence of `Any (Element at index 1)`
+    t =   168.90s Find the Any (Element at index 1)
+    t =   169.14s Tap "Somewhere else" StaticText[0.50, 0.50]
+    t =   169.14s     Wait for de.girafic.punktir to idle
+    t =   169.14s     Find the "Somewhere else" StaticText
+    t =   169.40s     Check for interrupting elements affecting "Somewhere else" StaticText
+    t =   169.47s         Wait for com.apple.springboard to idle
+    t =   169.52s     Synthesize event
+    t =   169.53s         Find the "Somewhere else" StaticText
+    t =   169.70s         Find the "Somewhere else" StaticText
+    t =   170.01s         Find the "Somewhere else" StaticText
+    t =   170.46s     Wait for de.girafic.punktir to idle
+ok: links open in the browser
+    t =   177.00s Open de.girafic.punktir
+    t =   177.01s     Activate de.girafic.punktir
+    t =   177.30s         Wait for de.girafic.punktir to idle
+    t =   181.20s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Test plugin" OR label BEGINSWITH[c] "Test plugin
+" OR placeholderValue ==[c] "Test plugin"'
+    t =   181.45s Checking existence of `Any (Element at index 0)`
+    t =   181.75s Find the Any (Element at index 0)
+ok: the page is still there
+    t =   181.94s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Close" OR label BEGINSWITH[c] "Close
+" OR placeholderValue ==[c] "Close"'
+    t =   182.12s Checking existence of `Any (Element at index 0)`
+    t =   182.30s Find the Any (Element at index 0)
+    t =   182.50s Tap "Close" Button[0.50, 0.50]
+    t =   182.50s     Wait for de.girafic.punktir to idle
+    t =   182.50s     Find the "Close" Button
+    t =   182.68s     Check for interrupting elements affecting "Close" Button
+    t =   182.78s         Wait for com.apple.springboard to idle
+    t =   182.84s     Synthesize event
+    t =   182.85s         Find the "Close" Button
+    t =   183.10s         Find the "Close" Button
+    t =   183.27s         Find the "Close" Button
+    t =   183.74s     Wait for de.girafic.punktir to idle
+    t =   186.39s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Somewhere else" OR label BEGINSWITH[c] "Somewhere else
+" OR placeholderValue ==[c] "Somewhere else"'
+    t =   187.47s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Somewhere else" OR label BEGINSWITH[c] "Somewhere else
+" OR placeholderValue ==[c] "Somewhere else"'
+ok: it closes
+    t =   188.58s Tear Down
+Test Case '-[Touch.PluginTests testPlugin]' passed (189.046 seconds).
+Test Suite 'PluginTests' passed at 2027-01-01 19:46:25.391.
+	 Executed 1 test, with 0 failures (0 unexpected) in 189.046 (189.046) seconds
+Test Suite 'Touch.xctest' passed at 2027-01-01 19:46:25.391.
+	 Executed 1 test, with 0 failures (0 unexpected) in 189.046 (189.047) seconds
+Test Suite 'All tests' passed at 2027-01-01 19:46:25.391.
+	 Executed 1 test, with 0 failures (0 unexpected) in 189.046 (189.049) seconds
+2027-01-01 19:46:27.101 xcodebuild[22528:65596] [MT] IDETestOperationsObserverDebug: 214.153 elapsed -- Testing started completed.
+2027-01-01 19:46:27.101 xcodebuild[22528:65596] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 19:46:27.101 xcodebuild[22528:65596] [MT] IDETestOperationsObserverDebug: 214.153 sec, +214.153 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/punktir/punktir/build/touch/data/Logs/Test/Test-Touch-2027.01.01_19-42-52-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

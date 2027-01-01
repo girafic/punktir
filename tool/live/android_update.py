@@ -39,6 +39,13 @@ def wait_for(*words, seconds=60):
     return False
 
 
+def leave_settings():
+    for _ in range(4):
+        if "Allow from this source" not in labels():
+            break
+        tap("Navigate up", wait=4, tries=1)
+
+
 def confirm(name):
     """Allows the app to install something, if the system asks for that, and
     waits for its question about the new version."""
@@ -47,10 +54,9 @@ def confirm(name):
         tap("Settings", wait=5)
         shot(f"{name}-settings")
         tap("Allow from this source", wait=3)
-        for _ in range(4):
-            if "Allow from this source" not in labels():
-                break
-            tap("Navigate up", wait=4, tries=1)
+        # Newer versions go on by themselves, older ones after going back.
+        if not wait_for("update this app", seconds=8):
+            leave_settings()
         shot(f"{name}-allowed")
     return wait_for("update this app", "Update", seconds=20)
 
@@ -109,6 +115,7 @@ tap("Install now", wait=6)
 check("the system asks", confirm("4"))
 shot("5-question")
 tap("Cancel", wait=4)
+leave_settings()
 shot("6-no")
 check("whoever says no goes on working", version() == before and bool(shell(f"pidof {APP}").strip()))
 

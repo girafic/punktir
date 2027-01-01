@@ -1,0 +1,8 @@
+
+Building Linux application...                                   
+✓ Built build/linux/x64/debug/bundle/punktir
+::group::✅ Passing tests
+✅ a plugin talks to its page
+::endgroup::
+
+🎉 1 test passed.

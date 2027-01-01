@@ -132,7 +132,12 @@ class PpButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PpTheme.of(context).colors;
-    return Hover(
+    return Semantics(
+      // Otherwise the button merges with the text beside it.
+      container: true,
+      button: true,
+      enabled: onTap != null,
+      child: Hover(
       cursor: onTap == null
           ? SystemMouseCursors.basic
           : SystemMouseCursors.click,
@@ -169,6 +174,7 @@ class PpButton extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

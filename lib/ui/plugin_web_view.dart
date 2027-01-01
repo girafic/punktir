@@ -157,10 +157,7 @@ class _PluginWebViewState extends State<PluginWebView> {
         break;
       case 'download':
         return unawaited(
-          _download({
-            'name': message['name'],
-            'bytes': base64Decode('$value'),
-          }),
+          _download({'name': message['name'], 'bytes': base64Decode('$value')}),
         );
       case 'copy':
         if (!manifest.may('clipboard:write')) return;

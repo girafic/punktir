@@ -160,6 +160,14 @@ void main() {
     expect([for (final call in heard) call.method], ['keyboard']);
   }, variant: _onTablets);
 
+  testWidgets('on the desktop there is nothing to take back', (tester) async {
+    await open(tester);
+    // Without an error, although nobody listens for taps.
+    session.close();
+    await tester.pump();
+    expect(find.text('Lorem'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
   testWidgets('it stays above the keyboard', (tester) async {
     await open(tester);
     Rect title() => tester.getRect(find.text('Lorem'));

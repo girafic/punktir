@@ -62,10 +62,12 @@ class _PluginWebViewState extends State<PluginWebView> {
       }
     });
     unawaited(_prepare());
-    if (isTouchDevice) {
+    if (_hasOwnKeyboard) {
       GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
     }
   }
+
+  final bool _hasOwnKeyboard = isTouchDevice;
 
   /// A tap beside the page takes the keyboard back from it.
   void _onPointer(PointerEvent event) {
@@ -123,7 +125,9 @@ class _PluginWebViewState extends State<PluginWebView> {
 
   @override
   void dispose() {
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    if (_hasOwnKeyboard) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    }
     unawaited(_messages?.cancel());
     _channel?.setMethodCallHandler(null);
     super.dispose();

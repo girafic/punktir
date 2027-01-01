@@ -1,0 +1,32 @@
+    iPad Pro 13-inch (M4) (F8B2795B-4B76-44F3-9006-7A086BBA7B13) (Shutdown) 
+Flutter is deprecating support for Intel-based Macs. A future version of Flutter will require an Apple Silicon Mac to build applications.
+Running Xcode build...                                          
+Xcode build done.                                           714.7s
+✓ Built build/ios/iphonesimulator/Runner.app
+-- the app is built, after 22 minutes
+-- the test is built, after 23 minutes
+-- it starts, after 24 minutes
+Test Case '-[Touch.PluginTests testPlugin]' started.
+ok: starts
+ok: the menu offers plugins
+FAILED: the page and the code talk to each other
+/Users/runner/work/punktir/punktir/build/touch/PluginTests.swift:36: error: -[Touch.PluginTests testPlugin] : failed - the page and the code talk to each other
+keyboard (0.0, 1028.0, 1032.0, 345.0), field (414.0, 542.0, 316.0, 38.0)
+ok: the field is above the keyboard
+ok: what someone types gets there
+FAILED: a tap beside it closes the keyboard
+/Users/runner/work/punktir/punktir/build/touch/PluginTests.swift:36: error: -[Touch.PluginTests testPlugin] : failed - a tap beside it closes the keyboard
+ok: the page can ask
+not found: Round
+not found: Square
+FAILED: the page can offer a choice
+/Users/runner/work/punktir/punktir/build/touch/PluginTests.swift:36: error: -[Touch.PluginTests testPlugin] : failed - the page can offer a choice
+ok: the page can copy
+ok: the page scrolls
+window from (414.0, 84.0, 316.0, 44.0) to (164.0, 234.0, 316.0, 44.0)
+ok: the window moves
+ok: the page still takes touches after that
+/Users/runner/work/punktir/punktir/build/touch/PluginTests.swift:28: error: -[Touch.PluginTests testPlugin] : Failed to get matching snapshot: No matches found for Element at index 1 from input {(
+Test Case '-[Touch.PluginTests testPlugin]' failed (410.617 seconds).
+-- done, after 33 minutes
+tool/live/ipad.sh: line 38: 45042 Terminated: 15          python3 -m http.server 8124 --bind 127.0.0.1 --directory tool/live/plugin > "$pictures/server.txt" 2>&1

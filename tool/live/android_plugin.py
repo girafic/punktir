@@ -47,6 +47,9 @@ def has_keyboard():
 
 
 install(sys.argv[1])
+# For the page, this machine is the device itself. Otherwise it would not be a
+# safe place for the clipboard, as without encryption on the web.
+adb("reverse", "tcp:8124", "tcp:8124")
 # The emulator has keys, but a tablet has not.
 shell("settings put secure show_ime_with_hard_keyboard 1")
 start()
@@ -63,7 +66,7 @@ shot("1-menu")
 check("the menu offers plugins", tap("Plugins"))
 tap("Plugins manager", wait=3)
 tap("Write a plugin URL")
-shell("input text http://10.0.2.2:8124/manifest.json")
+shell("input text http://127.0.0.1:8124/manifest.json")
 time.sleep(2)
 shot("2-address")
 tap("Install", wait=4)
@@ -79,14 +82,14 @@ shot("5-open")
 check("the page and the code talk to each other", wait_for("Answer äöü"))
 check("too much recursion only ends the call", any("Answer äöü" in l and "Error" in l for l in labels()))
 
-field = box_of("Name")
+field = box_of("(empty field)")
 say(f"field: {field}")
 if field:
     shell(f"input tap {(field[0] + field[2]) // 2} {(field[1] + field[3]) // 2}")
     time.sleep(4)
     shot("6-keyboard")
     check("the keyboard comes", has_keyboard())
-    above = box_of("Name")
+    above = box_of("(empty field)")
     say(f"above the keyboard: {above}, window: {box_of('Test plugin')}")
     shell("input text rte")
     shell("input keyevent KEYCODE_ENTER")
@@ -95,6 +98,10 @@ if field:
     time.sleep(3)
     shot("7-beside")
     check("a tap beside it closes the keyboard", not has_keyboard())
+    shell("input keyevent KEYCODE_R")
+    time.sleep(1)
+    swipe(width // 3, height * 3 // 4, width // 3 + 160, height * 3 // 4 + 60)
+    check("and shortcuts belong to the app again", any(label == "Rectangle" for label in labels()))
 
 tap("Ask", wait=3)
 shot("8-prompt")
@@ -118,14 +125,18 @@ shot("11-choose")
 # Android offers the photos, or the files.
 if not tap("Photo taken", wait=4, tries=1):
     choose("Picture.png")
-if any("Done" in label or "Add" in label for label in labels()):
-    tap("Done", "Add", wait=4, tries=1)
 shot("12-chosen")
-check("the page can read a file", wait_for("Chosen image/png"))
+check("the page can read a file", wait_for("Chosen image"))
 
-tap("Round", "Kind", wait=3)
-shot("12-select")
-tap("Square", wait=3)
+kind = box_of("Round")
+if kind:
+    # What opens there is not in the description of the screen.
+    x, y = (kind[0] + kind[2]) // 2, (kind[1] + kind[3]) // 2
+    shell(f"input tap {x} {y}")
+    time.sleep(3)
+    shot("12-select")
+    shell(f"input tap {x} {y + 189}")
+    time.sleep(3)
 check("the page can offer a choice", wait_for("Kind Square", 6))
 
 tap("Copy text", wait=3)

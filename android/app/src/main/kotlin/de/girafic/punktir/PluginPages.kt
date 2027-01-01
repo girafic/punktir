@@ -24,6 +24,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
+import io.flutter.embedding.android.FlutterActivity
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMessageCodec
@@ -158,6 +159,8 @@ private class PluginPage(
         page.clearFocus()
         val keyboard = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         keyboard.hideSoftInputFromWindow(page.windowToken, 0)
+        // Otherwise shortcuts would go nowhere.
+        activity.findViewById<View>(FlutterActivity.FLUTTER_VIEW_ID)?.requestFocus()
     }
 
     private fun openOutside(url: Uri) {

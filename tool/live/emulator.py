@@ -44,7 +44,9 @@ def nodes():
             continue
         found = []
         for node in tree.iter("node"):
-            label = node.get("text") or node.get("content-desc") or node.get("hint") or ""
+            label = node.get("text") or node.get("content-desc") or ""
+            if not label and node.get("class") == "android.widget.EditText":
+                label = "(empty field)"
             box = [int(n) for n in re.findall(r"\d+", node.get("bounds", ""))]
             if label and len(box) == 4:
                 found.append((label, box))

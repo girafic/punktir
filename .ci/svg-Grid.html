@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Grid</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      p, ul {
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Grid */
+      .grid-1c4dde021925 {
+        position: relative;
+        width: 360px;
+        height: 200px;
+        background: #e6f0f0;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        grid-template-columns: 2fr 1fr;
+        align-items: start;
+        justify-items: start;
+        justify-content: stretch;
+        gap: 10px;
+        padding: 10px;
+      }
+
+      /* Triangle */
+      .triangle-bf45ff1d6017 > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+        transform: translate(-9.66px, -5.66px);
+      }
+      .triangle-bf45ff1d6017 {
+        position: relative;
+        width: 120px;
+        height: 60px;
+      }
+
+      /* Dashed */
+      .dashed-41d15937b4cd > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+        transform: translate(-3px, -3px);
+      }
+      .dashed-41d15937b4cd {
+        position: relative;
+        align-self: stretch;
+        justify-self: stretch;
+      }
+
+      /* Pages */
+      .pages-dbb1dd3e2c55 {
+        background: #ffffff;
+        border: 2px solid #6911d4;
+        border-width: 2px 2px 8px;
+        border-radius: 12px;
+        align-self: stretch;
+        justify-self: stretch;
+      }
+    </style>
+  </head>
+  <body>
+      <!-- Grid -->
+      <div class="grid-1c4dde021925">
+        <!-- Pages -->
+        <div class="pages-dbb1dd3e2c55"></div>
+        <!-- Dashed -->
+        <div class="dashed-41d15937b4cd">
+          <svg xmlns="http://www.w3.org/2000/svg" width="116" height="91" viewBox="1537 407 116 91" preserveAspectRatio="none">
+            <path d="M1650 410L1653 410L1653 422.571L1650 422.571ZM1650 435.143L1653 435.143L1653 447.714L1650 447.714ZM1650 460.286L1653 460.286L1653 472.857L1650 472.857ZM1650 485.429L1653 485.429L1653 498L1650 498ZM1640.444 495L1653 495L1653 498L1640.444 498ZM1615.333 495L1627.889 495L1627.889 498L1615.333 498ZM1590.222 495L1602.778 495L1602.778 498L1590.222 498ZM1565.111 495L1577.667 495L1577.667 498L1565.111 498ZM1540 495L1552.556 495L1552.556 498L1540 498Z" fill="#e5004d"/>
+          </svg>
+        </div>
+        <!-- Triangle -->
+        <div class="triangle-bf45ff1d6017">
+          <svg xmlns="http://www.w3.org/2000/svg" width="139.314" height="69.657" viewBox="1300.343 499.343 139.314 69.657" preserveAspectRatio="none">
+            <defs>
+              <filter id="1d6017-inner-shadow-1" filterUnits="userSpaceOnUse" x="1298.343" y="497.343" width="143.314" height="73.657" color-interpolation-filters="sRGB">
+                <feOffset in="SourceAlpha" dx="0" dy="4"/>
+                <feGaussianBlur stdDeviation="4"/>
+                <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix values="0 0 0 0 0.071 0 0 0 0 0.071 0 0 0 0 0.078 0 0 0 0.5 0" result="shadow-0"/>
+                <feMerge>
+                  <feMergeNode in="SourceGraphic"/>
+                  <feMergeNode in="shadow-0"/>
+                </feMerge>
+              </filter>
+              <mask id="1d6017-outside-2" maskUnits="userSpaceOnUse" x="1277" y="472" width="186" height="126">
+                <rect x="1277" y="472" width="186" height="126" fill="#ffffff"/>
+                <path d="M1310 565L1370 505L1430 565Z" fill="#000000"/>
+              </mask>
+            </defs>
+            <g filter="url(#1d6017-inner-shadow-1)">
+              <path d="M1310 565L1370 505L1430 565Z" fill="#00d1b8"/>
+            </g>
+            <path d="M1310 565L1370 505L1430 565Z" fill="none" stroke="#121214" stroke-width="8" mask="url(#1d6017-outside-2)"/>
+          </svg>
+        </div>
+      </div>
+  </body>
+</html>

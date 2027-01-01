@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flex</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400&family=Work+Sans:wght@600&display=swap");
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      p, ul {
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Flex */
+      .flex-1d4903388440 {
+        position: relative;
+        width: 360px;
+        height: auto;
+        background: #ffffff;
+        border: 2px solid #2e3434;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px 0 #00000033;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: 12px;
+        padding: 16px 20px;
+        min-height: 162px;
+      }
+
+      /* Row */
+      .row-c2c8962205ba {
+        position: relative;
+        width: 100%;
+        height: 48px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* Dot */
+      .dot-a06508309cd4 {
+        width: 32px;
+        height: 32px;
+        background: #e5004d99;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* Rotated */
+      .rotated-0ae0f3f00ea0-wrapper {
+        flex-shrink: 0;
+        position: relative;
+        width: 32.78px;
+        height: 32.78px;
+      }
+      .rotated-0ae0f3f00ea0-wrapper > * {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+      }
+      .rotated-0ae0f3f00ea0 {
+        width: 24px;
+        height: 24px;
+        transform: translate(-50%, -50%) rotate(30deg);
+        background: #ff9b02;
+      }
+
+      /* Fill */
+      .fill-e6de10562836 {
+        height: 32px;
+        background: linear-gradient(180deg, #6911d4 0%, #00d1b8 100%);
+        border-radius: 16px 4px 16px 4px;
+        flex: 1;
+      }
+
+      /* List */
+      .list-bf949640940a {
+        height: 34px;
+        flex-shrink: 0;
+        margin: 0 0 0 16px;
+        white-space: pre;
+        list-style-type: disc;
+        font-family: "Source Sans 3", "Source Sans Pro", sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.2;
+        color: #000000;
+      }
+
+      /* Heading */
+      .heading-e66f7067d02b {
+        height: 24px;
+        flex-shrink: 0;
+        white-space: pre;
+        font-family: "Work Sans", sans-serif;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #000000;
+      }
+    </style>
+  </head>
+  <body>
+      <!-- Flex -->
+      <div class="flex-1d4903388440">
+        <!-- Heading -->
+        <div class="heading-e66f7067d02b"><p>Card with layout</p></div>
+        <!-- List -->
+        <div class="list-bf949640940a"><ul><li>First bullet</li><li>Second &amp; last</li></ul></div>
+        <!-- Row -->
+        <div class="row-c2c8962205ba">
+          <!-- Fill -->
+          <div class="fill-e6de10562836"></div>
+          <!-- Rotated -->
+          <div class="rotated-0ae0f3f00ea0-wrapper">
+            <div class="rotated-0ae0f3f00ea0"></div>
+          </div>
+          <!-- Dot -->
+          <div class="dot-a06508309cd4"></div>
+        </div>
+      </div>
+  </body>
+</html>

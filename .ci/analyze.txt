@@ -1,0 +1,16 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.7.1 (4.8.3 available)
+  cross_file 0.3.5+5 (0.4.1 available)
+  image 4.14.0 (4.15.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  petitparser 7.3.0 (7.4.0 available)
+  test_api 0.7.14 (0.7.16 available)
+  url_launcher_android 6.3.35 (6.3.36 available)
+  vector_math 2.4.3 (2.4.4 available)
+  xml 7.2.0 (7.4.0 available)
+Got dependencies!
+9 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing punktir...                                            
+No issues found! (ran in 12.0s)

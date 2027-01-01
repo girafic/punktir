@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260" viewBox="0 500 640 260">
+  <style>@import url("https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;700&amp;display=swap");</style>
+  <defs>
+    <clipPath id="clip-1">
+      <rect x="0" y="500" width="640" height="260"/>
+    </clipPath>
+    <linearGradient id="gradient-2" gradientUnits="userSpaceOnUse" x1="32" y1="650" x2="592" y2="650">
+      <stop offset="0" stop-color="#7efff5"/>
+      <stop offset="1" stop-color="#ff6fe0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#clip-1)">
+    <rect x="0" y="500" width="640" height="260" fill="#18181a"/>
+    <text font-family="'Work Sans', sans-serif" font-size="14" fill="#ffffff" xml:space="preserve"><tspan x="32" y="546">Left aligned, with</tspan><tspan x="32" y="564">automatic wrapping in a</tspan><tspan x="32" y="582">fixed width.</tspan></text>
+    <text font-family="'Work Sans', sans-serif" font-size="14" font-weight="500" fill="#7efff5" xml:space="preserve"><tspan x="288.744" y="573">Centered</tspan><tspan x="266.589" y="591">two paragraphs</tspan></text>
+    <text font-family="'Work Sans', sans-serif" font-size="14" font-weight="700" fill="#bb97d8" xml:space="preserve"><tspan x="571.962" y="600">Right</tspan><tspan x="557.864" y="618">bottom</tspan></text>
+    <text x="32" y="702" font-family="'Work Sans', sans-serif" font-size="52" font-weight="700" fill="url(#gradient-2)" xml:space="preserve">GRADIENT TEXT</text>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="1300 400 360 200">
+  <defs>
+    <clipPath id="clip-1">
+      <rect x="1300" y="400" width="360" height="200"/>
+    </clipPath>
+    <filter id="inner-shadow-2" filterUnits="userSpaceOnUse" x="1298.343" y="497.343" width="143.314" height="73.657" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="0" dy="4"/>
+      <feGaussianBlur stdDeviation="4"/>
+      <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix values="0 0 0 0 0.071 0 0 0 0 0.071 0 0 0 0 0.078 0 0 0 0.5 0" result="shadow-0"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="shadow-0"/>
+      </feMerge>
+    </filter>
+    <mask id="outside-3" maskUnits="userSpaceOnUse" x="1277" y="472" width="186" height="126">
+      <rect x="1277" y="472" width="186" height="126" fill="#ffffff"/>
+      <path d="M1310 565L1370 505L1430 565Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#clip-1)">
+    <rect x="1300" y="400" width="360" height="200" fill="#e6f0f0"/>
+    <rect x="1310" y="410" width="220" height="85" rx="12" fill="#ffffff"/>
+    <path d="M1322 410L1518 410A12 12 0 0 1 1530 422L1530 483A12 12 0 0 1 1518 495L1322 495A12 12 0 0 1 1310 483L1310 422A12 12 0 0 1 1322 410ZM1322 412L1518 412A10 10 0 0 1 1528 422L1528 483A10 4 0 0 1 1518 487L1322 487A10 4 0 0 1 1312 483L1312 422A10 10 0 0 1 1322 412Z" fill-rule="evenodd" fill="#6911d4"/>
+    <path d="M1650 410L1653 410L1653 422.571L1650 422.571ZM1650 435.143L1653 435.143L1653 447.714L1650 447.714ZM1650 460.286L1653 460.286L1653 472.857L1650 472.857ZM1650 485.429L1653 485.429L1653 498L1650 498ZM1640.444 495L1653 495L1653 498L1640.444 498ZM1615.333 495L1627.889 495L1627.889 498L1615.333 498ZM1590.222 495L1602.778 495L1602.778 498L1590.222 498ZM1565.111 495L1577.667 495L1577.667 498L1565.111 498ZM1540 495L1552.556 495L1552.556 498L1540 498Z" fill="#e5004d"/>
+    <g filter="url(#inner-shadow-2)">
+      <path d="M1310 565L1370 505L1430 565Z" fill="#00d1b8"/>
+    </g>
+    <path d="M1310 565L1370 505L1430 565Z" fill="none" stroke="#121214" stroke-width="8" mask="url(#outside-3)"/>
+  </g>
+</svg>

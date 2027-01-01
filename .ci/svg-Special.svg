@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="1300 420 420 300">
+  <style>@import url("https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500&amp;family=Roboto+Mono:ital,wght@1,400&amp;display=swap");</style>
+  <defs>
+    <clipPath id="clip-1">
+      <rect x="1300" y="420" width="420" height="300"/>
+    </clipPath>
+    <linearGradient id="gradient-2" gradientUnits="userSpaceOnUse" x1="1510" y1="436" x2="1510" y2="498">
+      <stop offset="0" stop-color="#6911d4"/>
+      <stop offset="1" stop-color="#6911d4" stop-opacity="0.1"/>
+    </linearGradient>
+    <radialGradient id="gradient-3" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(-60 0 0 45 1400 615)">
+      <stop offset="0" stop-color="#00d1b8"/>
+      <stop offset="1" stop-color="#00d1b8" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="outside-4" maskUnits="userSpaceOnUse" x="1291" y="521" width="218" height="188">
+      <rect x="1291" y="521" width="218" height="188" fill="#ffffff"/>
+      <ellipse cx="1400" cy="615" rx="60" ry="45" fill="#000000"/>
+    </mask>
+    <linearGradient id="gradient-5" gradientUnits="userSpaceOnUse" x1="1535.008" y1="555" x2="1596.277" y2="711.848">
+      <stop offset="0" stop-color="#e5004d"/>
+      <stop offset="1" stop-color="#1345aa" stop-opacity="0.3"/>
+    </linearGradient>
+    <clipPath id="clip-6">
+      <rect x="1520" y="570" width="160" height="100" rx="24"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip-1)">
+    <rect x="1300" y="420" width="420" height="300" fill="#fbf7ff"/>
+    <text font-family="'Work Sans', sans-serif" font-size="26" font-weight="500" letter-spacing="2" text-decoration="underline" fill="url(#gradient-2)" xml:space="preserve"><tspan x="1321" y="461">Äußerst wide letter</tspan><tspan x="1321" y="492">spacing</tspan></text>
+    <text x="1320" y="499" font-family="'Roboto Mono', sans-serif" font-size="15" font-style="italic" text-decoration="line-through" fill="#121214" xml:space="preserve">const value = &quot;ä&quot; + 3; // AVATAR To</text>
+    <text x="1320" y="530" font-family="'Work Sans', sans-serif" font-size="15" fill="#c2004f" xml:space="preserve">Arrow ➤ and check mark ✔ only exist as an image</text>
+    <ellipse cx="1400" cy="615" rx="60" ry="45" fill="url(#gradient-3)" transform="matrix(0.939693 0.34202 -0.34202 0.939693 294.773 -441.739)"/>
+    <ellipse cx="1400" cy="615" rx="60" ry="45" fill="none" stroke="#6911d4" stroke-opacity="0.6" stroke-width="12" stroke-dasharray="16 16" mask="url(#outside-4)" transform="matrix(0.939693 0.34202 -0.34202 0.939693 294.773 -441.739)"/>
+    <g opacity="0.8" style="mix-blend-mode: multiply">
+      <rect x="1520" y="570" width="160" height="100" rx="24" fill="#ffe08a"/>
+      <rect x="1520" y="570" width="160" height="100" rx="24" fill="none" stroke="url(#gradient-5)" stroke-width="20" clip-path="url(#clip-6)"/>
+    </g>
+  </g>
+</svg>

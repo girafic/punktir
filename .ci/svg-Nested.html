@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nested</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      p, ul {
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Nested */
+      .nested-9e20fa61b39a {
+        position: relative;
+        width: 440px;
+        height: 260px;
+        background: #e1d2f5;
+        overflow: hidden;
+      }
+
+      /* Rotated board */
+      .rotated-board-a68a21faf97d {
+        position: absolute;
+        left: 80px;
+        top: 50px;
+        width: 200px;
+        height: 140px;
+        transform: rotate(348deg);
+        background: #ffffff;
+        border: 4px solid #6911d4;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      /* Sticks out */
+      .sticks-out-e52e6458a9b6 {
+        position: absolute;
+        left: 150.45px;
+        top: -51.46px;
+        width: 120px;
+        height: 120px;
+        transform: rotate(12deg);
+        background: #a977d1;
+        border-radius: 50%;
+      }
+
+      /* Embedded SVG */
+      .embedded-svg-20f45473e579 > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      .embedded-svg-20f45473e579 {
+        position: absolute;
+        left: 340px;
+        top: 200px;
+        width: 40px;
+        height: 40px;
+      }
+    </style>
+  </head>
+  <body>
+      <!-- Nested -->
+      <div class="nested-9e20fa61b39a">
+        <!-- Rotated board -->
+        <div class="rotated-board-a68a21faf97d">
+          <!-- Sticks out -->
+          <div class="sticks-out-e52e6458a9b6"></div>
+        </div>
+        <!-- Embedded SVG -->
+        <div class="embedded-svg-20f45473e579">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="1040 700 40 40" preserveAspectRatio="none">
+          </svg>
+        </div>
+      </div>
+  </body>
+</html>

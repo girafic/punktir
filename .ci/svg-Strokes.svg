@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="700 0 440 440">
+  <style>@import url("https://fonts.googleapis.com/css2?family=Work+Sans:wght@600;700&amp;display=swap");</style>
+  <defs>
+    <clipPath id="clip-1">
+      <rect x="700" y="0" width="440" height="440"/>
+    </clipPath>
+    <clipPath id="clip-2">
+      <rect x="740" y="96" width="88" height="64" rx="8"/>
+    </clipPath>
+    <mask id="outside-3" maskUnits="userSpaceOnUse" x="931" y="31" width="218" height="194">
+      <rect x="931" y="31" width="218" height="194" fill="#ffffff"/>
+      <rect x="996" y="96" width="88" height="64" rx="8" fill="#000000"/>
+    </mask>
+    <mask id="letters-4" maskUnits="userSpaceOnUse" x="689" y="328.8" width="326.651" height="130.2">
+      <rect x="689" y="328.8" width="326.651" height="130.2" fill="#ffffff"/>
+      <text x="732" y="406" font-family="'Work Sans', sans-serif" font-size="34" font-weight="700" fill="#000000" xml:space="preserve">Stroke on text</text>
+    </mask>
+  </defs>
+  <g clip-path="url(#clip-1)">
+    <rect x="700" y="0" width="440" height="440" fill="#ffffff"/>
+    <text x="732" y="48" font-family="'Work Sans', sans-serif" font-size="24" font-weight="600" fill="#212426" xml:space="preserve">Strokes</text>
+    <rect x="740" y="96" width="88" height="64" rx="8" fill="#eef0f2"/>
+    <rect x="740" y="96" width="88" height="64" rx="8" fill="none" stroke="#c80857" stroke-width="16" clip-path="url(#clip-2)"/>
+    <rect x="868" y="96" width="88" height="64" rx="8" fill="#eef0f2" stroke="#6911d4" stroke-width="8"/>
+    <rect x="996" y="96" width="88" height="64" rx="8" fill="#eef0f2"/>
+    <rect x="996" y="96" width="88" height="64" rx="8" fill="none" stroke="#1345aa" stroke-width="16" mask="url(#outside-3)"/>
+    <rect x="740" y="200" width="88" height="64" fill="none" stroke="#18181a" stroke-width="3" stroke-dasharray="13 13"/>
+    <rect x="868" y="200" width="88" height="64" fill="none" stroke="#18181a" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8"/>
+    <rect x="996" y="200" width="88" height="64" fill="none" stroke="#18181a" stroke-width="3" stroke-dasharray="8 8 4 8"/>
+    <path d="M740 360C820 240 900 420 1084 300" fill="none" stroke="#00d1b8" stroke-width="6" stroke-linecap="round"/>
+    <text x="732" y="406" font-family="'Work Sans', sans-serif" font-size="34" font-weight="700" fill="#ffffff" xml:space="preserve">Stroke on text</text>
+    <g mask="url(#letters-4)">
+      <text x="732" y="406" font-family="'Work Sans', sans-serif" font-size="34" font-weight="700" fill="none" stroke="#ff3277" stroke-width="4" xml:space="preserve">Stroke on text</text>
+    </g>
+  </g>
+</svg>

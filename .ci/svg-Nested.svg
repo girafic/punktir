@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="700 500 440 260">
+  <defs>
+    <clipPath id="clip-1">
+      <rect x="700" y="500" width="440" height="260"/>
+    </clipPath>
+    <clipPath id="clip-2">
+      <rect x="780" y="550" width="200" height="140" rx="20" transform="matrix(0.978148 -0.207912 0.207912 0.978148 -109.675 196.511)"/>
+    </clipPath>
+    <clipPath id="clip-3">
+      <rect x="780" y="550" width="200" height="140" rx="20"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip-1)">
+    <rect x="700" y="500" width="440" height="260" fill="#e1d2f5"/>
+    <g clip-path="url(#clip-2)">
+      <rect x="780" y="550" width="200" height="140" rx="20" fill="#ffffff" transform="matrix(0.978148 -0.207912 0.207912 0.978148 -109.675 196.511)"/>
+      <ellipse cx="980" cy="540" rx="60" ry="60" fill="#a977d1"/>
+    </g>
+    <rect x="780" y="550" width="200" height="140" rx="20" fill="none" stroke="#6911d4" stroke-width="8" clip-path="url(#clip-3)" transform="matrix(0.978148 -0.207912 0.207912 0.978148 -109.675 196.511)"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="234" viewBox="1264 -28 432 234">
+  <style>@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400&amp;family=Work+Sans:wght@600&amp;display=swap");</style>
+  <defs>
+    <filter id="shadow-1" filterUnits="userSpaceOnUse" x="1262" y="-30" width="436" height="238" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="0" dy="8"/>
+      <feGaussianBlur stdDeviation="12"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0" result="shadow-0"/>
+      <feMerge>
+        <feMergeNode in="shadow-0"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="clip-2">
+      <rect x="1300" y="0" width="360" height="162" rx="16"/>
+    </clipPath>
+    <clipPath id="clip-3">
+      <rect x="1320" y="98" width="320" height="48"/>
+    </clipPath>
+    <linearGradient id="gradient-4" gradientUnits="userSpaceOnUse" x1="1439.608" y1="106" x2="1439.608" y2="138">
+      <stop offset="0" stop-color="#6911d4"/>
+      <stop offset="1" stop-color="#00d1b8"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#shadow-1)">
+    <g clip-path="url(#clip-2)">
+      <rect x="1300" y="0" width="360" height="162" rx="16" fill="#ffffff"/>
+      <text x="1320" y="35" font-family="'Work Sans', sans-serif" font-size="20" font-weight="600" fill="#000000" xml:space="preserve">Card with layout</text>
+      <text font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="14" fill="#000000" xml:space="preserve"><tspan x="1336" y="65">First bullet</tspan><tspan x="1336" y="82">Second &amp; last</tspan></text>
+      <circle cx="1329.14" cy="60.386" r="2.24" fill="#000000"/>
+      <circle cx="1329.14" cy="77.386" r="2.24" fill="#000000"/>
+      <g clip-path="url(#clip-3)">
+        <path d="M1336 106L1555.215 106A4 4 0 0 1 1559.215 110L1559.215 122A16 16 0 0 1 1543.215 138L1324 138A4 4 0 0 1 1320 134L1320 122A16 16 0 0 1 1336 106Z" fill="url(#gradient-4)"/>
+        <rect x="1571.608" y="110" width="24" height="24" fill="#ff9b02" transform="matrix(0.866025 0.5 -0.5 0.866025 273.163 -775.459)"/>
+        <ellipse cx="1624" cy="122" rx="16" ry="16" fill="#e5004d" fill-opacity="0.6"/>
+      </g>
+    </g>
+  </g>
+  <rect x="1300" y="0" width="360" height="162" rx="16" fill="none" stroke="#2e3434" stroke-width="4" clip-path="url(#clip-2)"/>
+</svg>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inner shadow</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,700;1,700&display=swap");
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      p, ul {
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Inner shadow */
+      .inner-shadow-67e264505b57 {
+        position: relative;
+        width: 420px;
+        height: 340px;
+        background: #fbf7ff;
+        overflow: hidden;
+      }
+
+      /* Embossed */
+      .embossed-ec55f2ed2327 > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      .embossed-ec55f2ed2327 {
+        position: absolute;
+        left: 24px;
+        top: 10px;
+        width: 380px;
+      }
+
+      /* Both shadows */
+      .both-shadows-c1a5a98a8588 > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+        transform: translate(-6px, -3px);
+      }
+      .both-shadows-c1a5a98a8588 {
+        position: absolute;
+        left: 24px;
+        top: 100px;
+        width: 380px;
+      }
+
+      /* With stroke */
+      .with-stroke-27d699f70bdc > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+        transform: translate(-3px, -3px);
+      }
+      .with-stroke-27d699f70bdc {
+        position: absolute;
+        left: 24px;
+        top: 160px;
+        width: 380px;
+      }
+
+      /* Italic rotated */
+      .italic-rotated-5a2432221661 > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+        transform: translate(-1.87px, -13.17px);
+      }
+      .italic-rotated-5a2432221661 {
+        position: absolute;
+        left: 24px;
+        top: 246px;
+        width: 380px;
+      }
+    </style>
+  </head>
+  <body>
+      <!-- Inner shadow -->
+      <div class="inner-shadow-67e264505b57">
+        <!-- Embossed -->
+        <div class="embossed-ec55f2ed2327">
+          <svg xmlns="http://www.w3.org/2000/svg" width="380" height="91" viewBox="1784 430 380 91" preserveAspectRatio="none">
+            <defs>
+              <filter id="ed2327-inner-shadow-1" filterUnits="userSpaceOnUse" x="1763" y="408.8" width="427.092" height="133.2" color-interpolation-filters="sRGB">
+                <feOffset in="SourceAlpha" dx="2" dy="4"/>
+                <feGaussianBlur stdDeviation="2"/>
+                <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix values="0 0 0 0 0.169 0 0 0 0 0.039 0 0 0 0 0.341 0 0 0 0.8 0" result="shadow-0"/>
+                <feMerge>
+                  <feMergeNode in="SourceGraphic"/>
+                  <feMergeNode in="shadow-0"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#ed2327-inner-shadow-1)">
+              <text x="1784" y="502" font-family="'Work Sans', sans-serif" font-size="76" font-weight="700" fill="#c9a7ff" xml:space="preserve">Embossed</text>
+            </g>
+          </svg>
+        </div>
+        <!-- Both shadows -->
+        <div class="both-shadows-c1a5a98a8588">
+          <svg xmlns="http://www.w3.org/2000/svg" width="398" height="73" viewBox="1778 517 398 73" preserveAspectRatio="none">
+            <defs>
+              <filter id="8a8588-shadow-1" filterUnits="userSpaceOnUse" x="1764.5" y="503.3" width="413.5" height="100.2" color-interpolation-filters="sRGB">
+                <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                <feOffset dx="3" dy="6"/>
+                <feGaussianBlur stdDeviation="3"/>
+                <feColorMatrix values="0 0 0 0 0.071 0 0 0 0 0.071 0 0 0 0 0.078 0 0 0 0.4 0" result="shadow-0"/>
+                <feMerge>
+                  <feMergeNode in="shadow-0"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="8a8588-inner-shadow-2" filterUnits="userSpaceOnUse" x="1764.5" y="503.3" width="413.5" height="100.2" color-interpolation-filters="sRGB">
+                <feOffset in="SourceAlpha" dx="0" dy="-3"/>
+                <feGaussianBlur stdDeviation="1"/>
+                <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix values="0 0 0 0 0.702 0 0 0 0 0.278 0 0 0 0 0 0 0 0 0.9 0" result="shadow-0"/>
+                <feMerge>
+                  <feMergeNode in="SourceGraphic"/>
+                  <feMergeNode in="shadow-0"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#8a8588-shadow-1)">
+              <g filter="url(#8a8588-inner-shadow-2)">
+                <text x="1784" y="563" font-family="'Work Sans', sans-serif" font-size="46" font-weight="700" fill="#ffe08a" xml:space="preserve">Inside + outside</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <!-- With stroke -->
+        <div class="with-stroke-27d699f70bdc">
+          <svg xmlns="http://www.w3.org/2000/svg" width="386" height="83" viewBox="1781 577 386 83" preserveAspectRatio="none">
+            <defs>
+              <filter id="f70bdc-inner-shadow-1" filterUnits="userSpaceOnUse" x="1763" y="559.2" width="406" height="118.8" color-interpolation-filters="sRGB">
+                <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="solid"/>
+                <feMorphology in="solid" operator="erode" radius="1"/>
+                <feOffset dx="3" dy="3"/>
+                <feComposite in2="solid" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix values="0 0 0 0 0.898 0 0 0 0 0 0 0 0 0 0.302 0 0 0 0.7 0" result="shadow-0"/>
+                <feMerge>
+                  <feMergeNode in="SourceGraphic"/>
+                  <feMergeNode in="shadow-0"/>
+                </feMerge>
+              </filter>
+              <mask id="f70bdc-letters-2" maskUnits="userSpaceOnUse" x="1707" y="503.2" width="363.856" height="230.8">
+                <rect x="1707" y="503.2" width="363.856" height="230.8" fill="#ffffff"/>
+                <text x="1784" y="640" font-family="'Work Sans', sans-serif" font-size="64" font-weight="700" fill="#000000" xml:space="preserve">Stroke</text>
+              </mask>
+            </defs>
+            <g filter="url(#f70bdc-inner-shadow-1)">
+              <text x="1784" y="640" font-family="'Work Sans', sans-serif" font-size="64" font-weight="700" fill="#00d1b8" fill-opacity="0.4" xml:space="preserve">Stroke</text>
+              <g mask="url(#f70bdc-letters-2)">
+                <text x="1784" y="640" font-family="'Work Sans', sans-serif" font-size="64" font-weight="700" fill="none" stroke="#1345aa" stroke-width="6" xml:space="preserve">Stroke</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <!-- Italic rotated -->
+        <div class="italic-rotated-5a2432221661">
+          <svg xmlns="http://www.w3.org/2000/svg" width="383.748" height="93.344" viewBox="1782.126 652.828 383.748 93.344" preserveAspectRatio="none">
+            <defs>
+              <filter id="221661-inner-shadow-1" filterUnits="userSpaceOnUse" x="1765.17" y="650.828" width="402.704" height="112.287" color-interpolation-filters="sRGB">
+                <feOffset in="SourceAlpha" dx="0" dy="3"/>
+                <feGaussianBlur stdDeviation="2.5"/>
+                <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix values="0 0 0 0 0.071 0 0 0 0 0.071 0 0 0 0 0.078 0 0 0 0.2 0" result="shadow-0"/>
+                <feMerge>
+                  <feMergeNode in="SourceGraphic"/>
+                  <feMergeNode in="shadow-0"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#221661-inner-shadow-1)">
+              <text x="1784" y="719" font-family="'Work Sans', sans-serif" font-size="56" font-weight="700" font-style="italic" fill="#ffffff" transform="matrix(0.997564 -0.069756 0.069756 0.997564 -43.986 139.403)" xml:space="preserve">Italic</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+  </body>
+</html>

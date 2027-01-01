@@ -1,0 +1,62 @@
+Rectangle inner solid: 0 of 14400, 8 points
+rounded inner solid: 0 of 13581, 15 points
+Ellipse inner solid: 12 of 11429, 14 points
+Star inner solid: 0 of 14030, 21 points
+Rectangle inner dashed: 0 of 8000, 40 points
+rounded inner dashed: 79 of 6701, 45 points
+Ellipse inner dashed: 148 of 5768, 40 points
+Star inner dashed: 0 of 8727, 56 points
+Rectangle inner dotted: 0 of 13126, 54 points
+rounded inner dotted: 19 of 12426, 55 points
+Ellipse inner dotted: 79 of 10488, 47 points
+Star inner dotted: 0 of 13490, 56 points
+Rectangle inner mixed: 0 of 6944, 60 points
+rounded inner mixed: 113 of 6553, 62 points
+Ellipse inner mixed: 253 of 5470, 59 points
+Star inner mixed: 0 of 9210, 70 points
+Rectangle center solid: 0 of 16000, 8 points
+rounded center solid: 0 of 14935, 15 points
+Ellipse center solid: 4 of 12707, 18 points
+Star center solid: 0 of 19096, 31 points
+Rectangle center dashed: 0 of 8000, 40 points
+rounded center dashed: 91 of 7739, 47 points
+Ellipse center dashed: 177 of 6406, 32 points
+Star center dashed: 0 of 10379, 65 points
+Rectangle center dotted: 0 of 8208, 135 points
+rounded center dotted: 201 of 7629, 125 points
+Ellipse center dotted: 504 of 6484, 109 points
+Star center dotted: 1 of 10512, 184 points
+Rectangle center mixed: 0 of 7640, 66 points
+rounded center mixed: 132 of 7146, 59 points
+Ellipse center mixed: 270 of 6103, 49 points
+Star center mixed: 0 of 9570, 84 points
+Rectangle outer solid: 0 of 17600, 8 points
+rounded outer solid: 0 of 16283, 15 points
+Ellipse outer solid: 10 of 13956, 14 points
+Star outer solid: 0 of 19765, 21 points
+Rectangle outer dashed: 0 of 8000, 40 points
+rounded outer dashed: 90 of 8768, 47 points
+Ellipse outer dashed: 205 of 7056, 32 points
+Star outer dashed: 0 of 11709, 67 points
+Rectangle outer dotted: 0 of 15273, 63 points
+rounded outer dotted: 79 of 14273, 62 points
+Ellipse outer dotted: 193 of 12109, 55 points
+Star outer dotted: 0 of 15782, 72 points
+Rectangle outer mixed: 0 of 8800, 66 points
+rounded outer mixed: 137 of 7990, 60 points
+Ellipse outer mixed: 308 of 6715, 49 points
+Star outer mixed: 0 of 7990, 73 points
+Wave round: 3 of 12430, 21 points
+Wave square: 3 of 12520, 22 points
+Wave line-arrow: 0 of 19119, 28 points
+Wave triangle-arrow: 0 of 24195, 24 points
+Wave circle-marker: 2 of 20534, 25 points
+Wave diamond-marker: 0 of 24330, 24 points
+Wave square-marker: 0 of 24846, 26 points
+Wave, one end round: 3 of 12275, 19 points
+Wave dashed with round ends: 102 of 8836, 58 points
+round corners from SVG: 0 of 8795, 11 points
+Star with a hole, inside: 0 of 6746, 30 points
+Pages solid: 0 of 8640, 15 points
+Pages dashed: 0 of 5599, 37 points
+Pages dotted: 1 of 4110, 110 points

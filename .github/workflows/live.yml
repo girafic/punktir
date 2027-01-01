@@ -2,7 +2,7 @@ name: Live run
 
 # Starts the app on real machines, operates it and puts pictures on the branch
 # ci-live-<system>. Only on request: [live linux], [live windows],
-# [live macos] or [live android] in the commit message. With [app only] the long
+# [live macos], [live ios] or [live android] in the commit message. With [app only] the long
 # test is skipped and only the finished app starts. With [clipboard] or
 # [plugins] only that test runs, with [packages] the installers for Linux and
 # Windows are built and tried, with [fonts] the app lists what is installed.

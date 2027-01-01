@@ -37,11 +37,8 @@ class _PluginWebViewState extends State<PluginWebView> {
 
   /// Once read, the shell stays the same for all.
   static String? _shell;
-  static Future<String> _loadShell() async =>
-      _shell ??= await rootBundle.loadString(
-        'assets/plugins/window.html',
-        cache: false,
-      );
+  static Future<String> _loadShell() async => _shell ??= await rootBundle
+      .loadString('assets/plugins/window.html', cache: false);
 
   String? _html;
   MethodChannel? _channel;

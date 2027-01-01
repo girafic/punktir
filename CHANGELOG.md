@@ -4,6 +4,8 @@ Punktir follows Penpot 2.20.0.
 
 ## 0.56.0
 
+- Plugins run on the iPad and on Android tablets now. The puzzle piece in the toolbar or “Plugins” in the main menu opens the plugins manager, as on the desktop. The window of a plugin can be moved and resized with a finger, and stays above the keyboard while you type in it. What a plugin offers for download goes where you choose.
+- Screen readers find the buttons beside a text on their own, for example “Open” in the plugins manager.
 - Android: Punktir can install new versions itself. “Install” in the dashboard or under Help loads it while you go on working, and with “Install now” Android asks whether to install it. What you had open is there again afterwards. “Load new versions automatically” in the settings does the first part without asking.
 - Android: from this version on, all versions have the same key, and new ones install over the old one. Uninstall an older version once before you install this one. Files you saved on the device stay. Save what is open first, and sign in again afterwards.
 - Linux: the `.deb` and the `.rpm` add a source of updates. From then on, new versions come together with the other updates of your system, on Debian, Ubuntu, Fedora and openSUSE. Install this version by hand once more.

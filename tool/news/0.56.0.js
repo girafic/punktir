@@ -27,6 +27,41 @@ scenes.start = {
   },
 };
 
+// The piece of a puzzle drops onto a tablet and becomes the window of a plugin.
+// Someone taps its button, and every time a shape appears on the canvas.
+scenes.plugins = {
+  seconds: 6.4, still: 4.6,
+  draw(t) {
+    const end = ease(part(t, 5.8, 6.2)), stay = 1 - end;
+    const drop = part(t, 0.3, 0.95), open = back(part(t, 1.0, 1.5)) * stay;
+    const puzzle = (size, color, width) => `<g transform="translate(${-size / 2} ${-size / 2}) scale(${size / 16})"><path fill="${color}" stroke="${C.ink}" stroke-width="${width}" stroke-linejoin="round" d="M13.152 5.819c.61.609 1.516 1.232 1.516 2.181 0 .96-.93 1.595-1.545 2.21-.438.438-1.023.05-1.203-.433a1.69 1.69 0 0 0-1.207-1.05 1.69 1.69 0 0 0-1.535.45 1.69 1.69 0 0 0-.45 1.536 1.69 1.69 0 0 0 1.05 1.207c.483.18.855.78.432 1.203l-1.073 1.074c-.298.299-.715.471-1.137.471s-.838-.172-1.136-.47l-1.045-1.046a.7.7 0 0 0-.585-.193c-.329.049-.56.336-.68.645a1.69 1.69 0 0 1-1.21 1.026 1.69 1.69 0 0 1-1.521-.453 1.69 1.69 0 0 1-.453-1.52 1.69 1.69 0 0 1 1.026-1.211c.503-.195.896-.82.452-1.265L1.803 9.136A1.62 1.62 0 0 1 1.332 8c0-.939.885-1.55 1.488-2.153.484-.484 1.115-.05 1.327.471A1.69 1.69 0 0 0 5.36 7.322a1.69 1.69 0 0 0 1.508-.455 1.69 1.69 0 0 0 .456-1.508 1.69 1.69 0 0 0-1.005-1.214c-.52-.211-.955-.843-.471-1.326C6.461 2.206 7.038 1.33 8 1.332c.95 0 1.572.907 2.181 1.516.461.46 1.07.051 1.265-.452a1.69 1.69 0 0 1 1.21-1.026 1.69 1.69 0 0 1 1.521.453c.392.391.567.978.453 1.52a1.69 1.69 0 0 1-1.026 1.211c-.503.195-.913.804-.452 1.265"/></g>`;
+    const tablet = box(-136, -196, 272, 392, 26, `fill="${C.ink}"`) + box(-122, -180, 244, 360, 12, `fill="${C.paper}"`) +
+      `<circle cx="0" cy="-188" r="2.6" fill="${C.slate}"/>`;
+    // One shape for every tap.
+    const taps = [2.0, 2.75, 3.5];
+    const pop = (i) => back(part(t, taps[i] + 0.12, taps[i] + 0.52)) * stay;
+    const shapes = at(-62, -112, `<circle r="40" fill="${C.red}"/>`, { scale: pop(0) }) +
+      at(50, -98, box(-40, -40, 80, 80, 12, `fill="${C.blue}"`), { scale: pop(1), turn: 10 }) +
+      at(-50, -8, `<path d="M0 -44L44 34L-44 34Z" fill="${C.green}" stroke="${C.green}" stroke-width="8" stroke-linejoin="round"/>`, { scale: pop(2) });
+    const press = Math.max(...taps.map((at) => Math.sin(Math.PI * part(t, at - 0.1, at + 0.22))));
+    // The window grows out of the piece, which moves into its header.
+    const header = ease(part(t, 1.0, 1.45)) * stay;
+    const window = at(30, 100, box(-82, -62, 164, 124, 16, `fill="${C.ink}"`) + box(-82, -62, 164, 34, 16, `fill="${C.slate}"`) + box(-82, -44, 164, 16, 0, `fill="${C.slate}"`) +
+      at(0, 17, box(-60, -22, 120, 44, 14, `fill="${C.mint}"`) + box(-26, -4, 52, 8, 4, `fill="${C.ink}"`), { scale: 1 - 0.09 * press }), { scale: open });
+    const piece = drop <= 0 ? '' : at(mix(30, -34, header), mix(mix(-330, 100, out(drop)), 55, header) + 420 * end ** 2,
+      puzzle(mix(118, 24, header), C.yellow, mix(0.7, 1, header)), { turn: mix(mix(-50, 0, out(drop)), 0, header) });
+    const come = ease(part(t, 1.45, 1.95)), leave = ease(part(t, 4.0, 4.55));
+    const finger = at(mix(330, 206, come) + 120 * leave, mix(520, 376, come) + 140 * leave,
+      `<circle r="21" fill="${C.ink}" fill-opacity="0.82"/><circle r="21" fill="none" stroke="${C.paper}" stroke-width="4"/>`,
+      { scale: 1 - 0.2 * press, opacity: come * (1 - leave) });
+    const ripple = taps.map((start) => {
+      const on = part(t, start, start + 0.5);
+      return on > 0 && on < 1 ? `<circle cx="206" cy="376" r="${mix(14, 56, out(on))}" fill="none" stroke="${C.paper}" stroke-width="${5 * (1 - on)}"/>` : '';
+    }).join('');
+    return box(0, 0, W, H, 0, `fill="${C.violet}"`) + at(162, 248, tablet + shapes + window + piece) + ripple + finger;
+  },
+};
+
 // A tablet has loaded a new version and someone taps it. Below, it arrives
 // together with the other packages of a system.
 scenes.system = {

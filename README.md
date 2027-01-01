@@ -28,7 +28,7 @@ This is an independent project. It is not made or endorsed by the Penpot team.
 - **Prototypes:** flows, interactions and transitions with a built-in viewer
 - **Hand-off:** measurements, CSS and HTML, export to PNG, JPEG, WebP, SVG and PDF
 - **Exchange:** copy and paste to and from Penpot in the browser, import SVG as editable shapes
-- **Plugins:** runs Penpot plugins (macOS, Windows and Linux)
+- **Plugins:** runs Penpot plugins
 - **AI tools:** an optional local MCP server lets tools such as Claude Code work on the open document
 - **Languages:** the interface comes in 38 languages, based on Penpot's own translations
 
@@ -90,7 +90,8 @@ Bug reports, translations and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.m
 - HTML: a border takes up space in CSS, but not in Penpot. In a layout with a border, the content moves inwards by its width.
 
 **Plugins**
-- Tablets have no window for the pages of plugins yet, so plugins only run on the desktop. On Linux, the window needs WebKitGTK, on Windows WebView2, which most computers have already.
+- On Linux, the window of a plugin needs WebKitGTK, on Windows WebView2, and on Android the system WebView. Most devices have them already.
+- Most plugins are made for a mouse. On a tablet, their buttons can be small, and what only reacts to hovering does not.
 - Plugins that ask for more than one file (`allow:global`, `manage:…`) are refused.
 - Text inside an SVG arrives as a text layer, in Penpot as `svg-raw`.
 

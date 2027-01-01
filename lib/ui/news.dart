@@ -49,8 +49,30 @@ class NewsPage {
 List<News> get allNews => [
   News(
     version: '0.56.0',
-    summary: tr('On Android and Linux, new versions now come to you as well.'),
+    summary: tr(
+      'Plugins run on the iPad and on Android tablets now, and on Android and '
+      'Linux new versions come to you.',
+    ),
     pages: [
+      NewsPage(
+        picture: 'plugins',
+        title: tr('Plugins on tablets'),
+        text: tr(
+          'The same plugins as in Penpot, now on the iPad and on Android '
+          'tablets too.',
+        ),
+        points: [
+          tr(
+            'The puzzle piece in the toolbar opens the plugins manager. There '
+            'you install one with its address.',
+          ),
+          tr(
+            'Move the window of a plugin with its title, and change its size '
+            'at the lower right corner.',
+          ),
+          tr('It makes room for the keyboard as long as you type in it.'),
+        ],
+      ),
       NewsPage(
         picture: 'system',
         title: tr('Updates on Android and Linux'),

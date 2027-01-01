@@ -47,8 +47,10 @@ def confirm(name):
         tap("Settings", wait=5)
         shot(f"{name}-settings")
         tap("Allow from this source", wait=3)
-        shell("input keyevent KEYCODE_BACK")
-        time.sleep(4)
+        for _ in range(4):
+            if "Allow from this source" not in labels():
+                break
+            tap("Navigate up", wait=4, tries=1)
         shot(f"{name}-allowed")
     return wait_for("update this app", "Update", seconds=20)
 

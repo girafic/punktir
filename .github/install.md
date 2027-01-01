@@ -17,9 +17,9 @@ The app for macOS is signed and checked by Apple. The others are not signed by a
 - **Fedora:** `sudo dnf install ./punktir-VERSION-linux-x64.rpm`
 - **openSUSE:** `sudo zypper install --allow-unsigned-rpm ./punktir-VERSION-linux-x64.rpm`. For plugins, install `libwebkit2gtk-4_1-0` if it is missing.
 - **Without installing:** `punktir-VERSION-windows-x64.zip` and `punktir-VERSION-linux-x64.tar.gz` only need to be unpacked. Start `punktir.exe` or `./punktir` in the folder. Linux needs GTK 3 and glibc 2.35 or later, plugins also WebKitGTK 4.1, for example the package `webkit2gtk-4.1` on Arch.
-- **Android:** open the file and allow the installation from this source. The key of this app is not final: before a later version, you may have to uninstall this one. Files you saved on the device stay, logins and settings do not.
+- **Android:** open the file and allow the installation from this source. Versions before 0.56.0 had another key, so uninstall them first. Files you saved on the device stay, logins, settings and changes you have not saved do not. From 0.56.0 on, new versions install over the old one.
 
-From then on, Punktir can install new versions itself, on macOS and on Windows with the installer. On the other systems it tells you when there is one.
+From then on, Punktir can install new versions itself, on macOS, on Android and on Windows with the installer. The packages for Linux add `https://girafic.github.io/punktir` to the sources of your system, and new versions come with its other updates. Without installing, Punktir tells you when there is one.
 
 There is no download for the iPad, Apple only allows that through the App Store. With Xcode you can build the app for your own iPad.
 

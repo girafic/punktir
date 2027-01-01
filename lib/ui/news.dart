@@ -48,8 +48,35 @@ class NewsPage {
 /// together with their pictures when they get too large.
 List<News> get allNews => [
   News(
+    version: '0.56.0',
+    summary: tr('On Android and Linux, new versions now come to you as well.'),
+    pages: [
+      NewsPage(
+        picture: 'system',
+        title: tr('Updates on Android and Linux'),
+        text: tr(
+          'Up to now you had to download every new version yourself there.',
+        ),
+        points: [
+          tr(
+            'On Android, Punktir loads the new version. Then one tap is '
+            'enough, and Android asks whether to install it.',
+          ),
+          tr(
+            'On Debian, Ubuntu, Fedora and openSUSE, it comes together with '
+            'the other updates of your system.',
+          ),
+          tr('Only what is signed with our key gets installed.'),
+        ],
+        closing: tr(
+          'In the settings you can choose that Punktir loads new versions '
+          'without asking.',
+        ),
+      ),
+    ],
+  ),
+  News(
     version: '0.55.0',
-    summary: tr('On macOS and Windows, Punktir installs new versions itself.'),
     pages: [
       NewsPage(
         picture: 'install',

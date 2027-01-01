@@ -14,7 +14,7 @@ This is an independent project. It is not made or endorsed by the Penpot team.
 |---|---|
 | ![Three boards connected by links, with the prototype tab open](docs/images/prototype.png) | ![The editor on an iPad with the touch bar below the canvas](docs/images/ipad.png) |
 
-**Status: 0.55.0.** The editor is usable, but young. macOS gets the most testing, the versions for the iPad and Android have only run in simulators so far. Keep a backup of files that matter to you.
+**Status: 0.56.0.** The editor is usable, but young. macOS gets the most testing, the versions for the iPad and Android have only run in simulators so far. Keep a backup of files that matter to you.
 
 ## What it does
 
@@ -36,7 +36,7 @@ Everything except the server features works offline, and files from a server tha
 
 ## Download
 
-Apps for macOS, Windows (installer or ZIP), Linux (`.deb`, `.rpm` or archive) and Android tablets are under [Releases](https://github.com/girafic/punktir/releases), with a note on how to install them. For the iPad you have to build it yourself. [CHANGELOG.md](CHANGELOG.md) says what is new.
+Apps for macOS, Windows (installer or ZIP), Linux (`.deb`, `.rpm` or archive) and Android tablets are under [Releases](https://github.com/girafic/punktir/releases), with a note on how to install them. New versions then come by themselves or with one click. For the iPad you have to build it yourself. [CHANGELOG.md](CHANGELOG.md) says what is new.
 
 ## Getting started
 

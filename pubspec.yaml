@@ -1,7 +1,7 @@
 name: punktir
 description: Native editor for .penpot files.
 publish_to: none
-version: 0.55.0+63
+version: 0.56.0+64
 
 environment:
   sdk: ^3.8.0

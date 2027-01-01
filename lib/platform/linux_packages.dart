@@ -19,10 +19,7 @@ final RegExp _off = RegExp(
 /// Whether the system installs new versions together with its other updates.
 /// That is so for the packages, if nobody has turned it off, and not for the
 /// archive.
-bool isUpdatedBySystem({
-  String? program,
-  List<String> sources = _sources,
-}) {
+bool isUpdatedBySystem({String? program, List<String> sources = _sources}) {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) return false;
   if ((program ?? Platform.resolvedExecutable) != '/usr/lib/punktir/punktir') {
     return false;

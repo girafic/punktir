@@ -170,6 +170,10 @@ elif [ "$target" = macos ]; then
   codesign -d --entitlements - "$work/image/Punktir.app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc" 2>&1 | tail -4
   hdiutil detach -quiet "$work/image" || true
 
+  # The one who publishes makes the key for Android on a Mac too.
+  bash tool/updates/android_key.sh "$work/Android key"
+  check "Java reads the key for Android" 'keytool -list -storetype PKCS12 -keystore "$work/Android key/punktir.p12" -storepass "$(cat "$work/Android key/password.txt")" | grep -q "^punktir, .*PrivateKeyEntry"'
+
   app=/Applications/Punktir.app
   data="$HOME/Library/Containers/de.girafic.punktir/Data/Library/Application Support/de.girafic.punktir"
   cp assets/demo.penpot "$work/Home.penpot"

@@ -12,12 +12,7 @@ import 'updater.dart';
 ///
 /// The system only accepts it with the signature of the version that is there.
 class AndroidUpdater extends FileUpdater {
-  AndroidUpdater({
-    required super.current,
-    super.key,
-    super.feed,
-    super.folder,
-  });
+  AndroidUpdater({required super.current, super.key, super.feed, super.folder});
 
   static const MethodChannel channel = MethodChannel('punktir/update');
 

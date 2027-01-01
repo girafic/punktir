@@ -2,6 +2,13 @@
 
 Punktir follows Penpot 2.20.0.
 
+## 0.56.0
+
+- Android: Punktir can install new versions itself. “Install” in the dashboard or under Help loads it while you go on working, and with “Install now” Android asks whether to install it. What you had open is there again afterwards. “Load new versions automatically” in the settings does the first part without asking.
+- Android: from this version on, all versions have the same key, and new ones install over the old one. Uninstall an older version once before you install this one. Files you saved on the device stay. Save what is open first, and sign in again afterwards.
+- Linux: the `.deb` and the `.rpm` add a source of updates. From then on, new versions come together with the other updates of your system, on Debian, Ubuntu, Fedora and openSUSE. Install this version by hand once more.
+- All of that is signed, and nothing gets installed with a wrong signature.
+
 ## 0.55.0
 
 - Punktir can install new versions itself, on macOS and on Windows if you have used the installer. “Install” in the dashboard or under Help loads it while you go on working. It is there after the next start, or with “Restart now” right away. Your files open again then.

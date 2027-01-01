@@ -177,7 +177,7 @@ def main():
     parser.add_argument("--key", help="file with a secret key, for tests")
     parser.add_argument("action", choices=["pack", "sign", "certificate", "unpack"])
     parser.add_argument("paths", nargs="*")
-    args = parser.parse_args()
+    args = parser.parse_intermixed_args()
     if args.action == "pack":
         pack(*args.paths)
     elif args.action == "unpack":

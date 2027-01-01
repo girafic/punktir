@@ -62,11 +62,16 @@ final class PluginTests: XCTestCase {
     tap("Main menu")
     shot("2-menu")
     check("the menu offers plugins", tap("Plugins"))
-    // The field has the keyboard already, a tap would only open its menu.
     tap("Plugins manager", wait: 3)
+    // It has the keyboard already, but XCUITest does not know that. The tap opens
+    // the menu of the field, and the next one beside it only closes it again.
+    tap("Write a plugin URL")
     app.typeText("http://127.0.0.1:8124/manifest.json")
     shot("3-address")
-    tap("Install", wait: 4)
+    for _ in 0..<3 {
+      tap("Install", wait: 2)
+      if find("Allow", seconds: 4) != nil { break }
+    }
     shot("4-question")
     tap("Allow", wait: 4)
     shot("5-installed")

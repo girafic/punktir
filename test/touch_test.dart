@@ -636,10 +636,13 @@ void main() {
       await open(tester);
       expect(
         [for (final menu in menus()) menu['label']],
-        [kAppName, 'File', 'Edit', 'Object', 'Text', 'View', 'Window', 'Help'],
+        [
+          ...[kAppName, 'File', 'Edit', 'Object', 'Text', 'View', 'Plugins'],
+          ...['Window', 'Help'],
+        ],
       );
       expect(
-        [menus().first['kind'], menus()[6]['kind'], menus().last['kind']],
+        [menus().first['kind'], menus()[7]['kind'], menus().last['kind']],
         ['app', 'window', 'help'],
       );
       final all = entry('Edit', 'Select all');

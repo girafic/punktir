@@ -180,7 +180,6 @@ class PluginSession extends ChangeNotifier implements PluginSelf {
     if (error != null) report(error, level: 'error');
   }
 
-  @override
   /// Why it had to end, `null` as long as it did not.
   String? get failure => _failure;
   String? _failure;
@@ -193,6 +192,7 @@ class PluginSession extends ChangeNotifier implements PluginSelf {
     close();
   }
 
+  @override
   void report(String message, {String level = 'error'}) {
     log.add((level: level, text: message, time: DateTime.now()));
     if (log.length > _mostLines) log.removeRange(0, log.length - _mostLines);

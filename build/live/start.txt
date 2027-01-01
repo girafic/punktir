@@ -1,0 +1,54 @@
+14 Physical size: 2560x1600
+total 92
+-rw-rw---- 1 u0_a191 media_rw 88055 2027-01-01 20:48 Work.penpot
+screen 2560x1600
+start: ['On this device', 'On this device', 'Settings', 'Punktir 0.56.0', 'Opens and saves .penpot files, offline t', 'Open file', 'New File', 'Show demo', 'Sign in to Penpot']
+ok: starts
+ok: offers the file
+ok: saves where the file is
+total 184
+-rw-rw---- 1 u0_a191 media_rw 88815 2027-01-01 20:59 Demo.penpot
+-rw-rw---- 1 u0_a191 media_rw 88815 2027-01-01 20:58 Work.penpot
+ok: saves under a new name
+total 432
+-rw-rw---- 1 u0_a191 media_rw 248373 2027-01-01 20:59 Demo.pdf
+-rw-rw---- 1 u0_a191 media_rw  88815 2027-01-01 20:59 Demo.penpot
+-rw-rw---- 1 u0_a191 media_rw  88815 2027-01-01 20:58 Work.penpot
+ok: exports
+ok: opens it again after a restart
+ok: opens what someone taps in the app for files
+ok: there is only one of it
+saved in place: True
+Row: 4 _id=1000000023, _display_name=Loaded.penpot.zip, mime_type=application/zip
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/zip flg=0x1 }
+Status: ok
+LaunchState: COLD
+Activity: de.girafic.punktir/.MainActivity
+TotalTime: 2023
+WaitTime: 2072
+Complete
+ok: starts with a download from Penpot
+Row: 5 _id=1000000024, _display_name=Shared.penpot, mime_type=application/octet-stream
+Row: 5 _id=1000000024, _display_name=Shared.penpot, mime_type=application/octet-stream
+Starting: Intent { act=android.intent.action.SEND dat=content://media/... typ=application/octet-stream flg=0x1 pkg=de.girafic.punktir (has extras) }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: de.girafic.punktir/.MainActivity
+TotalTime: 0
+WaitTime: 16
+Complete
+ok: opens what another app shares
+ok: there is still only one of it
+Row: 6 _id=1000000025, _display_name=Photos.zip, mime_type=application/zip
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/zip flg=0x1 }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: de.girafic.punktir/.MainActivity
+TotalTime: 0
+WaitTime: 10
+Complete
+ok: says that a ZIP is something else
+ok: comes back as it was
+ok: still runs

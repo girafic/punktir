@@ -37,6 +37,11 @@ class _PluginWebViewState extends State<PluginWebView> {
 
   /// Once read, the shell stays the same for all.
   static String? _shell;
+  static Future<String> _loadShell() async =>
+      _shell ??= await rootBundle.loadString(
+        'assets/plugins/window.html',
+        cache: false,
+      );
 
   String? _html;
   MethodChannel? _channel;
@@ -77,10 +82,7 @@ class _PluginWebViewState extends State<PluginWebView> {
   }
 
   Future<void> _prepare() async {
-    final shell = _shell ??= await rootBundle.loadString(
-      'assets/plugins/window.html',
-      cache: false,
-    );
+    final shell = await _loadShell();
     if (!mounted) return;
     final manifest = widget.session.manifest;
     final options = jsonEncode({

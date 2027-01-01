@@ -1,0 +1,20 @@
+# For XcodeGen, see tool/live/ipad.sh. Touches an app that is installed already,
+# so it knows nothing about its project.
+name: Touch
+options:
+  bundleIdPrefix: de.girafic.touch
+  deploymentTarget: { iOS: "16.0" }
+targets:
+  Touch:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [PluginTests.swift]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      TARGETED_DEVICE_FAMILY: "2"
+      CODE_SIGNING_ALLOWED: NO
+      SWIFT_VERSION: "5.0"
+schemes:
+  Touch:
+    build: { targets: { Touch: [test] } }
+    test: { targets: [Touch] }

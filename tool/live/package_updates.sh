@@ -24,7 +24,8 @@ elif command -v zypper > /dev/null; then
 else
   source=/etc/yum.repos.d/punktir.repo
   install() { quiet dnf install -y "$1"; }
-  refresh() { quiet dnf makecache -y --refresh --repo=punktir; }
+  # It only says so and goes on without that source.
+  refresh() { quiet dnf makecache -y --refresh --repo=punktir && ! grep -q "verification error" /tmp/log.txt; }
   update() { quiet dnf upgrade -y --repo=punktir; }
   remove() { quiet dnf remove -y punktir; }
 fi

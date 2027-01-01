@@ -53,6 +53,13 @@ def confirm(name):
     return wait_for("update this app", "Update", seconds=20)
 
 
+def dialog():
+    """The entry in the menu says it already."""
+    tap("Main menu")
+    tap("Help & info")
+    tap("99.0.0 is available", wait=3)
+
+
 server = subprocess.Popen(
     [sys.executable, "-m", "http.server", "8123", "--bind", "127.0.0.1", "--directory", f"{WORK}/site"],
     stdout=open(f"{OUT}/server.txt", "w"), stderr=subprocess.STDOUT,
@@ -94,9 +101,7 @@ time.sleep(1)
 shell(f"input swipe {width // 2} {height * 3 // 4} {width // 2 + 160} {height * 3 // 4 + 110} 700")
 time.sleep(3)
 shot("2-changed")
-tap("Main menu")
-tap("Help")
-tap("Check for updates", wait=3)
+dialog()
 shot("3-dialog")
 tap("Install now", wait=6)
 check("the system asks", confirm("4"))
@@ -109,9 +114,7 @@ check("whoever says no goes on working", version() == before and bool(shell(f"pi
 shell(f"cp {file} /data/local/tmp/good.apk; printf x | dd of={file} bs=1 seek=100000 conv=notrunc")
 say(f"in front: {[label[:40] for label in labels()][:30]}")
 if not any("Install now" in label for label in labels()):
-    tap("Main menu")
-    tap("Help")
-    tap("Check for updates", wait=3)
+    dialog()
 tap("Install now", wait=4)
 shot("7-damaged")
 check("a damaged one goes no further", wait_for("The signature is not right.", seconds=10))
@@ -119,9 +122,7 @@ check("and is gone", not shell(f"ls {DATA}/cache/updates | grep apk").strip())
 tap("Close", wait=3)
 
 # Again, this time by hand.
-tap("Main menu")
-tap("Help")
-tap("Check for updates", wait=3)
+dialog()
 shot("8-again")
 tap("Install", wait=3)
 check("it loads it again", wait_for("99.0.0 is ready"))
